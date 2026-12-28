@@ -11,10 +11,10 @@ import {
 import {
   changePluginSource,
   createPlugin,
+  parsePluginName,
   type Plugin,
   type PluginChange,
   type PluginName,
-  parsePluginName,
   removePlugin,
   setPluginEnabled,
 } from '../domain/plugin.ts';
@@ -148,6 +148,8 @@ export var defineExtensionsService = ({
 
   // Включённые плагины меняются только через store: список держим в памяти, а не читаем на каждый запрос.
   let loaded: Promise<Active[]> | null = null;
+  // Отсутствие render действительно только для этой версии набора плагинов.
+  let plain: Promise<Active[]> | null = null;
   // Расписания ставит только сервер (`start`); CLI и тесты без фона их не запускают.
   let started = false;
 
@@ -157,7 +159,19 @@ export var defineExtensionsService = ({
 
   // Модуль загруженного плагина: ошибка загрузки — пустые хуки и запись в журнал.
   // Хуки зовутся внутри `.then`: синхронный throw плагина становится отказом, а не падением запроса.
-  const active = (): Promise<Active[]> => loaded ?? (loaded = activate());
+  const active = (): Promise<Active[]> => {
+    if (loaded === null) {
+      const current: Promise<Active[]> = activate().then(
+        (list) => (
+          loaded === current &&
+            (plain = list.some((_) => _.hooks.render) ? null : current),
+          list
+        )
+      );
+      loaded = current;
+    }
+    return loaded;
+  };
 
   const activate = (): Promise<Active[]> =>
     Promise.all(
@@ -352,14 +366,22 @@ export var defineExtensionsService = ({
           )
         )(name),
     },
-    hooks: { render, notFound, handle, dispatch },
+    hooks: {
+      render,
+      skipsRender: () => loaded !== null && loaded === plain,
+      notFound,
+      handle,
+      dispatch,
+    },
     /**
      * Расписания плагинов — у сервера: ставит задания и переставляет их при каждой правке плагина. Ответ
      * отключает этот набор контекстов от таймеров, но не снимает их: после пересборки контекстов задания той же
      * версии плагина идут своим ходом (снимает их `scheduler.stop`).
      */
     start: (): (() => void) => (
-      (started = true), arm(), () => void (started = false)
+      (started = true),
+      arm(),
+      () => void (started = false)
     ),
   };
 };

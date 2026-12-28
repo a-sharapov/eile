@@ -6,11 +6,7 @@ import { decimalOf } from './money.ts';
 
 /** Ячейка: текст, целое, десятичное число записью с точкой (`{ number: '60.00' }`) или пусто. */
 export type CsvCell =
-  | string
-  | number
-  | { readonly number: string }
-  | null
-  | undefined;
+  string | number | { readonly number: string } | null | undefined;
 
 export type CsvRow = readonly CsvCell[];
 

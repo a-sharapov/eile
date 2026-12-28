@@ -162,7 +162,7 @@ export var reviewApi = ({
     );
 
   const pageOperation =
-    (build: (context: Context, body: any, id: number) => Operation[]) =>
+    <Body>(build: (context: Context, body: Body, id: number) => Operation[]) =>
     (context: Context): Promise<Response> =>
       context
         .body()
@@ -411,7 +411,8 @@ export var reviewApi = ({
                 void (
                   delta.published !== undefined &&
                   ((verb: PageVerb) => (
-                    ops.pageAction(id, verb), log(agent, id, _LOGGED[verb])
+                    ops.pageAction(id, verb),
+                    log(agent, id, _LOGGED[verb])
                   ))(delta.published ? 'publish' : 'unpublish')
                 ),
                 void (
@@ -614,7 +615,8 @@ export var reviewApi = ({
       'content.edit',
       // Свою ссылку отзывает её создатель: чужую по id не погасить (как со своими ключами API).
       ({ params, user }) => (
-        review.links.revoke(Number(params.id), user!.id), json(200, {})
+        review.links.revoke(Number(params.id), user!.id),
+        json(200, {})
       ),
     ],
     [

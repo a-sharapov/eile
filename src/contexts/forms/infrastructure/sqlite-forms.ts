@@ -1,4 +1,8 @@
-import { chunksOf, joinChunks } from '../../../platform/chunks.ts';
+import {
+  chunksOf,
+  completeChunks,
+  joinChunks,
+} from '../../../platform/chunks.ts';
 import type { Database } from '../../../platform/database.ts';
 import {
   DEFAULTS,
@@ -309,6 +313,26 @@ const _fileName = (name: string): string =>
     .replace(/[\p{Cc}]/gu, '')
     .trim()
     .slice(0, 200) || 'file';
+
+export var attachmentsIntact = (db: Database): boolean => {
+  const orphan =
+    db.query(`SELECT 1 FROM forms_file_chunks c LEFT JOIN forms_files f
+    ON f.id = c.file_id WHERE f.id IS NULL
+    UNION ALL SELECT 1 FROM forms_files f LEFT JOIN forms_submissions s
+    ON s.id = f.submission_id WHERE s.id IS NULL LIMIT 1`);
+  const files = db.query<{ id: number; size: number }, []>(
+    'SELECT id, size FROM forms_files'
+  );
+  const chunks = db.query<{ n: number; data: Uint8Array }, [number]>(
+    'SELECT n, data FROM forms_file_chunks WHERE file_id = ? ORDER BY n'
+  );
+  return (
+    !orphan.get() &&
+    Iterator.from(files.iterate()).every(({ id, size }) =>
+      completeChunks(size, chunks.iterate(id))
+    )
+  );
+};
 
 export var defineFileRepository = (db: Database): FileRepository => {
   const insert = db.query<{ id: number }, Record<string, string | number>>(

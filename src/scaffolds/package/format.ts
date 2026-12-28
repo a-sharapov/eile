@@ -41,8 +41,7 @@ export type Localized = string | Readonly<Record<string, string>>;
 
 /** Своя настройка: значение строкой или с пояснением для менеджера. */
 export type ManifestSetting =
-  | string
-  | { readonly value: string; readonly note?: string };
+  string | { readonly value: string; readonly note?: string };
 
 /** Правило переадресации: как в менеджере (ADR 0029), код 301 по умолчанию. */
 export type ManifestRedirect = {

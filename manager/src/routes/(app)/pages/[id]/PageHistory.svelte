@@ -50,16 +50,13 @@ const _LABELS: Readonly<Record<RevisionKey, MessageKey>> = {
   language: 'page.language',
 };
 
-const _KEYS = (Object.keys(_LABELS) as RevisionKey[]).filter(
-  (_) => _ !== 'content'
-);
+const _KEYS = (Object.keys(_LABELS) as RevisionKey[]).filter((_) => _ !== 'content');
 
 let list = $state<RevisionSummary[] | null>(null);
 let selected = $state<Revision | null>(null);
 let busy = $state(false);
 
-const fieldLabel = (name: string): string =>
-  fields.find((_) => _.name === name)?.label ?? name;
+const fieldLabel = (name: string): string => fields.find((_) => _.name === name)?.label ?? name;
 
 const labelOf = (key: string): string =>
   key.startsWith('fields.')
@@ -82,8 +79,7 @@ $effect(() => {
       .get<RevisionSummary[]>(`/pages/${id}/revisions`)
       .then((next) =>
         page.id === id
-          ? ((list = next),
-            open(next.find((_) => _.id === selected?.id) ?? next[0] ?? null))
+          ? ((list = next), open(next.find((_) => _.id === selected?.id) ?? next[0] ?? null))
           : undefined
       )
       .then(undefined, failed)
@@ -110,12 +106,7 @@ const rows = $derived(
             before: _shown(selected!.snapshot[_]),
             after: _shown(page[_]),
           })),
-        ...[
-          ...new Set([
-            ...Object.keys(selected.snapshot.fields),
-            ...Object.keys(page.fields),
-          ]),
-        ]
+        ...[...new Set([...Object.keys(selected.snapshot.fields), ...Object.keys(page.fields)])]
           .filter((_) => selected!.snapshot.fields[_] !== page.fields[_])
           .map((_) => ({
             key: `fields.${_}`,
@@ -136,13 +127,9 @@ const contentDiff = $derived(
     : null
 );
 
-const markupOnly = $derived(
-  contentDiff !== null && contentDiff.every((_) => _.kind === 'skip')
-);
+const markupOnly = $derived(contentDiff !== null && contentDiff.every((_) => _.kind === 'skip'));
 
-const same = $derived(
-  selected !== null && rows.length === 0 && contentDiff === null
-);
+const same = $derived(selected !== null && rows.length === 0 && contentDiff === null);
 
 const restore = (revision: Revision) =>
   ask({
@@ -159,10 +146,7 @@ const restore = (revision: Revision) =>
         confirmed &&
         ((busy = true),
         api
-          .send<PageDetails>(
-            'POST',
-            `/pages/${revision.pageId}/revisions/${revision.id}/restore`
-          )
+          .send<PageDetails>('POST', `/pages/${revision.pageId}/revisions/${revision.id}/restore`)
           .then(onrestored)
           .then(() => notify(t('history.restoredNotice')))
           .then(undefined, failed)
@@ -183,10 +167,19 @@ const restore = (revision: Revision) =>
       <ol class="versions frame" aria-label={t('history.list')}>
         {#each list as item (item.id)}
           <li>
-            <button type="button" class="version" aria-current={selected?.id === item.id ? 'true' : undefined} onclick={() => open(item).then(undefined, failed)}>
+            <button
+              type="button"
+              class="version"
+              aria-current={selected?.id === item.id ? 'true' : undefined}
+              onclick={() => open(item).then(undefined, failed)}
+            >
               <time datetime={item.at} title={moment(item.at)}>{ago(item.at)}</time>
               <span class="who">{item.author?.name ?? t('history.site')}</span>
-              <span class="what">{item.action === 'restored' && item.restoredFrom ? t('history.restoredFrom', { when: moment(item.restoredFrom) }) : item.changed.map(labelOf).join(', ')}</span>
+              <span class="what"
+                >{item.action === 'restored' && item.restoredFrom
+                  ? t('history.restoredFrom', { when: moment(item.restoredFrom) })
+                  : item.changed.map(labelOf).join(', ')}</span
+              >
             </button>
           </li>
         {/each}
@@ -199,7 +192,9 @@ const restore = (revision: Revision) =>
               <h3 id="history-title">{t('history.before', { when: moment(selected.at) })}</h3>
               <p class="muted">{selected.author?.name ?? t('history.site')}</p>
             </div>
-            <button type="button" disabled={busy || same} onclick={() => restore(selected!)}>{@html icons.restore}{t('history.restore')}</button>
+            <button type="button" disabled={busy || same} onclick={() => restore(selected!)}
+              >{@html icons.restore}{t('history.restore')}</button
+            >
           </header>
 
           {#if same}
@@ -210,11 +205,20 @@ const restore = (revision: Revision) =>
             <div class="frame">
               <table>
                 <thead>
-                  <tr><th scope="col">{t('history.what')}</th><th scope="col">{t('history.inVersion')}</th><th scope="col">{t('history.now')}</th></tr>
+                  <tr
+                    ><th scope="col">{t('history.what')}</th><th scope="col"
+                      >{t('history.inVersion')}</th
+                    ><th scope="col">{t('history.now')}</th></tr
+                  >
                 </thead>
                 <tbody>
                   {#each rows as row (row.key)}
-                    <tr><th scope="row">{row.label}</th><td class="old" data-label={t('history.inVersion')}>{row.before}</td><td class="new" data-label={t('history.now')}>{row.after}</td></tr>
+                    <tr
+                      ><th scope="row">{row.label}</th><td
+                        class="old"
+                        data-label={t('history.inVersion')}>{row.before}</td
+                      ><td class="new" data-label={t('history.now')}>{row.after}</td></tr
+                    >
                   {/each}
                 </tbody>
               </table>
@@ -227,15 +231,33 @@ const restore = (revision: Revision) =>
               <p class="muted">{t('history.markupOnly')}</p>
             {:else}
               <div class="diff frame">
-                <p class="legend" aria-hidden="true"><span class="key old">− {t('history.inVersion')}</span><span class="key new">+ {t('history.now')}</span></p>
+                <p class="legend" aria-hidden="true">
+                  <span class="key old">− {t('history.inVersion')}</span><span class="key new"
+                    >+ {t('history.now')}</span
+                  >
+                </p>
                 {#each contentDiff as line, index (index)}
                   {#if line.kind === 'skip'}
-                    <p class="line skip"><span></span><span>{t('history.unchanged')}: {line.count}</span></p>
+                    <p class="line skip">
+                      <span></span><span>{t('history.unchanged')}: {line.count}</span>
+                    </p>
                   {:else}
                     <p class="line {line.kind}">
-                      <span class="sign" aria-hidden="true">{line.kind === 'old' ? '−' : line.kind === 'new' ? '+' : ''}</span>
-                      <span class="sr-only">{line.kind === 'old' ? t('history.inVersion') : line.kind === 'new' ? t('history.now') : ''}</span>
-                      <span class="text">{#each line.pieces as piece, i (i)}{#if piece.changed && line.kind !== 'same'}<mark>{piece.text}</mark>{:else}{piece.text}{/if}{/each}</span>
+                      <span class="sign" aria-hidden="true"
+                        >{line.kind === 'old' ? '−' : line.kind === 'new' ? '+' : ''}</span
+                      >
+                      <span class="sr-only"
+                        >{line.kind === 'old'
+                          ? t('history.inVersion')
+                          : line.kind === 'new'
+                            ? t('history.now')
+                            : ''}</span
+                      >
+                      <span class="text"
+                        >{#each line.pieces as piece, i (i)}{#if piece.changed && line.kind !== 'same'}<mark
+                              >{piece.text}</mark
+                            >{:else}{piece.text}{/if}{/each}</span
+                      >
                     </p>
                   {/if}
                 {/each}
@@ -249,274 +271,274 @@ const restore = (revision: Revision) =>
 </div>
 
 <style>
-  .history {
-    display: grid;
-    gap: 1rem;
-    container-type: inline-size;
-    padding-top: 1.5rem;
-  }
+.history {
+  display: grid;
+  gap: 1rem;
+  container-type: inline-size;
+  padding-top: 1.5rem;
+}
 
-  .intro,
-  .unsaved,
-  .empty {
-    max-width: 46rem;
-    margin: 0;
-  }
+.intro,
+.unsaved,
+.empty {
+  max-width: 46rem;
+  margin: 0;
+}
 
-  .unsaved {
-    padding: 0.6rem 0.8rem;
-    border: 0.0625rem solid color-mix(in oklch, var(--warn) 35%, var(--line));
-    border-radius: var(--radius);
-    background: var(--warn-soft);
-    color: var(--text);
-    font-size: 0.875rem;
-  }
+.unsaved {
+  padding: 0.6rem 0.8rem;
+  border: 0.0625rem solid color-mix(in oklch, var(--warn) 35%, var(--line));
+  border-radius: var(--radius);
+  background: var(--warn-soft);
+  color: var(--text);
+  font-size: 0.875rem;
+}
 
-  /* Список версий слева, сравнение справа; на узкой холстине — друг под другом. */
+/* Список версий слева, сравнение справа; на узкой холстине — друг под другом. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@container (width >= 48rem) {
   .layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
-    align-items: start;
-  }
-
-  @container (width >= 48rem) {
-    .layout {
-      grid-template-columns: 17rem minmax(0, 1fr);
-    }
-
-    .versions {
-      position: sticky;
-      top: calc(var(--topbar) + 4.5rem);
-    }
+    grid-template-columns: 17rem minmax(0, 1fr);
   }
 
   .versions {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    position: sticky;
+    top: calc(var(--topbar) + 4.5rem);
+  }
+}
+
+.versions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.versions li + li {
+  border-top: 0.0625rem solid var(--line);
+}
+
+/* Вся строка — цель щелчка: когда, кто, что изменилось. Выбранная — тоном акцента, как вариант выбора. */
+.version {
+  display: grid;
+  justify-content: stretch;
+  justify-items: start;
+  gap: 0.15rem;
+  width: 100%;
+  height: auto;
+  padding: 0.7rem 0.9rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font-weight: 400;
+  text-align: left;
+}
+
+.version:hover {
+  background: var(--hover);
+}
+
+.version[aria-current='true'] {
+  background: color-mix(in oklch, var(--accent-soft) 55%, var(--surface));
+}
+
+.version:focus-visible {
+  outline-offset: -0.125rem;
+}
+
+time {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.who,
+.what {
+  width: 100%;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.what {
+  color: var(--muted);
+}
+
+.detail {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.detail header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+h4 {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.detail header p {
+  margin: 0.15rem 0 0;
+  font-size: 0.8125rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+th,
+td {
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+thead th {
+  background: var(--sunken);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+tbody tr + tr {
+  border-top: 0.0625rem solid var(--line);
+}
+
+tbody th {
+  width: 28%;
+  font-weight: 550;
+}
+
+td.old {
+  color: var(--muted);
+}
+
+/* Узкая холстина: строка таблицы — карточкой из трёх строк, «в версии» и «сейчас» подписаны. */
+@container (width < 34rem) {
+  thead {
+    display: none;
   }
 
-  .versions li + li {
-    border-top: 0.0625rem solid var(--line);
-  }
-
-  /* Вся строка — цель щелчка: когда, кто, что изменилось. Выбранная — тоном акцента, как вариант выбора. */
-  .version {
-    display: grid;
-    justify-content: stretch;
-    justify-items: start;
-    gap: 0.15rem;
-    width: 100%;
-    height: auto;
-    padding: 0.7rem 0.9rem;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    color: var(--text);
-    font-weight: 400;
-    text-align: left;
-  }
-
-  .version:hover {
-    background: var(--hover);
-  }
-
-  .version[aria-current='true'] {
-    background: color-mix(in oklch, var(--accent-soft) 55%, var(--surface));
-  }
-
-  .version:focus-visible {
-    outline-offset: -0.125rem;
-  }
-
-  time {
-    font-size: 0.875rem;
-    font-weight: 600;
-  }
-
-  .who,
-  .what {
-    width: 100%;
-    overflow: hidden;
-    font-size: 0.8125rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .what {
-    color: var(--muted);
-  }
-
-  .detail {
-    display: grid;
-    gap: 1rem;
-    min-width: 0;
-  }
-
-  .detail header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.75rem 1rem;
-  }
-
-  h3 {
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-  }
-
-  h4 {
-    margin: 0.5rem 0 0;
-    font-size: 0.875rem;
-    font-weight: 600;
-  }
-
-  .detail header p {
-    margin: 0.15rem 0 0;
-    font-size: 0.8125rem;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.875rem;
-  }
-
+  tr,
   th,
   td {
-    padding: 0.6rem 0.9rem;
-    text-align: left;
-    vertical-align: top;
-    overflow-wrap: anywhere;
-  }
-
-  thead th {
-    background: var(--sunken);
-    color: var(--muted);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-  }
-
-  tbody tr + tr {
-    border-top: 0.0625rem solid var(--line);
+    display: block;
   }
 
   tbody th {
-    width: 28%;
-    font-weight: 550;
+    width: auto;
+    padding-bottom: 0.15rem;
   }
 
-  td.old {
-    color: var(--muted);
+  td {
+    padding-top: 0.15rem;
   }
 
-  /* Узкая холстина: строка таблицы — карточкой из трёх строк, «в версии» и «сейчас» подписаны. */
-  @container (width < 34rem) {
-    thead {
-      display: none;
-    }
-
-    tr,
-    th,
-    td {
-      display: block;
-    }
-
-    tbody th {
-      width: auto;
-      padding-bottom: 0.15rem;
-    }
-
-    td {
-      padding-top: 0.15rem;
-    }
-
-    td::before {
-      display: block;
-      color: var(--muted);
-      font-size: 0.75rem;
-      content: attr(data-label);
-    }
-  }
-
-  /* Сравнение текста: «было в версии» — тон опасного, «сейчас» — тон опубликованного. */
-  .diff {
-    padding: 0.35rem 0;
-    font-size: 0.875rem;
-    line-height: 1.55;
-  }
-
-  .line {
-    display: grid;
-    grid-template-columns: 1.75rem minmax(0, 1fr);
-    margin: 0;
-    padding: 0.2rem 0.9rem 0.2rem 0;
-  }
-
-  .legend {
-    display: flex;
-    gap: 1rem;
-    margin: 0;
-    padding: 0.25rem 0.9rem 0.5rem 1.75rem;
+  td::before {
+    display: block;
     color: var(--muted);
     font-size: 0.75rem;
+    content: attr(data-label);
   }
+}
 
-  .key.old {
-    color: var(--danger);
-  }
+/* Сравнение текста: «было в версии» — тон опасного, «сейчас» — тон опубликованного. */
+.diff {
+  padding: 0.35rem 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
 
-  .key.new {
-    color: var(--ok);
-  }
+.line {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  margin: 0;
+  padding: 0.2rem 0.9rem 0.2rem 0;
+}
 
-  .sign {
-    color: var(--muted);
-    text-align: center;
-  }
+.legend {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.25rem 0.9rem 0.5rem 1.75rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
 
-  .text {
-    overflow-wrap: anywhere;
-  }
+.key.old {
+  color: var(--danger);
+}
 
-  .line.old {
-    background: color-mix(in oklch, var(--danger) 7%, var(--surface));
-  }
+.key.new {
+  color: var(--ok);
+}
 
-  .line.new {
-    background: color-mix(in oklch, var(--ok) 8%, var(--surface));
-  }
+.sign {
+  color: var(--muted);
+  text-align: center;
+}
 
-  .line.old .sign {
-    color: var(--danger);
-  }
+.text {
+  overflow-wrap: anywhere;
+}
 
-  .line.new .sign {
-    color: var(--ok);
-  }
+.line.old {
+  background: color-mix(in oklch, var(--danger) 7%, var(--surface));
+}
 
-  mark {
-    border-radius: 0.2rem;
-    color: inherit;
-  }
+.line.new {
+  background: color-mix(in oklch, var(--ok) 8%, var(--surface));
+}
 
-  .line.old mark {
-    background: color-mix(in oklch, var(--danger) 22%, transparent);
-    text-decoration: line-through;
-    text-decoration-color: color-mix(in oklch, var(--danger) 60%, transparent);
-  }
+.line.old .sign {
+  color: var(--danger);
+}
 
-  .line.new mark {
-    background: color-mix(in oklch, var(--ok) 24%, transparent);
-  }
+.line.new .sign {
+  color: var(--ok);
+}
 
-  .skip {
-    color: var(--muted);
-    font-size: 0.75rem;
-  }
+mark {
+  border-radius: 0.2rem;
+  color: inherit;
+}
+
+.line.old mark {
+  background: color-mix(in oklch, var(--danger) 22%, transparent);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklch, var(--danger) 60%, transparent);
+}
+
+.line.new mark {
+  background: color-mix(in oklch, var(--ok) 24%, transparent);
+}
+
+.skip {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
 </style>

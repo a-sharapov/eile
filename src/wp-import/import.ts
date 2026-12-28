@@ -29,12 +29,7 @@ import {
 } from './media.ts';
 import { mainMenu } from './menus.ts';
 import { type ContentNotes, emptyNotes, type Href, tag } from './notes.ts';
-import {
-  bareHost,
-  definePermalinks,
-  normalPath,
-  type Permalinks,
-} from './permalinks.ts';
+import { bareHost, definePermalinks, normalPath } from './permalinks.ts';
 import type { WpPost, WpSite, WpTerm } from './source.ts';
 
 export type WpServices = {
@@ -247,7 +242,7 @@ export var importWordPress = (
   options: WpImportOptions
 ): Promise<WpReport> =>
   Promise.resolve(options).then(() => {
-    const { content, design, media } = services;
+    const { content, media } = services;
     void (options.into === null
       ? emptySite(services) ||
         fail(
@@ -817,7 +812,11 @@ const _write = (
       : '';
   const depthOf = (post: WpPost, seen = 0): number =>
     post.parent > 0 && pageIds.has(post.parent) && seen < 50
-      ? 1 + depthOf(pages.find((_) => _.id === post.parent)!, seen + 1)
+      ? 1 +
+        depthOf(
+          pages.find((_) => _.id === post.parent)!,
+          seen + 1
+        )
       : 0;
   const created = new Set<number>();
   const place = (

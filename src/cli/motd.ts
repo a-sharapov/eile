@@ -1,6 +1,6 @@
 import { PRODUCT } from '../product.ts';
 import type { Language } from './language.ts';
-import { type Paint, padEnd } from './paint.ts';
+import { padEnd, type Paint } from './paint.ts';
 import { PROGRAM } from './program.ts';
 
 /** Что сказать при запуске сервера. */

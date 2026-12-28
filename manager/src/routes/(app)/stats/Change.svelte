@@ -48,43 +48,39 @@ const text = $derived(
           })
 );
 
-const direction = $derived(
-  change.kind === 'new' ? 1 : Math.sign(Math.round(change.value * 1000))
-);
+const direction = $derived(change.kind === 'new' ? 1 : Math.sign(Math.round(change.value * 1000)));
 const tone = $derived(
-  neutral || direction === 0
-    ? 'plain'
-    : direction > 0 !== lowerBetter
-      ? 'good'
-      : 'bad'
+  neutral || direction === 0 ? 'plain' : direction > 0 !== lowerBetter ? 'good' : 'bad'
 );
 </script>
 
-<small class="change {tone}" class:inline title={title}><span aria-hidden="true">{direction > 0 ? '▲' : direction < 0 ? '▼' : '='}</span> {text}</small>
+<small class="change {tone}" class:inline {title}
+  ><span aria-hidden="true">{direction > 0 ? '▲' : direction < 0 ? '▼' : '='}</span> {text}</small
+>
 
 <style>
-  .change {
-    display: block;
-    color: var(--muted);
-    font-size: 0.75rem;
-    font-weight: 600;
-    white-space: nowrap;
-  }
+.change {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
 
-  .change.inline {
-    display: inline;
-  }
+.change.inline {
+  display: inline;
+}
 
-  .change span {
-    font-size: 0.625rem;
-  }
+.change span {
+  font-size: 0.625rem;
+}
 
-  /* Цвет тона притемнён к тексту: контраст не ниже 4.5:1 и в тёмной теме. */
-  .good {
-    color: color-mix(in oklch, var(--ok) 70%, var(--text));
-  }
+/* Цвет тона притемнён к тексту: контраст не ниже 4.5:1 и в тёмной теме. */
+.good {
+  color: color-mix(in oklch, var(--ok) 70%, var(--text));
+}
 
-  .bad {
-    color: color-mix(in oklch, var(--danger) 70%, var(--text));
-  }
+.bad {
+  color: color-mix(in oklch, var(--danger) 70%, var(--text));
+}
 </style>

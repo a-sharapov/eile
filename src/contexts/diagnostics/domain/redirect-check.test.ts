@@ -6,8 +6,8 @@ import {
   rebase,
   shownUrl,
   summarize,
-  type UrlEntry,
   uniqueEntries,
+  type UrlEntry,
 } from './redirect-check.ts';
 
 const ORIGIN = 'https://new.example';

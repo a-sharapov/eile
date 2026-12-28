@@ -11,7 +11,7 @@ import {
   RUN,
   unknownCommand,
 } from '../src/cli/commands.ts';
-import { COMMANDS, commandHelp, overview, suggest } from '../src/cli/help.ts';
+import { commandHelp, COMMANDS, overview, suggest } from '../src/cli/help.ts';
 import { cliLanguage } from '../src/cli/language.ts';
 import { motd, pages } from '../src/cli/motd.ts';
 import { colorsWanted, definePaint, visibleLength } from '../src/cli/paint.ts';
@@ -20,6 +20,7 @@ import { VERSION } from '../src/cli/version.ts';
 import { PRODUCT } from '../src/product.ts';
 import { WELCOME_EN } from '../src/scaffolds/index.ts';
 import { DEMO } from './fixtures/demo.ts';
+import { expectMode } from './fixtures/platform.ts';
 
 const plain = definePaint(false);
 const color = definePaint(true);
@@ -197,8 +198,12 @@ describe('справка', () => {
 
   it('справка по неизвестной команде — ошибка, по известной — текст', async () => {
     expect(await helpFor(plain, 'users', 'ru')).toContain('users password');
-    expect(helpFor(plain, 'nope', 'ru')).rejects.toThrow('Нет команды «nope».');
-    expect(helpFor(plain, 'nope', 'en')).rejects.toThrow('No command “nope”.');
+    await expect(helpFor(plain, 'nope', 'ru')).rejects.toThrow(
+      'Нет команды «nope».'
+    );
+    await expect(helpFor(plain, 'nope', 'en')).rejects.toThrow(
+      'No command “nope”.'
+    );
   });
 
   it('по-английски — те же команды и ни одной русской буквы', () => {
@@ -327,10 +332,10 @@ describe('команды на базе', () => {
   });
   const db = join(dir, 'site.db');
 
-  it('info и backup не создают базу по опечатке в пути', () => {
-    expect(RUN.info!(context([], join(dir, 'missing.db')))).rejects.toThrow(
-      'Нет базы'
-    );
+  it('info и backup не создают базу по опечатке в пути', async () => {
+    await expect(
+      RUN.info!(context([], join(dir, 'missing.db')))
+    ).rejects.toThrow('Нет базы');
   });
 
   it('info — сводка по сайту', async () => {
@@ -343,14 +348,19 @@ describe('команды на базе', () => {
   });
 
   it('backup пишет копию и не перезаписывает существующий файл', async () => {
-    const target = join(dir, 'copy.db');
-    await RUN.backup!(context([target], db));
-    expect(await Bun.file(target).exists()).toBe(true);
-    expect(RUN.backup!(context([target], db))).rejects.toThrow('уже есть');
+    for (const name of ['copy.db', 'copy.json']) {
+      const target = join(dir, name);
+      await RUN.backup!(context([target], db));
+      expect(await Bun.file(target).exists()).toBe(true);
+      expectMode(target, 0o600);
+      await expect(RUN.backup!(context([target], db))).rejects.toThrow(
+        'уже есть'
+      );
+    }
   });
 
-  it('пароль без терминала и без --password-stdin — понятная ошибка', () => {
-    expect(
+  it('пароль без терминала и без --password-stdin — понятная ошибка', async () => {
+    await expect(
       RUN.users!(context(['add', 'anna@example.com'], db))
     ).rejects.toThrow('--password-stdin');
   });
@@ -378,7 +388,7 @@ describe('команды на базе', () => {
         (_) => explain(_, 'ru')
       )
     ).toContain('последний администратор');
-    expect(
+    await expect(
       RUN.users!(context(['remove', 'nobody@example.com'], file))
     ).rejects.toThrow('Нет пользователя');
     const after = createApp({ databasePath: file });
@@ -410,9 +420,9 @@ describe('команды на базе', () => {
     after.close();
   });
 
-  it('ошибки контекстов — по-русски', () => {
+  it('ошибки контекстов — по-русски', async () => {
     const app = createApp();
-    expect(
+    await expect(
       app.identity.users
         .create({ email: 'a@b.cd', password: 'short' })
         .then(undefined, (_) => explain(_, 'ru'))
@@ -427,7 +437,7 @@ describe('команды на базе', () => {
     expect(text).toContain('Pages');
     expect(text).toContain('migrations');
     expect(text).not.toMatch(/[А-Яа-яЁё]/);
-    expect(
+    await expect(
       RUN.info!(context([], join(dir, 'missing.db'), 'en'))
     ).rejects.toThrow('No database');
   });

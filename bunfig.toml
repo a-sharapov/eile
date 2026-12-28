@@ -1,0 +1,41 @@
+[fmt]
+printWidth = 80
+tabWidth = 2
+singleQuote = true
+semi = true
+trailingComma = "es5"
+endOfLine = "lf"
+# HTML внутри пакетов — готовое содержимое страниц. У документации своя вёрстка.
+ignorePatterns = ["@source/", "evolution-*/", "*.html", "*.md"]
+
+[fmt.sortImports]
+newlinesBetween = false
+partitionByComment = true
+
+[fmt.svelte]
+indentScriptAndStyle = false
+sortOrder = "none"
+
+[[fmt.overrides]]
+files = ["*.svelte"]
+options = { printWidth = 100 }
+
+[lint]
+ignorePatterns = ["@source/", "evolution-*/"]
+
+[lint.rules]
+# Публичные функции проекта объявляются через export var.
+"no-var" = "off"
+"no-empty" = ["error", { allowEmptyCatch = true }]
+"eqeqeq" = ["error", "smart"]
+"unicorn/prefer-node-protocol" = "error"
+"@typescript-eslint/consistent-type-imports" = [
+  "error",
+  { fixStyle = "inline-type-imports" },
+]
+"@typescript-eslint/consistent-type-exports" = "error"
+
+[[lint.overrides]]
+files = ["*.test.ts"]
+# Интеграционные тесты сверяют форму ответа API по месту.
+rules = { "@typescript-eslint/no-explicit-any" = "off" }

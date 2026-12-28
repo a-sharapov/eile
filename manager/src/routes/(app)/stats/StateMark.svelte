@@ -7,9 +7,7 @@ import Mark from './Mark.svelte';
 // Состояние человека отметкой: слово и тон — тон только помогает глазу, смысл несёт слово.
 let { state }: { state: PersonState } = $props();
 
-const _TONES: Readonly<
-  Record<PersonState, 'plain' | 'ok' | 'warn' | 'accent'>
-> = {
+const _TONES: Readonly<Record<PersonState, 'plain' | 'ok' | 'warn' | 'accent'>> = {
   new: 'plain',
   trial: 'accent',
   customer: 'ok',

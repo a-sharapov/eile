@@ -39,7 +39,8 @@ const serve = (fetch: (request: Request) => Promise<Response>) =>
     fetch,
     development: false,
     error: (error) => (
-      logged.push(error), new Response('Internal Server Error', { status: 500 })
+      logged.push(error),
+      new Response('Internal Server Error', { status: 500 })
     ),
   });
 

@@ -9,13 +9,7 @@ import { defineLoad } from '#lib/loading.svelte.ts';
 import type { SetupView, UnknownReport } from '#lib/types.ts';
 import LoadState from '#lib/ui/LoadState.svelte';
 import { generatorHref } from '../labels/links.ts';
-import {
-  dictionaryOf,
-  partName,
-  partOf,
-  propertyOf,
-  senderName,
-} from '../names.ts';
+import { dictionaryOf, partName, partOf, propertyOf, senderName } from '../names.ts';
 import type { EditRequest } from './setup.ts';
 
 let {
@@ -34,9 +28,7 @@ let report = $state<UnknownReport | null>(null);
 const loading = defineLoad(() =>
   api.get<UnknownReport>('/analytics/unknown').then((_) => void (report = _))
 );
-$effect(
-  () => void ((_: number) => untrack(() => loading.retry()))(setup.revision)
-);
+$effect(() => void ((_: number) => untrack(() => loading.retry()))(setup.revision));
 
 // Значение вне справочника можно завести, только если справочник есть и не в архиве.
 const target = (dictionary: string | null) =>
@@ -53,9 +45,7 @@ const values = $derived(
           code: _.property,
           value: _.value,
           count: _.count,
-          dictionary: target(
-            propertyOf(setup, 'event', _.property)?.dictionary ?? null
-          ),
+          dictionary: target(propertyOf(setup, 'event', _.property)?.dictionary ?? null),
           trait: false,
         })),
         ...report.traits.map((_) => ({
@@ -64,9 +54,7 @@ const values = $derived(
           code: _.trait,
           value: _.value,
           count: _.count,
-          dictionary: target(
-            propertyOf(setup, 'person', _.trait)?.dictionary ?? null
-          ),
+          dictionary: target(propertyOf(setup, 'person', _.trait)?.dictionary ?? null),
           trait: true,
         })),
       ]
@@ -108,7 +96,9 @@ const partTarget = (
     <div class="list">
       <header class="intro">
         <p>{t('unknown.intro')}</p>
-        <button type="button" class="ghost" onclick={() => loading.retry()}>{@html icons.refresh}{t('stats.refresh')}</button>
+        <button type="button" class="ghost" onclick={() => loading.retry()}
+          >{@html icons.refresh}{t('stats.refresh')}</button
+        >
       </header>
 
       {#if total === 0}
@@ -121,7 +111,17 @@ const partTarget = (
           <p class="help">{t('unknown.typesHint')}</p>
           <div class="scroll frame">
             <table>
-              <thead><tr><th scope="col">{t('people.sender')}</th><th scope="col">{t('setupForm.code')}</th><th scope="col" class="num">{t('unknown.events')}</th><th scope="col">{t('unknown.lastAt')}</th>{#if editable}<th scope="col"><span class="sr-only">{t('setupList.actions')}</span></th>{/if}</tr></thead>
+              <thead
+                ><tr
+                  ><th scope="col">{t('people.sender')}</th><th scope="col"
+                    >{t('setupForm.code')}</th
+                  ><th scope="col" class="num">{t('unknown.events')}</th><th scope="col"
+                    >{t('unknown.lastAt')}</th
+                  >{#if editable}<th scope="col"
+                      ><span class="sr-only">{t('setupList.actions')}</span></th
+                    >{/if}</tr
+                ></thead
+              >
               <tbody>
                 {#each report.types as item (`${item.sender}/${item.type}`)}
                   <tr>
@@ -132,7 +132,18 @@ const partTarget = (
                     {#if editable}
                       <td class="row-actions">
                         {#if activeSender(item.sender)}
-                          <button type="button" onclick={() => onedit({ group: 'type', item: null, preset: { sender: item.sender, code: item.type, name: item.type } })}>{@html icons.plus}{t('unknown.createType')}<span class="sr-only">: {item.type}</span></button>
+                          <button
+                            type="button"
+                            onclick={() =>
+                              onedit({
+                                group: 'type',
+                                item: null,
+                                preset: { sender: item.sender, code: item.type, name: item.type },
+                              })}
+                            >{@html icons.plus}{t('unknown.createType')}<span class="sr-only"
+                              >: {item.type}</span
+                            ></button
+                          >
                         {:else}
                           <small class="muted">{t('unknown.senderArchived')}</small>
                         {/if}
@@ -152,14 +163,39 @@ const partTarget = (
           <p class="help">{t('unknown.questionsHint')}</p>
           <div class="scroll frame">
             <table>
-              <thead><tr><th scope="col">{t('unknown.question')}</th><th scope="col" class="num">{t('unknown.answersCount')}</th>{#if editable}<th scope="col"><span class="sr-only">{t('setupList.actions')}</span></th>{/if}</tr></thead>
+              <thead
+                ><tr
+                  ><th scope="col">{t('unknown.question')}</th><th scope="col" class="num"
+                    >{t('unknown.answersCount')}</th
+                  >{#if editable}<th scope="col"
+                      ><span class="sr-only">{t('setupList.actions')}</span></th
+                    >{/if}</tr
+                ></thead
+              >
               <tbody>
                 {#each report.questions as item (item.question)}
                   <tr>
                     <td><code>{item.question}</code></td>
                     <td class="num">{number(item.count)}</td>
                     {#if editable}
-                      <td class="row-actions"><button type="button" onclick={() => onedit({ group: 'dictionary', item: null, preset: { code: item.question, name: item.question, purpose: 'answers' } })}>{@html icons.plus}{t('unknown.createQuestion')}<span class="sr-only">: {item.question}</span></button></td>
+                      <td class="row-actions"
+                        ><button
+                          type="button"
+                          onclick={() =>
+                            onedit({
+                              group: 'dictionary',
+                              item: null,
+                              preset: {
+                                code: item.question,
+                                name: item.question,
+                                purpose: 'answers',
+                              },
+                            })}
+                          >{@html icons.plus}{t('unknown.createQuestion')}<span class="sr-only"
+                            >: {item.question}</span
+                          ></button
+                        ></td
+                      >
                     {/if}
                   </tr>
                 {/each}
@@ -175,7 +211,15 @@ const partTarget = (
           <p class="help">{t('unknown.answersHint')}</p>
           <div class="scroll frame">
             <table>
-              <thead><tr><th scope="col">{t('unknown.question')}</th><th scope="col">{t('unknown.answer')}</th><th scope="col" class="num">{t('unknown.events')}</th>{#if editable}<th scope="col"><span class="sr-only">{t('setupList.actions')}</span></th>{/if}</tr></thead>
+              <thead
+                ><tr
+                  ><th scope="col">{t('unknown.question')}</th><th scope="col"
+                    >{t('unknown.answer')}</th
+                  ><th scope="col" class="num">{t('unknown.events')}</th>{#if editable}<th
+                      scope="col"><span class="sr-only">{t('setupList.actions')}</span></th
+                    >{/if}</tr
+                ></thead
+              >
               <tbody>
                 {#each report.answers as item (`${item.question}/${item.answer}`)}
                   <tr>
@@ -185,7 +229,22 @@ const partTarget = (
                     {#if editable}
                       <td class="row-actions">
                         {#if target(item.question)}
-                          <button type="button" onclick={() => onedit({ group: 'value', item: null, preset: { dictionary: item.question, code: item.answer, name: item.answer } })}>{@html icons.plus}{t('unknown.createValue')}<span class="sr-only">: {item.answer}</span></button>
+                          <button
+                            type="button"
+                            onclick={() =>
+                              onedit({
+                                group: 'value',
+                                item: null,
+                                preset: {
+                                  dictionary: item.question,
+                                  code: item.answer,
+                                  name: item.answer,
+                                },
+                              })}
+                            >{@html icons.plus}{t('unknown.createValue')}<span class="sr-only"
+                              >: {item.answer}</span
+                            ></button
+                          >
                         {:else}
                           <small class="muted">{t('unknown.questionFirst')}</small>
                         {/if}
@@ -205,17 +264,48 @@ const partTarget = (
           <p class="help">{t('unknown.valuesHint')}</p>
           <div class="scroll frame">
             <table>
-              <thead><tr><th scope="col">{t('unknown.where')}</th><th scope="col">{t('unknown.value')}</th><th scope="col" class="num">{t('unknown.count')}</th>{#if editable}<th scope="col"><span class="sr-only">{t('setupList.actions')}</span></th>{/if}</tr></thead>
+              <thead
+                ><tr
+                  ><th scope="col">{t('unknown.where')}</th><th scope="col">{t('unknown.value')}</th
+                  ><th scope="col" class="num">{t('unknown.count')}</th>{#if editable}<th
+                      scope="col"><span class="sr-only">{t('setupList.actions')}</span></th
+                    >{/if}</tr
+                ></thead
+              >
               <tbody>
                 {#each values as item (item.key)}
                   <tr>
-                    <td>{item.where} <small class="muted">{t(item.trait ? 'unknown.inTraits' : 'unknown.inEvents')}</small></td>
+                    <td
+                      >{item.where}
+                      <small class="muted"
+                        >{t(item.trait ? 'unknown.inTraits' : 'unknown.inEvents')}</small
+                      ></td
+                    >
                     <td><code>{item.value}</code></td>
-                    <td class="num">{number(item.count)} {#if item.trait}<small class="muted">{t('unknown.peopleShort')}</small>{/if}</td>
+                    <td class="num"
+                      >{number(item.count)}
+                      {#if item.trait}<small class="muted">{t('unknown.peopleShort')}</small
+                        >{/if}</td
+                    >
                     {#if editable}
                       <td class="row-actions">
                         {#if item.dictionary}
-                          <button type="button" onclick={() => onedit({ group: 'value', item: null, preset: { dictionary: item.dictionary, code: item.value, name: item.value } })}>{@html icons.plus}{t('unknown.createValue')}<span class="sr-only">: {item.value}</span></button>
+                          <button
+                            type="button"
+                            onclick={() =>
+                              onedit({
+                                group: 'value',
+                                item: null,
+                                preset: {
+                                  dictionary: item.dictionary,
+                                  code: item.value,
+                                  name: item.value,
+                                },
+                              })}
+                            >{@html icons.plus}{t('unknown.createValue')}<span class="sr-only"
+                              >: {item.value}</span
+                            ></button
+                          >
                         {:else}
                           <small class="muted">{t('unknown.dictionaryArchived')}</small>
                         {/if}
@@ -235,7 +325,16 @@ const partTarget = (
           <p class="help">{t('unknown.partsHint')}</p>
           <div class="scroll frame">
             <table>
-              <thead><tr><th scope="col">{t('unknown.part')}</th><th scope="col">{t('unknown.value')}</th><th scope="col">{t('people.sender')}</th><th scope="col" class="num">{t('unknown.touches')}</th>{#if editable}<th scope="col"><span class="sr-only">{t('setupList.actions')}</span></th>{/if}</tr></thead>
+              <thead
+                ><tr
+                  ><th scope="col">{t('unknown.part')}</th><th scope="col">{t('unknown.value')}</th
+                  ><th scope="col">{t('people.sender')}</th><th scope="col" class="num"
+                    >{t('unknown.touches')}</th
+                  >{#if editable}<th scope="col"
+                      ><span class="sr-only">{t('setupList.actions')}</span></th
+                    >{/if}</tr
+                ></thead
+              >
               <tbody>
                 {#each report.parts as item (`${item.sender}/${item.part}/${item.value}`)}
                   {@const target = partTarget(item.part, item.value)}
@@ -247,7 +346,22 @@ const partTarget = (
                     {#if editable}
                       <td class="row-actions">
                         {#if 'dictionary' in target}
-                          <button type="button" onclick={() => onedit({ group: 'value', item: null, preset: { dictionary: target.dictionary, code: item.value, name: item.value } })}>{@html icons.plus}{t('unknown.createValue')}<span class="sr-only">: {item.value}</span></button>
+                          <button
+                            type="button"
+                            onclick={() =>
+                              onedit({
+                                group: 'value',
+                                item: null,
+                                preset: {
+                                  dictionary: target.dictionary,
+                                  code: item.value,
+                                  name: item.value,
+                                },
+                              })}
+                            >{@html icons.plus}{t('unknown.createValue')}<span class="sr-only"
+                              >: {item.value}</span
+                            ></button
+                          >
                         {:else}
                           <small class="muted">{t(target.reason, { n: target.n ?? 0 })}</small>
                         {/if}
@@ -268,7 +382,14 @@ const partTarget = (
           <!-- «В генератор» открывает вкладку «Метки» с разобранной меткой: её можно выдать и сохранить в реестр. -->
           <div class="scroll frame">
             <table class="labels">
-              <thead><tr><th scope="col">{t('unknown.label')}</th><th scope="col">{t('people.sender')}</th><th scope="col" class="num">{t('unknown.people')}</th>{#if editable}<th scope="col"><span class="sr-only">{t('setupList.actions')}</span></th>{/if}</tr></thead>
+              <thead
+                ><tr
+                  ><th scope="col">{t('unknown.label')}</th><th scope="col">{t('people.sender')}</th
+                  ><th scope="col" class="num">{t('unknown.people')}</th>{#if editable}<th
+                      scope="col"><span class="sr-only">{t('setupList.actions')}</span></th
+                    >{/if}</tr
+                ></thead
+              >
               <tbody>
                 {#each report.labels as item (`${item.sender}/${item.label}`)}
                   <tr>
@@ -278,7 +399,11 @@ const partTarget = (
                     {#if editable}
                       <td class="row-actions">
                         {#if setup.schemas.some((_) => _.sender === item.sender && _.archivedAt === null)}
-                          <a class="button ghost" href={generatorHref(item.sender, item.label)}>{@html icons.tag}{t('labels.toGenerator')}<span class="sr-only">: {item.label}</span></a>
+                          <a class="button ghost" href={generatorHref(item.sender, item.label)}
+                            >{@html icons.tag}{t('labels.toGenerator')}<span class="sr-only"
+                              >: {item.label}</span
+                            ></a
+                          >
                         {:else}
                           <small class="muted">{t('labels.noSchemaFor')}</small>
                         {/if}
@@ -296,103 +421,103 @@ const partTarget = (
 </LoadState>
 
 <style>
-  .list {
-    display: grid;
-    gap: 1.5rem;
-    min-width: 0;
-  }
+.list {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
 
-  .intro {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.5rem;
-    align-items: start;
-    justify-content: space-between;
-  }
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: start;
+  justify-content: space-between;
+}
 
-  .intro p {
-    flex: 1 1 24rem;
-    max-width: 46rem;
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.875rem;
-    text-wrap: pretty;
-  }
+.intro p {
+  flex: 1 1 24rem;
+  max-width: 46rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
 
-  section {
-    display: grid;
-    gap: 0.5rem;
-    min-width: 0;
-  }
+section {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
 
-  h3 {
-    font-size: 1rem;
-  }
+h3 {
+  font-size: 1rem;
+}
 
-  .help {
-    margin: 0;
-  }
+.help {
+  margin: 0;
+}
 
-  .scroll {
-    overflow-x: auto;
-    /* Свой блок отсчёта: подписи только для читалки (.sr-only) в шапке таблицы прокручиваются вместе с ней, а не
+.scroll {
+  overflow-x: auto;
+  /* Свой блок отсчёта: подписи только для читалки (.sr-only) в шапке таблицы прокручиваются вместе с ней, а не
        расширяют страницу на узком экране. */
-    position: relative;
-  }
+  position: relative;
+}
 
-  table {
-    min-width: 40rem;
-  }
+table {
+  min-width: 40rem;
+}
 
-  th,
-  td {
-    padding: 0.5rem 0.8rem;
-    font-size: 0.875rem;
-    vertical-align: middle;
-  }
+th,
+td {
+  padding: 0.5rem 0.8rem;
+  font-size: 0.875rem;
+  vertical-align: middle;
+}
 
-  td code {
-    overflow-wrap: break-word;
-  }
+td code {
+  overflow-wrap: break-word;
+}
 
-  /* Метка — одно слово из частей: переносится по знакам, столбец не уже 16rem. */
-  .labels .label {
-    min-width: 16rem;
-  }
+/* Метка — одно слово из частей: переносится по знакам, столбец не уже 16rem. */
+.labels .label {
+  min-width: 16rem;
+}
 
-  .labels .label code {
-    overflow-wrap: anywhere;
-  }
+.labels .label code {
+  overflow-wrap: anywhere;
+}
 
-  .num {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 
-  .row-actions {
-    width: 1%;
-    white-space: nowrap;
-    text-align: right;
-  }
+.row-actions {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
 
-  .row-actions button,
-  .row-actions .button {
-    min-height: 2rem;
-    padding: 0 0.65rem;
-    font-size: 0.8125rem;
-  }
+.row-actions button,
+.row-actions .button {
+  min-height: 2rem;
+  padding: 0 0.65rem;
+  font-size: 0.8125rem;
+}
 
-  .row-actions :global(svg) {
-    width: 1rem;
-    height: 1rem;
-  }
+.row-actions :global(svg) {
+  width: 1rem;
+  height: 1rem;
+}
 
-  .empty {
-    padding: 1.25rem;
-  }
+.empty {
+  padding: 1.25rem;
+}
 
-  .empty p {
-    margin: 0;
-    color: var(--muted);
-  }
+.empty p {
+  margin: 0;
+  color: var(--muted);
+}
 </style>

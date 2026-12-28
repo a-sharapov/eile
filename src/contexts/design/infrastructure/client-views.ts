@@ -2,12 +2,12 @@ import { compile } from 'svelte/compiler';
 import { rewriteImports } from '../../../platform/module-imports.ts';
 import { attempt, fail } from '../../../shared/kernel/errors.ts';
 import { pipe } from '../../../shared/kernel/pipe.ts';
+import type { ElementRepository } from '../domain/element-repository.ts';
 import {
   COMPONENT_IMPORT_PREFIX,
   type Element,
   parseElementName,
 } from '../domain/element.ts';
-import type { ElementRepository } from '../domain/element-repository.ts';
 import { hasKeyTags } from '../domain/placeholders.ts';
 import { ASSETS_PREFIX, type ClientRuntime } from './client-runtime.ts';
 import { sveltePoint } from './svelte-compiler.ts';

@@ -1,4 +1,4 @@
-import { chmodSync, rmSync } from 'node:fs';
+import { rmSync } from 'node:fs';
 import { type App, createApp } from '../app.ts';
 import { PROVIDER_NAMES } from '../contexts/notify/index.ts';
 import {
@@ -7,19 +7,20 @@ import {
   type RemoteStore,
 } from '../contexts/upkeep/index.ts';
 import { tempPath } from '../platform/archive.ts';
+import { writePrivate } from '../platform/private-file.ts';
 import { keyIdOf, parseRecoveryKey } from '../platform/seal.ts';
 import {
   checkPassphrase,
   openServerSettings,
+  sealServerSettings,
   type ServerSettings,
   type ServerSettingsReport,
-  sealServerSettings,
 } from '../server-settings.ts';
 import { isDomainError } from '../shared/kernel/errors.ts';
 import { pipe } from '../shared/kernel/pipe.ts';
-import { type Context, cliError } from './context.ts';
+import { cliError, type Context } from './context.ts';
 import type { Language } from './language.ts';
-import { type Paint, padEnd } from './paint.ts';
+import { padEnd, type Paint } from './paint.ts';
 import { PROGRAM } from './program.ts';
 import { promptHidden } from './prompt.ts';
 
@@ -278,9 +279,9 @@ export var backupServer = (ctx: Context): Promise<void> =>
                 .then(checkPassphrase)
                 .then(() => _withApp(ctx, (app) => app.serverSettings.read()))
                 .then((settings) =>
-                  sealServerSettings(settings, passphrase)
-                    .then((bytes) => Bun.write(target, bytes))
-                    .then(() => (chmodSync(target, 0o600), settings))
+                  sealServerSettings(settings, passphrase).then(
+                    (bytes) => (writePrivate(target, bytes), settings)
+                  )
                 )
             )
       )

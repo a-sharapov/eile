@@ -167,7 +167,8 @@ export var defineGatewayHandler = ({
   spool: () => string | null;
 }) => {
   const finish = (sent: GatewaySent, token: string | null = null): Response => (
-    gateway.record({ ...sent, token }), _answer(sent.outcome)
+    gateway.record({ ...sent, token }),
+    _answer(sent.outcome)
   );
 
   const refused = (outcome: GatewayOutcome): Promise<Response> =>
@@ -239,7 +240,8 @@ export var defineGatewayHandler = ({
         .then(
           undefined,
           (error) => (
-            console.error(error), _json(500, { ok: false, error: 'internal' })
+            console.error(error),
+            _json(500, { ok: false, error: 'internal' })
           )
         ),
   };

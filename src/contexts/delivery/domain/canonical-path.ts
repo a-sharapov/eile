@@ -19,10 +19,12 @@ export var canonicalPath = (path: string): string | null =>
  * адреса (`/katalog/`, ADR 0063). null — путь не может вести на страницу.
  */
 export var cleanPath = (path: string): string | null =>
-  ((canonical) =>
-    canonical === null || canonical === '/' || !path.endsWith('/')
-      ? canonical
-      : `${canonical}/`)(canonicalPath(path));
+  path.startsWith('/') && !/\/\/|\/\.{1,2}(?:\/|$)|\0/.test(path)
+    ? path
+    : ((canonical) =>
+        canonical === null || canonical === '/' || !path.endsWith('/')
+          ? canonical
+          : `${canonical}/`)(canonicalPath(path));
 
 /** Главная живёт на `/`, какой бы ни был её алиас. */
 export var pageUrl = (

@@ -128,8 +128,7 @@ export type DiskFile = {
 
 /** Что лежит по пути внутри папки: файл (настоящий путь внутри неё) или каталог. */
 export type DiskEntry =
-  | (DiskFile & { readonly kind: 'file' })
-  | { readonly kind: 'folder' };
+  (DiskFile & { readonly kind: 'file' }) | { readonly kind: 'folder' };
 
 /** Файл папки при обходе: путь от корня через «/», размер и время изменения. */
 export type ScannedFile = {

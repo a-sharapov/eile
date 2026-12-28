@@ -19,12 +19,7 @@ const _ICONS: Readonly<Record<string, readonly string[]>> = {
     'M14.5 16h7v3h-7',
     'M17 16v1.5M19.5 16v1.5',
   ],
-  planung: [
-    'M3.5 3.5h17v17h-17z',
-    'M3.5 12.5h6.5',
-    'M10 12.5a4 4 0 0 1 4 4',
-    'M14 3.5v5h6.5',
-  ],
+  planung: ['M3.5 3.5h17v17h-17z', 'M3.5 12.5h6.5', 'M10 12.5a4 4 0 0 1 4 4', 'M14 3.5v5h6.5'],
   montage: [
     'M15.4 3.7a4.3 4.3 0 0 0-5 5.7l-6.3 6.3a1.9 1.9 0 0 0 2.7 2.7l6.3-6.3a4.3 4.3 0 0 0 5.7-5l-2.6 2.6-2.4-.6-.6-2.4Z',
   ],
@@ -75,16 +70,16 @@ const paths = $derived(_ICONS[name] ?? _ICONS.check!);
 </svg>
 
 <style>
-  .icon {
-    display: inline-block;
-    flex: none;
-    width: 1.25rem;
-    height: 1.25rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    vertical-align: -0.2em;
-  }
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.2em;
+}
 </style>

@@ -1,16 +1,17 @@
 <script lang="ts">
+import { page } from '$app/state';
 import {
   addDays,
-  COMPARE_KINDS,
   clampRange,
+  COMPARE_KINDS,
   compareOf,
   DEFAULT_DAYS,
   feesOf,
   filtersOf,
   firstQuestion,
   isDay,
-  LIFETIMES,
   lifeOf,
+  LIFETIMES,
   PAYMENT_WINDOWS,
   PEOPLE_REPORT_KEYS,
   PERIOD_PRESETS,
@@ -21,7 +22,6 @@ import {
 import { currentLanguage, type MessageKey, quoted, t, tn } from '#lib/i18n.ts';
 import { icons } from '#lib/icons.ts';
 import type { SetupView } from '#lib/types.ts';
-import { page } from '$app/state';
 import { filterLabel, milestoneName, stepName } from './names.ts';
 import { type QueryPatch, setQuery } from './query.ts';
 
@@ -59,9 +59,7 @@ let {
 const id = $props.id();
 const query = $derived(page.url.searchParams);
 const period = $derived(periodOf(query, today, fallback));
-const attribution = $derived(
-  query.get('attribution') === 'return' ? 'return' : 'first'
-);
+const attribution = $derived(query.get('attribution') === 'return' ? 'return' : 'first');
 const chosenGroup = $derived(query.get('group') || group || '');
 const question = $derived(firstQuestion(setup));
 const filters = $derived(filtersOf(query));
@@ -74,18 +72,16 @@ const custom = $derived(period.kind === 'range' || customOpen);
 
 $effect(() => {
   const next = period;
-  void (
-    next.kind === 'range' && ((range.from = next.from), (range.to = next.to))
-  );
+  void (next.kind === 'range' && ((range.from = next.from), (range.to = next.to)));
 });
 
 const openCustom = () =>
   void ((customOpen = true),
-  period.kind !== 'range' &&
-    ((range.from = addDays(today, 1 - fallback)), (range.to = today)));
+  period.kind !== 'range' && ((range.from = addDays(today, 1 - fallback)), (range.to = today)));
 
 const choose = (choice: PeriodChoice) => (
-  (customOpen = false), setQuery(periodPatch(choice, fallback))
+  (customOpen = false),
+  setQuery(periodPatch(choice, fallback))
 );
 
 const applyRange = (event: SubmitEvent) => (
@@ -129,11 +125,7 @@ const pickPeriod = (value: string) =>
       : void choose({ kind: 'days', days: Number(value) });
 
 const attributionValue = $derived(
-  attribution === 'return'
-    ? 'return'
-    : chosenGroup.startsWith('answer:')
-      ? 'answer'
-      : 'first'
+  attribution === 'return' ? 'return' : chosenGroup.startsWith('answer:') ? 'answer' : 'first'
 );
 
 const _ATTRIBUTIONS: Readonly<Record<string, () => QueryPatch>> = {
@@ -156,8 +148,7 @@ const pickAttribution = (value: string) =>
 const kept = <T extends { archivedAt: string | null }>(
   items: readonly T[],
   value: (item: T) => string
-): T[] =>
-  items.filter((_) => _.archivedAt === null || value(_) === chosenGroup);
+): T[] => items.filter((_) => _.archivedAt === null || value(_) === chosenGroup);
 
 const groups = $derived([
   {
@@ -253,10 +244,7 @@ const peopleChips = $derived<Chip[]>(
   mode !== 'people'
     ? []
     : [
-        ...(query.get('days') ||
-        query.get('from') ||
-        query.get('to') ||
-        query.get('all')
+        ...(query.get('days') || query.get('from') || query.get('to') || query.get('all')
           ? [
               {
                 key: 'period',
@@ -288,9 +276,7 @@ const peopleChips = $derived<Chip[]>(
               {
                 key: 'milestone',
                 text: t(
-                  query.get('reached') === '0'
-                    ? 'report.chipMissed'
-                    : 'report.chipMilestone',
+                  query.get('reached') === '0' ? 'report.chipMissed' : 'report.chipMilestone',
                   {
                     name: quoted(milestoneName(setup, query.get('milestone')!)),
                   }
@@ -304,16 +290,12 @@ const peopleChips = $derived<Chip[]>(
               {
                 key: 'funnel',
                 text: t(
-                  query.get('stage') === 'stopped'
-                    ? 'report.chipStopped'
-                    : 'report.chipReached',
+                  query.get('stage') === 'stopped' ? 'report.chipStopped' : 'report.chipReached',
                   {
                     funnel: quoted(funnel?.name ?? query.get('funnel')!),
                     n: step + 1,
                     step: quoted(
-                      funnel?.steps[step]
-                        ? stepName(setup, funnel.steps[step]!)
-                        : String(step + 1)
+                      funnel?.steps[step] ? stepName(setup, funnel.steps[step]!) : String(step + 1)
                     ),
                   }
                 ),
@@ -351,8 +333,14 @@ const reset = () =>
 {#snippet paymentWindow()}
   <label>
     <span>{t('report.window')}</span>
-    <select value={windowValue} onchange={(e) => setQuery({ window: e.currentTarget.value === '30' ? null : e.currentTarget.value })}>
-      {#each PAYMENT_WINDOWS as window (window)}<option value={String(window)}>{t(_WINDOW_LABELS[String(window)]!)}</option>{/each}
+    <select
+      value={windowValue}
+      onchange={(e) =>
+        setQuery({ window: e.currentTarget.value === '30' ? null : e.currentTarget.value })}
+    >
+      {#each PAYMENT_WINDOWS as window (window)}<option value={String(window)}
+          >{t(_WINDOW_LABELS[String(window)]!)}</option
+        >{/each}
     </select>
   </label>
 {/snippet}
@@ -362,16 +350,29 @@ const reset = () =>
     <div class="controls">
       <div class="segments period-buttons" role="group" aria-label={t('stats.period')}>
         {#each presets as days (days)}
-          <button type="button" aria-pressed={!custom && period.kind === 'days' && period.days === days} onclick={() => choose({ kind: 'days', days })}>{t(_PRESET_LABELS[days]!)}</button>
+          <button
+            type="button"
+            aria-pressed={!custom && period.kind === 'days' && period.days === days}
+            onclick={() => choose({ kind: 'days', days })}>{t(_PRESET_LABELS[days]!)}</button
+          >
         {/each}
-        <button type="button" aria-pressed={!custom && period.kind === 'all'} onclick={() => choose({ kind: 'all' })}>{t('report.allTime')}</button>
-        <button type="button" aria-pressed={custom} onclick={openCustom}>{t('stats.custom')}</button>
+        <button
+          type="button"
+          aria-pressed={!custom && period.kind === 'all'}
+          onclick={() => choose({ kind: 'all' })}>{t('report.allTime')}</button
+        >
+        <button type="button" aria-pressed={custom} onclick={openCustom}>{t('stats.custom')}</button
+        >
       </div>
       <label class="period-select">
         <span>{t('stats.period')}</span>
         <select value={periodValue} onchange={(e) => pickPeriod(e.currentTarget.value)}>
-          {#each presets as days (days)}<option value={String(days)}>{t(_PRESET_LABELS[days]!)}</option>{/each}
-          {#if period.kind === 'days' && !presets.includes(period.days)}<option value={String(period.days)}>{tn('report.lastDays', period.days)}</option>{/if}
+          {#each presets as days (days)}<option value={String(days)}
+              >{t(_PRESET_LABELS[days]!)}</option
+            >{/each}
+          {#if period.kind === 'days' && !presets.includes(period.days)}<option
+              value={String(period.days)}>{tn('report.lastDays', period.days)}</option
+            >{/if}
           <option value="all">{t('report.allTime')}</option>
           <option value="custom">{t('stats.custom')}</option>
         </select>
@@ -383,7 +384,8 @@ const reset = () =>
           <select value={attributionValue} onchange={(e) => pickAttribution(e.currentTarget.value)}>
             <option value="first">{t('report.attributionFirst')}</option>
             <option value="return">{t('report.attributionReturn')}</option>
-            {#if question !== null}<option value="answer">{t('report.attributionAnswer')}</option>{/if}
+            {#if question !== null}<option value="answer">{t('report.attributionAnswer')}</option
+              >{/if}
           </select>
         </label>
         <label>
@@ -391,7 +393,9 @@ const reset = () =>
           <select value={chosenGroup} onchange={(e) => setQuery({ group: e.currentTarget.value })}>
             {#each groups.filter((_) => _.options.length > 0) as item (item.label)}
               <optgroup label={item.label}>
-                {#each item.options as option (option.value)}<option value={option.value}>{option.name}</option>{/each}
+                {#each item.options as option (option.value)}<option value={option.value}
+                    >{option.name}</option
+                  >{/each}
               </optgroup>
             {/each}
           </select>
@@ -402,8 +406,14 @@ const reset = () =>
         {#if life && attribution === 'first'}
           <label>
             <span>{t('report.life')}</span>
-            <select value={lifeValue} onchange={(e) => setQuery({ life: e.currentTarget.value === '0' ? null : e.currentTarget.value })}>
-              {#each LIFETIMES as months (months)}<option value={String(months)}>{t(_LIFE_LABELS[String(months)]!)}</option>{/each}
+            <select
+              value={lifeValue}
+              onchange={(e) =>
+                setQuery({ life: e.currentTarget.value === '0' ? null : e.currentTarget.value })}
+            >
+              {#each LIFETIMES as months (months)}<option value={String(months)}
+                  >{t(_LIFE_LABELS[String(months)]!)}</option
+                >{/each}
             </select>
           </label>
         {/if}
@@ -414,7 +424,10 @@ const reset = () =>
       {#if (mode === 'sources' || mode === 'cohorts') && payment}
         <label>
           <span>{t('report.fees')}</span>
-          <select value={feesValue} onchange={(e) => setQuery({ fees: e.currentTarget.value === 'net' ? 'net' : null })}>
+          <select
+            value={feesValue}
+            onchange={(e) => setQuery({ fees: e.currentTarget.value === 'net' ? 'net' : null })}
+          >
             <option value="gross">{t('report.feesGross')}</option>
             <option value="net">{t('report.feesNet')}</option>
           </select>
@@ -424,22 +437,50 @@ const reset = () =>
       {#if mode === 'sources' || mode === 'funnel'}
         <label>
           <span>{t('report.compare')}</span>
-          <select value={compareValue} disabled={period.kind === 'all'} title={period.kind === 'all' ? t('report.compareAll') : undefined} onchange={(e) => setQuery({ compare: e.currentTarget.value || null })}>
-            {#each ['', ...COMPARE_KINDS] as kind (kind)}<option value={kind}>{t(_COMPARE_LABELS[kind]!)}</option>{/each}
+          <select
+            value={compareValue}
+            disabled={period.kind === 'all'}
+            title={period.kind === 'all' ? t('report.compareAll') : undefined}
+            onchange={(e) => setQuery({ compare: e.currentTarget.value || null })}
+          >
+            {#each ['', ...COMPARE_KINDS] as kind (kind)}<option value={kind}
+                >{t(_COMPARE_LABELS[kind]!)}</option
+              >{/each}
           </select>
         </label>
       {/if}
 
       <label class="check">
-        <input type="checkbox" checked={test} onchange={(e) => setQuery({ test: e.currentTarget.checked ? '1' : null })} />
+        <input
+          type="checkbox"
+          checked={test}
+          onchange={(e) => setQuery({ test: e.currentTarget.checked ? '1' : null })}
+        />
         {t('people.showTest')}
       </label>
     </div>
 
     {#if custom}
       <form class="range" novalidate onsubmit={applyRange} aria-label={t('stats.custom')}>
-        <label><span>{t('stats.from')}</span><input id={`${id}-from`} type="date" required bind:value={range.from} max={range.to || today} /></label>
-        <label><span>{t('stats.to')}</span><input id={`${id}-to`} type="date" required bind:value={range.to} min={range.from} max={today} /></label>
+        <label
+          ><span>{t('stats.from')}</span><input
+            id={`${id}-from`}
+            type="date"
+            required
+            bind:value={range.from}
+            max={range.to || today}
+          /></label
+        >
+        <label
+          ><span>{t('stats.to')}</span><input
+            id={`${id}-to`}
+            type="date"
+            required
+            bind:value={range.to}
+            min={range.from}
+            max={today}
+          /></label
+        >
         <button class="button">{t('stats.show')}</button>
         <small class="muted">{t('report.rangeHint', { today: _date(today) })}</small>
       </form>
@@ -447,174 +488,186 @@ const reset = () =>
   {/if}
 
   {#if chips.length > 0}
-    <div class="chips" role="group" aria-label={t(mode === 'people' ? 'report.fromReport' : 'report.filters')}>
+    <div
+      class="chips"
+      role="group"
+      aria-label={t(mode === 'people' ? 'report.fromReport' : 'report.filters')}
+    >
       {#if mode === 'people'}<span class="lead">{t('report.fromReport')}</span>{/if}
       {#each chips as chip (chip.key)}
         <span class="chip">
           <span class="text">{chip.text}</span>
-          <button type="button" class="ghost icon" aria-label={t('report.removeFilter', { name: chip.text })} title={t('report.removeFilter', { name: chip.text })} onclick={() => setQuery(chip.patch)}>{@html icons.close}</button>
+          <button
+            type="button"
+            class="ghost icon"
+            aria-label={t('report.removeFilter', { name: chip.text })}
+            title={t('report.removeFilter', { name: chip.text })}
+            onclick={() => setQuery(chip.patch)}>{@html icons.close}</button
+          >
         </span>
       {/each}
-      <button type="button" class="ghost reset" onclick={reset}>{t(mode === 'people' ? 'report.resetReport' : 'report.resetFilters')}</button>
+      <button type="button" class="ghost reset" onclick={reset}
+        >{t(mode === 'people' ? 'report.resetReport' : 'report.resetFilters')}</button
+      >
     </div>
   {/if}
 </div>
 
 <style>
-  .report-bar {
-    display: grid;
-    gap: 0.75rem;
-    container-type: inline-size;
-    min-width: 0;
-  }
+.report-bar {
+  display: grid;
+  gap: 0.75rem;
+  container-type: inline-size;
+  min-width: 0;
+}
 
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1rem;
-    align-items: flex-end;
-  }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: flex-end;
+}
 
-  .controls label:not(.check) {
-    display: grid;
-    gap: 0.25rem;
-    min-width: 0;
-  }
+.controls label:not(.check) {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
 
-  .controls label > span,
-  .range label > span {
-    font-size: 0.8125rem;
-  }
+.controls label > span,
+.range label > span {
+  font-size: 0.8125rem;
+}
 
-  .controls select {
-    max-width: 16rem;
-  }
+.controls select {
+  max-width: 16rem;
+}
 
-  .check {
-    display: inline-flex;
-    gap: 0.4rem;
-    align-items: center;
-    min-height: var(--control);
-    font-size: 0.875rem;
-  }
+.check {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: var(--control);
+  font-size: 0.875rem;
+}
 
-  .segments {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-    padding: 0.25rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius);
-    background: var(--sunken);
-  }
+.segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
 
-  .segments button {
-    min-height: 2rem;
-    padding: 0 0.7rem;
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
-    color: var(--muted);
-    white-space: nowrap;
-  }
+.segments button {
+  min-height: 2rem;
+  padding: 0 0.7rem;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  white-space: nowrap;
+}
 
-  .segments button[aria-pressed='true'] {
-    border-color: var(--line);
-    background: var(--surface);
-    box-shadow: var(--shadow-s);
-    color: var(--text);
-    font-weight: 600;
-  }
+.segments button[aria-pressed='true'] {
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  color: var(--text);
+  font-weight: 600;
+}
 
-  .controls > label.period-select {
+.controls > label.period-select {
+  display: none;
+}
+
+.range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: flex-end;
+}
+
+.range label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.range small {
+  flex-basis: 100%;
+  font-size: 0.75rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.lead {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.chip {
+  display: inline-flex;
+  gap: 0.15rem;
+  align-items: center;
+  max-width: 100%;
+  min-height: 1.875rem;
+  padding: 0 0.15rem 0 0.6rem;
+  border: 0.0625rem solid color-mix(in oklch, var(--accent) 35%, var(--line));
+  border-radius: 999rem;
+  background: var(--accent-soft);
+  font-size: 0.8125rem;
+}
+
+.chip .text {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.chip button {
+  flex: none;
+  width: 1.5rem;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0;
+  border-radius: 999rem;
+}
+
+.chip :global(svg) {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.reset {
+  min-height: 1.875rem;
+  padding: 0 0.6rem;
+  font-size: 0.8125rem;
+}
+
+/* Узкий экран: период — выпадающим списком, поля друг под другом во всю ширину. */
+@container (width < 48rem) {
+  .period-buttons {
     display: none;
   }
 
-  .range {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 0.75rem;
-    align-items: flex-end;
-  }
-
-  .range label {
+  .controls > label.period-select {
     display: grid;
-    gap: 0.25rem;
   }
 
-  .range small {
-    flex-basis: 100%;
-    font-size: 0.75rem;
+  .controls label:not(.check) {
+    flex: 1 1 12rem;
   }
 
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    align-items: center;
+  .controls select {
+    width: 100%;
+    max-width: none;
   }
-
-  .lead {
-    color: var(--muted);
-    font-size: 0.8125rem;
-  }
-
-  .chip {
-    display: inline-flex;
-    gap: 0.15rem;
-    align-items: center;
-    max-width: 100%;
-    min-height: 1.875rem;
-    padding: 0 0.15rem 0 0.6rem;
-    border: 0.0625rem solid color-mix(in oklch, var(--accent) 35%, var(--line));
-    border-radius: 999rem;
-    background: var(--accent-soft);
-    font-size: 0.8125rem;
-  }
-
-  .chip .text {
-    min-width: 0;
-    overflow-wrap: break-word;
-  }
-
-  .chip button {
-    flex: none;
-    width: 1.5rem;
-    min-width: 1.5rem;
-    height: 1.5rem;
-    min-height: 1.5rem;
-    padding: 0;
-    border-radius: 999rem;
-  }
-
-  .chip :global(svg) {
-    width: 0.875rem;
-    height: 0.875rem;
-  }
-
-  .reset {
-    min-height: 1.875rem;
-    padding: 0 0.6rem;
-    font-size: 0.8125rem;
-  }
-
-  /* Узкий экран: период — выпадающим списком, поля друг под другом во всю ширину. */
-  @container (width < 48rem) {
-    .period-buttons {
-      display: none;
-    }
-
-    .controls > label.period-select {
-      display: grid;
-    }
-
-    .controls label:not(.check) {
-      flex: 1 1 12rem;
-    }
-
-    .controls select {
-      width: 100%;
-      max-width: none;
-    }
-  }
+}
 </style>

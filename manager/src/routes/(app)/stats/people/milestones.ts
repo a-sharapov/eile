@@ -1,5 +1,5 @@
 import { pointsChange, shareRate } from '#lib/analytics-reports.ts';
-import { type CsvCell, type CsvRow, csvDecimal, csvPercent } from '#lib/csv.ts';
+import { type CsvCell, csvDecimal, csvPercent, type CsvRow } from '#lib/csv.ts';
 import { t } from '#lib/i18n.ts';
 import type { MilestoneComparison, Share } from '#lib/types.ts';
 
@@ -67,21 +67,19 @@ export var milestonesCsv = (report: MilestoneComparison): CsvRow[] =>
         : []),
       t('csv.lowData'),
     ],
-    ...report.milestones.map(
-      (row): CsvRow => [
-        row.code,
-        row.name,
-        row.reached,
-        row.missed,
-        row.open,
-        ...(paid
-          ? [
-              ..._share(row.paidReached),
-              ..._share(row.paidMissed),
-              csvDecimal(paidDifference(row), 1),
-            ]
-          : []),
-        row.lowData ? t('report.lowData') : null,
-      ]
-    ),
+    ...report.milestones.map((row): CsvRow => [
+      row.code,
+      row.name,
+      row.reached,
+      row.missed,
+      row.open,
+      ...(paid
+        ? [
+            ..._share(row.paidReached),
+            ..._share(row.paidMissed),
+            csvDecimal(paidDifference(row), 1),
+          ]
+        : []),
+      row.lowData ? t('report.lowData') : null,
+    ]),
   ])(report.milestones.some((_) => _.paidReached !== null));

@@ -1,6 +1,7 @@
 import { fail } from '../../../shared/kernel/errors.ts';
 import type { EventBus } from '../../../shared/kernel/events.ts';
 import { pipe } from '../../../shared/kernel/pipe.ts';
+import type { ElementRepository } from '../domain/element-repository.ts';
 import {
   changeSource,
   createElement,
@@ -13,7 +14,6 @@ import {
   removeElement,
   scriptsOf,
 } from '../domain/element.ts';
-import type { ElementRepository } from '../domain/element-repository.ts';
 import { findImportCycle } from '../domain/import-cycle.ts';
 import { assertReferencesExist } from '../domain/script-graph.ts';
 import type { ComponentSignature } from '../domain/signature.ts';

@@ -1,4 +1,7 @@
 <script lang="ts">
+import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
+import { page } from '$app/state';
 import { api } from '#lib/api.ts';
 import { keepPicked } from '#lib/appearance.svelte.ts';
 import { t } from '#lib/i18n.ts';
@@ -7,9 +10,6 @@ import { loadSession, session } from '#lib/session.svelte.ts';
 import AuthFrame from '#lib/ui/AuthFrame.svelte';
 import PasswordInput from '#lib/ui/PasswordInput.svelte';
 import { invalidField } from '#lib/validity.ts';
-import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
-import { page } from '$app/state';
 
 // После сброса пароля почта уже известна — остаётся ввести новый пароль.
 const prefilled = page.url.searchParams.get('email') ?? '';
@@ -32,10 +32,7 @@ $effect(
   () =>
     void (
       emailInput &&
-      (prefilled
-        ? document.querySelector<HTMLElement>('#login-password')
-        : emailInput
-      )?.focus()
+      (prefilled ? document.querySelector<HTMLElement>('#login-password') : emailInput)?.focus()
     )
 );
 let error = $state<string | null>(null);
@@ -56,9 +53,7 @@ const submit = (event: SubmitEvent) => (
     ((error = invalid.text),
     (bad = invalid.field),
     document.querySelector<HTMLElement>(`#${invalid.field}`)?.focus(),
-    true))(
-    invalidField(event.currentTarget as HTMLFormElement, _invalidTexts())
-  ) ||
+    true))(invalidField(event.currentTarget as HTMLFormElement, _invalidTexts())) ||
     busy ||
     ((busy = true),
     (error = null),
@@ -84,10 +79,29 @@ const submit = (event: SubmitEvent) => (
 <AuthFrame title={t('login.title')}>
   <form novalidate onsubmit={submit} oninput={() => ((bad = null), (error = null))}>
     {#if resetDone && !error}<p class="done" role="status">{t('login.resetDone')}</p>{/if}
-    <label>{t('login.email')}<input id="login-email" type="email" autocomplete="username" required aria-invalid={bad === 'login-email' || undefined} aria-describedby={bad === 'login-email' ? 'login-error' : undefined} bind:this={emailInput} bind:value={email} /></label>
+    <label
+      >{t('login.email')}<input
+        id="login-email"
+        type="email"
+        autocomplete="username"
+        required
+        aria-invalid={bad === 'login-email' || undefined}
+        aria-describedby={bad === 'login-email' ? 'login-error' : undefined}
+        bind:this={emailInput}
+        bind:value={email}
+      /></label
+    >
     <label>
       <span id="login-password-label">{t('login.password')}</span>
-      <PasswordInput id="login-password" labelledby="login-password-label" autocomplete="current-password" required aria-invalid={bad === 'login-password' || undefined} aria-describedby={bad === 'login-password' ? 'login-error' : undefined} bind:value={password} />
+      <PasswordInput
+        id="login-password"
+        labelledby="login-password-label"
+        autocomplete="current-password"
+        required
+        aria-invalid={bad === 'login-password' || undefined}
+        aria-describedby={bad === 'login-password' ? 'login-error' : undefined}
+        bind:value={password}
+      />
     </label>
     {#if session.passwordReset}<a class="forgot" href={forgotHref}>{t('login.forgot')}</a>{/if}
     {#if error}<p id="login-error" class="error" role="alert">{error}</p>{/if}
@@ -96,48 +110,48 @@ const submit = (event: SubmitEvent) => (
 </AuthFrame>
 
 <style>
-  form {
-    display: grid;
-    gap: 1.125rem;
-  }
+form {
+  display: grid;
+  gap: 1.125rem;
+}
 
-  .error {
-    margin: 0;
-    padding: 0.6rem 0.8rem;
-    border: 0.0625rem solid color-mix(in oklab, var(--danger) 45%, var(--line));
-    border-radius: var(--radius);
-    background: var(--danger-soft);
-    color: var(--danger);
-    font-size: 0.875rem;
-  }
+.error {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border: 0.0625rem solid color-mix(in oklab, var(--danger) 45%, var(--line));
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.875rem;
+}
 
-  .submit {
-    min-height: 2.75rem;
-    margin-top: 0.25rem;
-  }
+.submit {
+  min-height: 2.75rem;
+  margin-top: 0.25rem;
+}
 
-  /* Тихая ссылка под паролем: видна, но не спорит с кнопкой входа. */
-  .forgot {
-    justify-self: end;
-    margin-top: -0.5rem;
-    color: var(--muted);
-    font-size: 0.8125rem;
-    text-decoration: none;
-    text-underline-offset: 0.2em;
-  }
+/* Тихая ссылка под паролем: видна, но не спорит с кнопкой входа. */
+.forgot {
+  justify-self: end;
+  margin-top: -0.5rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
 
-  .forgot:hover {
-    color: var(--text);
-    text-decoration: underline;
-  }
+.forgot:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
 
-  .done {
-    margin: 0;
-    padding: 0.6rem 0.8rem;
-    border: 0.0625rem solid color-mix(in oklab, var(--ok) 35%, var(--line));
-    border-radius: var(--radius);
-    background: var(--ok-soft);
-    color: var(--ok);
-    font-size: 0.875rem;
-  }
+.done {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border: 0.0625rem solid color-mix(in oklab, var(--ok) 35%, var(--line));
+  border-radius: var(--radius);
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-size: 0.875rem;
+}
 </style>

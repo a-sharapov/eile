@@ -313,7 +313,8 @@ const _quality = (accept: string, type: string): number =>
  * называют, `*\/*` у curl — тоже нет: им по-прежнему HTML.
  */
 export var prefersMarkdown = (accept: string | null): boolean =>
-  ((markdown) =>
-    markdown > 0 && markdown >= _quality(accept ?? '', 'text/html'))(
-    _quality(accept ?? '', 'text/markdown')
+  accept !== null &&
+  /text\/markdown/i.test(accept) &&
+  ((markdown) => markdown > 0 && markdown >= _quality(accept, 'text/html'))(
+    _quality(accept, 'text/markdown')
   );

@@ -1,3 +1,4 @@
+/* global proofSearch, proofTask, PROOF_WORKER_URL */
 // Улучшение форм сайта в браузере: без него форма работает обычной отправкой с переходом.
 // Отправка без перезагрузки, ошибки у полей, новая печать после устаревшей, черновик, первое касание UTM,
 // условные поля, шаги и решение задачи защиты от спама. PROOF_WORKER_URL, proofSearch и proofTask стоят в
@@ -176,7 +177,7 @@ const nextTask = () =>
 
 const solveHere = async (task) => {
   let size = 2000;
-  for (let from = 0; from <= task.max; ) {
+  for (let from = 0; from <= task.max;) {
     const started = performance.now();
     const to = Math.min(task.max + 1, from + size);
     const found = proofSearch(task.salt, task.challenge, from, to);

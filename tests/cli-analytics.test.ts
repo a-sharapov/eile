@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { createApp } from '../src/app.ts';
 import { parseInvocation } from '../src/cli/args.ts';
 import { type Context, explain, helpFor, RUN } from '../src/cli/commands.ts';
-import { COMMANDS, commandHelp } from '../src/cli/help.ts';
+import { commandHelp, COMMANDS } from '../src/cli/help.ts';
 import { definePaint } from '../src/cli/paint.ts';
 import type {
   AnalyticsSet,

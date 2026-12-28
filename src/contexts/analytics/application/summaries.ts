@@ -10,7 +10,7 @@ import {
   versionMarks,
 } from '../domain/summary.ts';
 import { TALLY_LIMITS } from '../domain/tally.ts';
-import { queryCode, queryFlag, type UtcQuery, utcPeriod } from './query.ts';
+import { queryCode, queryFlag, utcPeriod, type UtcQuery } from './query.ts';
 
 /** Сводки отправителей: сутки UTC, отправитель (не задан — все), тестовые — вместе с настоящими. */
 export type SummariesQuery = UtcQuery & {

@@ -195,7 +195,9 @@ const _open = (settings: SmtpEmailSettings): Promise<Session> =>
         outgoing.length === 0
           ? bytes
           : ((next) => (
-              next.set(outgoing), next.set(bytes, outgoing.length), next
+              next.set(outgoing),
+              next.set(bytes, outgoing.length),
+              next
             ))(new Uint8Array(outgoing.length + bytes.length));
       socket?.timeout(_TIMEOUT_S);
       flush();
@@ -228,7 +230,8 @@ const _open = (settings: SmtpEmailSettings): Promise<Session> =>
     const session: Session = {
       greeting: (expect) => reply().then(expected('greeting', expect)),
       command: (line, expect) => (
-        write(`${line}\r\n`), reply().then(expected(line, expect))
+        write(`${line}\r\n`),
+        reply().then(expected(line, expect))
       ),
       data: (body) =>
         writeAll(dotStuffed(body)).then(() =>
@@ -237,7 +240,8 @@ const _open = (settings: SmtpEmailSettings): Promise<Session> =>
       upgrade: () =>
         new Promise<void>((done, refuse) => {
           upgraded = (error) => (
-            (upgraded = null), error ? refuse(error) : done()
+            (upgraded = null),
+            error ? refuse(error) : done()
           );
           text = '';
           socket = socket!.upgradeTLS({

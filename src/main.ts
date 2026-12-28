@@ -1,7 +1,7 @@
 import { type Invocation, parseInvocation } from './cli/args.ts';
 import {
-  type Context,
   cliError,
+  type Context,
   explain,
   helpFor,
   RUN,
@@ -24,8 +24,8 @@ const _language = cliLanguage(process.env);
 const _ERROR = { ru: 'Ошибка:', en: 'Error:' } as const;
 
 const _fail = (error: unknown): void =>
+  // write, а не console.error: Bun красит console.error в TTY целиком, поверх наших акцентов.
   (
-    // write, а не console.error: Bun красит console.error в TTY целиком, поверх наших акцентов.
     process.stderr.write(
       `${_stderr.error(_ERROR[_language])} ${named(PROGRAM)(explain(error, _language))}\n`
     ),

@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import { zip } from '../../../platform/zip.ts';
 import {
   buildTarget,
-  type InstallFiles,
   installedBinary,
+  type InstallFiles,
   previousOf,
   restorePrevious,
   updateProgram,

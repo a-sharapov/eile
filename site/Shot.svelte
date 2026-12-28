@@ -39,7 +39,12 @@ const set = (_: NonNullable<typeof light>): string =>
   <div class="shot">
     <picture class="light">
       {#if phoneLight}
-        <source media={_PHONE} srcset={phoneLight.src} width={phoneLight.width} height={phoneLight.height} />
+        <source
+          media={_PHONE}
+          srcset={phoneLight.src}
+          width={phoneLight.width}
+          height={phoneLight.height}
+        />
       {/if}
       <img
         src={light.src}
@@ -56,7 +61,12 @@ const set = (_: NonNullable<typeof light>): string =>
     {#if dark}
       <picture class="dark">
         {#if phoneDark}
-          <source media={_PHONE} srcset={phoneDark.src} width={phoneDark.width} height={phoneDark.height} />
+          <source
+            media={_PHONE}
+            srcset={phoneDark.src}
+            width={phoneDark.width}
+            height={phoneDark.height}
+          />
         {/if}
         <img
           src={dark.src}
@@ -83,39 +93,39 @@ const set = (_: NonNullable<typeof light>): string =>
 {/if}
 
 <style>
-  .shot,
-  picture {
+.shot,
+picture {
+  display: block;
+}
+
+/* Тема — выбранная на сайте, иначе системная. Тёмного варианта нет — светлый остаётся. */
+.dark {
+  display: none;
+}
+
+:global(:root[data-theme='dark']) .dark {
+  display: block;
+}
+
+:global(:root[data-theme='dark']) .shot:has(.dark) .light {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .dark {
     display: block;
   }
 
-  /* Тема — выбранная на сайте, иначе системная. Тёмного варианта нет — светлый остаётся. */
-  .dark {
+  :global(:root:not([data-theme='light'])) .shot:has(.dark) .light {
     display: none;
   }
+}
 
-  :global(:root[data-theme='dark']) .dark {
-    display: block;
-  }
-
-  :global(:root[data-theme='dark']) .shot:has(.dark) .light {
-    display: none;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .dark {
-      display: block;
-    }
-
-    :global(:root:not([data-theme='light'])) .shot:has(.dark) .light {
-      display: none;
-    }
-  }
-
-  /* Рамку, скругление и тень даёт окно. */
-  img {
-    display: block;
-    width: 100%;
-    height: auto;
-    background: var(--bg);
-  }
+/* Рамку, скругление и тень даёт окно. */
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--bg);
+}
 </style>

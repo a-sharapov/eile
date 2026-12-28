@@ -6,16 +6,16 @@ import {
 import {
   DEFAULT_GATEWAY,
   type GatewayChecks,
+  gatewayChecks,
   type GatewaySettings,
   type GatewayTokenView,
-  gatewayChecks,
   isReady,
   parseGateway,
   tokenView,
 } from './gateway.ts';
 import {
-  CHANNELS,
   type ChannelKind,
+  CHANNELS,
   SEVERITIES,
   type Severity,
 } from './message.ts';
@@ -109,8 +109,7 @@ export type EmailStatus =
 /** Настройки для менеджера: без токена, пароля и ключа — их он не показывает и не отдаёт. */
 export type NotifyStatus = {
   readonly telegram:
-    | (Omit<TelegramSettings, 'token'> & { readonly hasToken: true })
-    | null;
+    (Omit<TelegramSettings, 'token'> & { readonly hasToken: true }) | null;
   readonly email: EmailStatus | null;
   readonly forms: readonly ChannelKind[];
   readonly incidents: readonly ChannelKind[];

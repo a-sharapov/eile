@@ -1,28 +1,19 @@
 <script lang="ts">
+import { resolve } from '$app/paths';
+import { page } from '$app/state';
 import { untrack } from 'svelte';
 import { api } from '#lib/api.ts';
 import { currentLanguage, type MessageKey, number, t, tn } from '#lib/i18n.ts';
 import { icons } from '#lib/icons.ts';
 import { defineLoad } from '#lib/loading.svelte.ts';
 import { can, session } from '#lib/session.svelte.ts';
-import type {
-  GoalSlice,
-  StatsGoal,
-  StatsReport,
-  VersionMark,
-} from '#lib/types.ts';
+import type { GoalSlice, StatsGoal, StatsReport, VersionMark } from '#lib/types.ts';
 import EdgeState from '#lib/ui/EdgeState.svelte';
 import LoadState from '#lib/ui/LoadState.svelte';
 import PageHeader from '#lib/ui/PageHeader.svelte';
-import { resolve } from '$app/paths';
-import { page } from '$app/state';
 import DailyChart, { type ChartSeries } from './DailyChart.svelte';
+import { type OverviewPeriod, overviewSearch, versionMarks } from './overview.ts';
 import OverviewTiles from './OverviewTiles.svelte';
-import {
-  type OverviewPeriod,
-  overviewSearch,
-  versionMarks,
-} from './overview.ts';
 import RankedList from './RankedList.svelte';
 import StatsTabs from './StatsTabs.svelte';
 
@@ -68,9 +59,7 @@ const loading = defineLoad(
   )
 );
 // Сменился период — отчёт заново; прежний остаётся на месте приглушённым, пока идёт новый.
-$effect(
-  () => void ((_: string) => untrack(() => loading.retry()))(queryOf(period))
-);
+$effect(() => void ((_: string) => untrack(() => loading.retry()))(queryOf(period)));
 
 const choose = (days: number) => ((custom = false), (period = { days }));
 
@@ -143,16 +132,10 @@ const _DEVICES: Readonly<Record<string, MessageKey>> = {
 };
 
 const sourceLabel = (value: string): string => value || t('stats.direct');
-const deviceLabel = (value: string): string =>
-  _DEVICES[value] ? t(_DEVICES[value]!) : value;
+const deviceLabel = (value: string): string => (_DEVICES[value] ? t(_DEVICES[value]!) : value);
 
 type SourceTab =
-  | 'sources'
-  | 'referrers'
-  | 'utmMediums'
-  | 'utmCampaigns'
-  | 'utmContents'
-  | 'utmTerms';
+  'sources' | 'referrers' | 'utmMediums' | 'utmCampaigns' | 'utmContents' | 'utmTerms';
 const _SOURCE_TABS: readonly { id: SourceTab; label: MessageKey }[] = [
   { id: 'sources', label: 'stats.allSources' },
   { id: 'referrers', label: 'stats.referrers' },
@@ -188,8 +171,7 @@ const visitSeries: ChartSeries = {
   get bar() {
     return t('stats.views');
   },
-  text: (_) =>
-    `${tn('stats.visitorsCount', _.line)}, ${tn('stats.viewsCount', _.bar ?? 0)}`,
+  text: (_) => `${tn('stats.visitorsCount', _.line)}, ${tn('stats.viewsCount', _.bar ?? 0)}`,
 };
 
 const empty = $derived(report !== null && report.since === null);
@@ -210,29 +192,48 @@ const partial = $derived(
   {#if admin}
     <a class="button ghost" href={settingsHref}>{@html icons.settings}{t('stats.settings')}</a>
   {/if}
-  <button type="button" class="button" aria-disabled={busy} onclick={() => loading.retry()}>{@html icons.refresh}{t('stats.refresh')}</button>
+  <button type="button" class="button" aria-disabled={busy} onclick={() => loading.retry()}
+    >{@html icons.refresh}{t('stats.refresh')}</button
+  >
 {/snippet}
 
-{#snippet segments(items: readonly { id: string; label: MessageKey }[], current: string, pick: (id: string) => void, label: string)}
+{#snippet segments(
+  items: readonly { id: string; label: MessageKey }[],
+  current: string,
+  pick: (id: string) => void,
+  label: string
+)}
   <div class="segments" role="group" aria-label={label}>
     {#each items as item (item.id)}
-      <button type="button" aria-pressed={current === item.id} onclick={() => pick(item.id)}>{t(item.label)}</button>
+      <button type="button" aria-pressed={current === item.id} onclick={() => pick(item.id)}
+        >{t(item.label)}</button
+      >
     {/each}
   </div>
 {/snippet}
 
-{#snippet slices(rows: readonly GoalSlice[], head: string, label: (value: string) => string, code: boolean)}
+{#snippet slices(
+  rows: readonly GoalSlice[],
+  head: string,
+  label: (value: string) => string,
+  code: boolean
+)}
   {#if rows.length === 0}
     <p class="muted none">{t('stats.none')}</p>
   {:else}
     <table class="slices">
       <thead>
-        <tr><th>{head}</th><th class="count">{t('stats.reached')}</th><th class="count">{t('stats.base')}</th><th class="count">{t('stats.rate')}</th></tr>
+        <tr
+          ><th>{head}</th><th class="count">{t('stats.reached')}</th><th class="count"
+            >{t('stats.base')}</th
+          ><th class="count">{t('stats.rate')}</th></tr
+        >
       </thead>
       <tbody>
         {#each rows as row (row.value)}
           <tr>
-            <td><span class="name" class:code title={label(row.value)}>{label(row.value)}</span></td>
+            <td><span class="name" class:code title={label(row.value)}>{label(row.value)}</span></td
+            >
             <td class="count">{number(row.visitors)}</td>
             <td class="count">{number(row.base)}</td>
             <td class="count">{_percent(row.rate)}</td>
@@ -251,20 +252,44 @@ const partial = $derived(
   <div class="filters">
     <div class="segments" role="group" aria-label={t('stats.period')}>
       {#each _PRESETS as preset (preset.days)}
-        <button type="button" aria-pressed={!custom && 'days' in period && period.days === preset.days} onclick={() => choose(preset.days)}>{t(preset.label)}</button>
+        <button
+          type="button"
+          aria-pressed={!custom && 'days' in period && period.days === preset.days}
+          onclick={() => choose(preset.days)}>{t(preset.label)}</button
+        >
       {/each}
-      <button type="button" aria-pressed={custom} onclick={() => (custom = true)}>{t('stats.custom')}</button>
+      <button type="button" aria-pressed={custom} onclick={() => (custom = true)}
+        >{t('stats.custom')}</button
+      >
     </div>
     {#if custom}
       <form class="range" onsubmit={applyRange}>
-        <label>{t('stats.from')}<input type="date" required bind:value={range.from} max={report?.today} /></label>
-        <label>{t('stats.to')}<input type="date" required bind:value={range.to} max={report?.today} /></label>
+        <label
+          >{t('stats.from')}<input
+            type="date"
+            required
+            bind:value={range.from}
+            max={report?.today}
+          /></label
+        >
+        <label
+          >{t('stats.to')}<input
+            type="date"
+            required
+            bind:value={range.to}
+            max={report?.today}
+          /></label
+        >
         <button class="button">{t('stats.show')}</button>
       </form>
     {/if}
   </div>
 
-  {#if can('analytics.read')}<OverviewTiles search={queryOf(period)} bind:shown={overview} bind:versions />{/if}
+  {#if can('analytics.read')}<OverviewTiles
+      search={queryOf(period)}
+      bind:shown={overview}
+      bind:versions
+    />{/if}
 
   <LoadState load={loading}>
     {#if report}
@@ -274,11 +299,21 @@ const partial = $derived(
           {#snippet offActions()}
             {#if admin}<a class="button primary" href={settingsHref}>{t('stats.settings')}</a>{/if}
           {/snippet}
-          <EdgeState kind="missing" heading="h2" title={t(report.enabled ? 'stats.emptyTitle' : 'stats.offTitle')} text={report.enabled ? t('stats.emptyText') : `${t('stats.offText')}${admin ? '' : ` ${t('stats.offEditor')}`}`} actions={report.enabled ? undefined : offActions} />
+          <EdgeState
+            kind="missing"
+            heading="h2"
+            title={t(report.enabled ? 'stats.emptyTitle' : 'stats.offTitle')}
+            text={report.enabled
+              ? t('stats.emptyText')
+              : `${t('stats.offText')}${admin ? '' : ` ${t('stats.offEditor')}`}`}
+            actions={report.enabled ? undefined : offActions}
+          />
         {:else}
           {#if !report.enabled}<p class="notice">{t('stats.offWithData')}</p>{/if}
           {#if firstDay}<p class="notice">{t('stats.firstDay')}</p>{/if}
-          {#if partial}<p class="muted since">{t('stats.since', { date: _date(report.since!) })}</p>{/if}
+          {#if partial}<p class="muted since">
+              {t('stats.since', { date: _date(report.since!) })}
+            </p>{/if}
 
           <dl class="tiles">
             {#each tiles as tile (tile.label)}
@@ -286,7 +321,11 @@ const partial = $derived(
                 <dt>{tile.label}</dt>
                 <dd>{tile.value}</dd>
                 {#if tile.delta}
-                  <dd class="delta" class:up={tile.delta.up}>{@html tile.delta.up ? icons.arrowUp : icons.arrowDown}{t('stats.delta', { delta: tile.delta.text })}</dd>
+                  <dd class="delta" class:up={tile.delta.up}>
+                    {@html tile.delta.up ? icons.arrowUp : icons.arrowDown}{t('stats.delta', {
+                      delta: tile.delta.text,
+                    })}
+                  </dd>
                 {/if}
               </div>
             {/each}
@@ -295,15 +334,35 @@ const partial = $derived(
 
           <section class="card" aria-labelledby="stats-daily">
             <h2 id="stats-daily">{t('stats.chartTitle')}</h2>
-            <DailyChart days={report.daily.map((_) => ({ day: _.day, line: _.visitors, bar: _.views }))} label={t('stats.chartLabel', { from: _date(report.from), to: _date(report.to) })} series={visitSeries} {marks} />
+            <DailyChart
+              days={report.daily.map((_) => ({ day: _.day, line: _.visitors, bar: _.views }))}
+              label={t('stats.chartLabel', { from: _date(report.from), to: _date(report.to) })}
+              series={visitSeries}
+              {marks}
+            />
             <details class="table-view">
               <summary>{t('stats.table')}</summary>
               <div class="scroll">
                 <table>
-                  <thead><tr><th>{t('stats.day')}</th><th class="count">{t('stats.visitors')}</th><th class="count">{t('stats.views')}</th>{#if marks.length > 0}<th>{t('analyticsOverview.marks')}</th>{/if}</tr></thead>
+                  <thead
+                    ><tr
+                      ><th>{t('stats.day')}</th><th class="count">{t('stats.visitors')}</th><th
+                        class="count">{t('stats.views')}</th
+                      >{#if marks.length > 0}<th>{t('analyticsOverview.marks')}</th>{/if}</tr
+                    ></thead
+                  >
                   <tbody>
                     {#each report.daily.toReversed() as day (day.day)}
-                      <tr><td>{_date(day.day)}</td><td class="count">{number(day.visitors)}</td><td class="count">{number(day.views)}</td>{#if marks.length > 0}<td class="marks">{marks.filter((_) => _.day === day.day).map((_) => _.label).join('; ')}</td>{/if}</tr>
+                      <tr
+                        ><td>{_date(day.day)}</td><td class="count">{number(day.visitors)}</td><td
+                          class="count">{number(day.views)}</td
+                        >{#if marks.length > 0}<td class="marks"
+                            >{marks
+                              .filter((_) => _.day === day.day)
+                              .map((_) => _.label)
+                              .join('; ')}</td
+                          >{/if}</tr
+                      >
                     {/each}
                   </tbody>
                 </table>
@@ -318,8 +377,18 @@ const partial = $derived(
             </section>
             <section class="card" aria-labelledby="stats-sources">
               <h2 id="stats-sources">{t('stats.sources')}</h2>
-              {@render segments(_SOURCE_TABS, sourceTab, (id) => (sourceTab = id as SourceTab), t('stats.sources'))}
-              <RankedList rows={report[sourceTab]} measure="visitors" head={t('stats.source')} label={sourceTab === 'sources' ? sourceLabel : undefined} />
+              {@render segments(
+                _SOURCE_TABS,
+                sourceTab,
+                (id) => (sourceTab = id as SourceTab),
+                t('stats.sources')
+              )}
+              <RankedList
+                rows={report[sourceTab]}
+                measure="visitors"
+                head={t('stats.source')}
+                label={sourceTab === 'sources' ? sourceLabel : undefined}
+              />
               <p class="help">{t('stats.sourcesHint')}</p>
             </section>
             <section class="card" aria-labelledby="stats-entries">
@@ -329,10 +398,25 @@ const partial = $derived(
             </section>
             <section class="card" aria-labelledby="stats-devices">
               <h2 id="stats-devices">{t('stats.devices')}</h2>
-              <RankedList rows={report.devices} measure="visitors" head={t('stats.devices')} label={deviceLabel} />
+              <RankedList
+                rows={report.devices}
+                measure="visitors"
+                head={t('stats.devices')}
+                label={deviceLabel}
+              />
               <h3>{t('stats.languages')}</h3>
-              {@render segments(_LANGUAGE_TABS, languageTab, (id) => (languageTab = id as LanguageTab), t('stats.languages'))}
-              <RankedList rows={report[languageTab]} measure={languageTab === 'languages' ? 'views' : 'visitors'} head={t('stats.languages')} code />
+              {@render segments(
+                _LANGUAGE_TABS,
+                languageTab,
+                (id) => (languageTab = id as LanguageTab),
+                t('stats.languages')
+              )}
+              <RankedList
+                rows={report[languageTab]}
+                measure={languageTab === 'languages' ? 'views' : 'visitors'}
+                head={t('stats.languages')}
+                code
+              />
             </section>
           </div>
 
@@ -349,9 +433,18 @@ const partial = $derived(
                     <h3 class:code={goal.kind === 'link'}>{goalTitle(goal)}</h3>
                   </header>
                   <dl class="goal-facts">
-                    <div><dt>{t('stats.conversions')}</dt><dd>{number(goal.visitors)}</dd></div>
-                    <div><dt>{t('stats.rate')}</dt><dd>{_percent(goal.rate)}</dd></div>
-                    <div><dt>{t('stats.events')}</dt><dd>{number(goal.events)}</dd></div>
+                    <div>
+                      <dt>{t('stats.conversions')}</dt>
+                      <dd>{number(goal.visitors)}</dd>
+                    </div>
+                    <div>
+                      <dt>{t('stats.rate')}</dt>
+                      <dd>{_percent(goal.rate)}</dd>
+                    </div>
+                    <div>
+                      <dt>{t('stats.events')}</dt>
+                      <dd>{number(goal.events)}</dd>
+                    </div>
                   </dl>
                   <div class="goal-slices">
                     <div>
@@ -374,297 +467,297 @@ const partial = $derived(
 </div>
 
 <style>
-  .page {
-    display: grid;
-    gap: 1.25rem;
-    container-type: inline-size;
-    max-width: 72rem;
-  }
+.page {
+  display: grid;
+  gap: 1.25rem;
+  container-type: inline-size;
+  max-width: 72rem;
+}
 
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.25rem;
-    align-items: flex-end;
-  }
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: flex-end;
+}
 
-  .segments {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-    padding: 0.25rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius);
-    background: var(--sunken);
-  }
+.segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
 
-  .segments button {
-    min-height: 2rem;
-    padding: 0 0.75rem;
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
-    color: var(--muted);
-  }
+.segments button {
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
 
-  .segments button[aria-pressed='true'] {
-    border-color: var(--line);
-    background: var(--surface);
-    box-shadow: var(--shadow-s);
-    color: var(--text);
-    font-weight: 600;
-  }
+.segments button[aria-pressed='true'] {
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  color: var(--text);
+  font-weight: 600;
+}
 
-  .range {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: flex-end;
-  }
+.range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
 
-  .range label {
-    font-size: 0.8125rem;
-  }
+.range label {
+  font-size: 0.8125rem;
+}
 
-  .report {
-    display: grid;
-    gap: 1.25rem;
-    transition: opacity 150ms var(--ease);
-  }
+.report {
+  display: grid;
+  gap: 1.25rem;
+  transition: opacity 150ms var(--ease);
+}
 
-  /* Новый период грузится — прежний отчёт на месте, приглушён: без скачков и пустого экрана. */
-  .report.busy {
-    opacity: 0.6;
-  }
+/* Новый период грузится — прежний отчёт на месте, приглушён: без скачков и пустого экрана. */
+.report.busy {
+  opacity: 0.6;
+}
 
-  .visits-title {
-    margin: 0.5rem 0 -0.5rem;
-    font-size: 1rem;
-  }
+.visits-title {
+  margin: 0.5rem 0 -0.5rem;
+  font-size: 1rem;
+}
 
-  .notice {
-    margin: 0;
-    padding: 0.6rem 0.8rem;
-    border: 0.0625rem solid color-mix(in oklab, var(--warn) 40%, var(--line));
-    border-radius: var(--radius);
-    background: var(--warn-soft);
-    font-size: 0.875rem;
-  }
+.notice {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border: 0.0625rem solid color-mix(in oklab, var(--warn) 40%, var(--line));
+  border-radius: var(--radius);
+  background: var(--warn-soft);
+  font-size: 0.875rem;
+}
 
-  .since,
-  .hint {
-    margin: 0;
-    font-size: 0.8125rem;
-  }
+.since,
+.hint {
+  margin: 0;
+  font-size: 0.8125rem;
+}
 
-  .hint {
-    margin-top: -0.5rem;
-  }
+.hint {
+  margin-top: -0.5rem;
+}
 
-  .tiles {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: 0.75rem;
-    margin: 0;
-  }
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
 
-  .tiles > div {
-    display: grid;
-    gap: 0.25rem;
-    align-content: start;
-    padding: 0.9rem 1rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--surface);
-  }
+.tiles > div {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  padding: 0.9rem 1rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
 
-  .tiles dt {
-    color: var(--muted);
-    font-size: 0.8125rem;
-  }
+.tiles dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
 
-  .tiles dd {
-    margin: 0;
-    font-size: 1.75rem;
-    font-weight: 650;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-  }
+.tiles dd {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
 
-  .tiles .delta {
-    display: inline-flex;
-    gap: 0.25rem;
-    align-items: center;
-    color: var(--danger);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0;
-  }
+.tiles .delta {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  color: var(--danger);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
 
-  .tiles .delta.up {
-    color: var(--ok);
-  }
+.tiles .delta.up {
+  color: var(--ok);
+}
 
-  .tiles .delta :global(svg) {
-    width: 0.875rem;
-    height: 0.875rem;
-  }
+.tiles .delta :global(svg) {
+  width: 0.875rem;
+  height: 0.875rem;
+}
 
-  .card {
-    display: grid;
-    gap: 0.75rem;
-    align-content: start;
-    min-width: 0;
-    padding: 1rem 1.1rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--surface);
-  }
+.card {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  min-width: 0;
+  padding: 1rem 1.1rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
 
-  .card h2 {
-    margin: 0;
-    font-size: 1rem;
-  }
+.card h2 {
+  margin: 0;
+  font-size: 1rem;
+}
 
-  .card h3 {
-    margin: 0.5rem 0 0;
-    font-size: 0.875rem;
-  }
+.card h3 {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+}
 
-  .card .help {
-    margin: 0;
-  }
+.card .help {
+  margin: 0;
+}
 
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@container (width < 48rem) {
   .cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  @container (width < 48rem) {
-    .cards {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
+.table-view summary {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
 
-  .table-view summary {
-    color: var(--muted);
-    font-size: 0.8125rem;
-    cursor: pointer;
-  }
+.scroll {
+  max-height: 20rem;
+  margin-top: 0.5rem;
+  overflow: auto;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius);
+}
 
-  .scroll {
-    max-height: 20rem;
-    margin-top: 0.5rem;
-    overflow: auto;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius);
-  }
+th,
+td {
+  padding: 0.5rem 0.75rem;
+}
 
-  th,
-  td {
-    padding: 0.5rem 0.75rem;
-  }
+.count {
+  width: 6.5rem;
+  text-align: right;
+}
 
-  .count {
-    width: 6.5rem;
-    text-align: right;
-  }
+.marks {
+  min-width: 12rem;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
 
-  .marks {
-    min-width: 12rem;
-    font-size: 0.8125rem;
-    overflow-wrap: anywhere;
-  }
+.none {
+  margin: 0;
+  font-size: 0.875rem;
+}
 
-  .none {
-    margin: 0;
-    font-size: 0.875rem;
-  }
+.goal {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 0.0625rem solid var(--line);
+}
 
-  .goal {
-    display: grid;
-    gap: 0.75rem;
-    padding-top: 1rem;
-    border-top: 0.0625rem solid var(--line);
-  }
+.goal header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+}
 
-  .goal header {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: baseline;
-  }
+.goal h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
 
-  .goal h3 {
-    margin: 0;
-    font-size: 0.9375rem;
-    overflow-wrap: anywhere;
-  }
+.code {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}
 
-  .code {
-    font-family: var(--mono);
-    font-size: 0.8125rem;
-  }
+.kind {
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-s);
+  background: var(--sunken);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
 
-  .kind {
-    padding: 0.1rem 0.45rem;
-    border-radius: var(--radius-s);
-    background: var(--sunken);
-    color: var(--muted);
-    font-size: 0.75rem;
-    font-weight: 600;
-  }
+.goal-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0;
+}
 
-  .goal-facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 2rem;
-    margin: 0;
-  }
+.goal-facts dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
 
-  .goal-facts dt {
-    color: var(--muted);
-    font-size: 0.8125rem;
-  }
+.goal-facts dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+}
 
-  .goal-facts dd {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 650;
-  }
+.goal-slices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
 
+@container (width < 48rem) {
   .goal-slices {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  @container (width < 48rem) {
-    .goal-slices {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
+.goal-slices h4 {
+  margin: 0 0 0.4rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
 
-  .goal-slices h4 {
-    margin: 0 0 0.4rem;
-    color: var(--muted);
-    font-size: 0.8125rem;
-    font-weight: 600;
-  }
+.slices {
+  table-layout: fixed;
+}
 
-  .slices {
-    table-layout: fixed;
-  }
+.slices .count {
+  width: 6.25rem;
+}
 
-  .slices .count {
-    width: 6.25rem;
-  }
-
-  .name {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+.name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 </style>

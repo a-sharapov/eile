@@ -36,39 +36,41 @@ const cover = $derived(page.fields.cover ? image(page.fields.cover) : null);
 </Layout>
 
 <style>
-  .section {
-    display: inline-block;
-    margin-bottom: 1.5rem;
-    color: var(--t-muted);
-    font: 0.875rem system-ui, sans-serif;
-    text-decoration: none;
-  }
+.section {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  color: var(--t-muted);
+  font:
+    0.875rem system-ui,
+    sans-serif;
+  text-decoration: none;
+}
 
-  .section:hover {
-    color: var(--t-accent);
-  }
+.section:hover {
+  color: var(--t-accent);
+}
 
-  h1 {
-    margin: 0 0 0.75rem;
-    font-size: clamp(2rem, 1.4rem + 2.4vw, 2.75rem);
-    line-height: 1.12;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 2.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
 
-  header {
-    margin-bottom: 2rem;
-  }
+header {
+  margin-bottom: 2rem;
+}
 
-  header :global(.meta) {
-    font-family: system-ui, sans-serif;
-  }
+header :global(.meta) {
+  font-family: system-ui, sans-serif;
+}
 
-  .cover {
-    display: block;
-    width: 100%;
-    height: auto;
-    margin: 0 0 2.5rem;
-    border-radius: 0.25rem;
-  }
+.cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 2.5rem;
+  border-radius: 0.25rem;
+}
 </style>

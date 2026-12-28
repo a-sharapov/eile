@@ -6,12 +6,7 @@ import { type MessageKey, quoted, t, tn } from '#lib/i18n.ts';
 import { icons } from '#lib/icons.ts';
 import { describe, failed, notify } from '#lib/notices.svelte.ts';
 import { session } from '#lib/session.svelte.ts';
-import type {
-  GatewayForm,
-  GatewayStatus,
-  GatewayToken,
-  NotifyStatus,
-} from '#lib/types.ts';
+import type { GatewayForm, GatewayStatus, GatewayToken, NotifyStatus } from '#lib/types.ts';
 
 let {
   form = $bindable(),
@@ -44,9 +39,7 @@ const _MISSING: readonly {
 ];
 
 const missing = $derived(
-  status
-    ? _MISSING.filter((_) => !status.checks[_.key]).map((_) => t(_.label))
-    : []
+  status ? _MISSING.filter((_) => !status.checks[_.key]).map((_) => t(_.label)) : []
 );
 
 const summary = $derived(
@@ -63,9 +56,7 @@ const refresh = (): Promise<void> =>
   api.get<NotifyStatus>('/notify').then((_) => onstatus(_.gateway));
 
 const copy = (text: string) =>
-  navigator.clipboard
-    .writeText(text)
-    .then(() => notify(t('gateway.copied')), failed);
+  navigator.clipboard.writeText(text).then(() => notify(t('gateway.copied')), failed);
 
 // Форма токена живёт внутри формы уведомлений: Enter в поле выпускает токен, а не сохраняет всё.
 const issue = () =>
@@ -103,8 +94,7 @@ const test = () => (
   api
     .send<{ ok: true; to: string }>('POST', '/notify/gateway/test')
     .then(
-      (_) =>
-        (check = { ok: true, text: t('gateway.testSent', { email: _.to }) }),
+      (_) => (check = { ok: true, text: t('gateway.testSent', { email: _.to }) }),
       (error) => (check = { ok: false, text: describe(error) })
     )
     .then(refresh)
@@ -130,7 +120,13 @@ const test = () => (
       <div class="fields-2">
         <label>
           {t('gateway.path')}
-          <input class="code" bind:value={form.path} placeholder="/mailer/" spellcheck="false" autocomplete="off" />
+          <input
+            class="code"
+            bind:value={form.path}
+            placeholder="/mailer/"
+            spellcheck="false"
+            autocomplete="off"
+          />
           <small>{t('gateway.pathHint')}</small>
         </label>
         <label>
@@ -141,12 +137,22 @@ const test = () => (
       </div>
       <label>
         {t('gateway.senders')}
-        <input bind:value={form.senders} placeholder="info@example.com, noreply@example.com" spellcheck="false" autocomplete="off" />
+        <input
+          bind:value={form.senders}
+          placeholder="info@example.com, noreply@example.com"
+          spellcheck="false"
+          autocomplete="off"
+        />
         <small>{t('gateway.sendersHint')}</small>
       </label>
       <label>
         {t('gateway.domains')}
-        <input bind:value={form.domains} placeholder="example.com" spellcheck="false" autocomplete="off" />
+        <input
+          bind:value={form.domains}
+          placeholder="example.com"
+          spellcheck="false"
+          autocomplete="off"
+        />
         <small>{t('gateway.domainsHint')}</small>
       </label>
     {/if}
@@ -158,11 +164,23 @@ const test = () => (
           <p><strong>{t('gateway.issued')}</strong></p>
           <div class="secret">
             <code>{issued}</code>
-            <button type="button" class="icon" aria-label={t('gateway.copyToken')} title={t('gateway.copyToken')} onclick={() => copy(issued!)}>{@html icons.copy}</button>
+            <button
+              type="button"
+              class="icon"
+              aria-label={t('gateway.copyToken')}
+              title={t('gateway.copyToken')}
+              onclick={() => copy(issued!)}>{@html icons.copy}</button
+            >
           </div>
           <div class="secret">
             <code>{endpoint}</code>
-            <button type="button" class="icon" aria-label={t('gateway.copyAddress')} title={t('gateway.copyAddress')} onclick={() => copy(endpoint)}>{@html icons.copy}</button>
+            <button
+              type="button"
+              class="icon"
+              aria-label={t('gateway.copyAddress')}
+              title={t('gateway.copyAddress')}
+              onclick={() => copy(endpoint)}>{@html icons.copy}</button
+            >
           </div>
         </div>
       {/if}
@@ -174,9 +192,19 @@ const test = () => (
             <li>
               <span class="what">
                 <strong>{token.label}</strong>
-                <small class="muted">…{token.hint} · {t('gateway.created', { when: moment(token.createdAt) })} · {token.usedAt ? t('gateway.used', { when: ago(token.usedAt) }) : t('gateway.unused')}</small>
+                <small class="muted"
+                  >…{token.hint} · {t('gateway.created', { when: moment(token.createdAt) })} · {token.usedAt
+                    ? t('gateway.used', { when: ago(token.usedAt) })
+                    : t('gateway.unused')}</small
+                >
               </span>
-              <button type="button" class="ghost icon" aria-label={`${t('gateway.revoke')}: ${token.label}`} title={t('gateway.revoke')} onclick={() => revoke(token)}>{@html icons.trash}</button>
+              <button
+                type="button"
+                class="ghost icon"
+                aria-label={`${t('gateway.revoke')}: ${token.label}`}
+                title={t('gateway.revoke')}
+                onclick={() => revoke(token)}>{@html icons.trash}</button
+              >
             </li>
           {/each}
         </ul>
@@ -184,15 +212,24 @@ const test = () => (
       <div class="issue">
         <label>
           <span>{t('gateway.tokenLabel')}</span>
-          <input maxlength="80" placeholder={t('gateway.tokenLabelPlaceholder')} bind:value={label} onkeydown={onLabelKey} />
+          <input
+            maxlength="80"
+            placeholder={t('gateway.tokenLabelPlaceholder')}
+            bind:value={label}
+            onkeydown={onLabelKey}
+          />
         </label>
-        <button type="button" class="button" aria-disabled={busy} onclick={issue}>{@html icons.plus}{t('gateway.issue')}</button>
+        <button type="button" class="button" aria-disabled={busy} onclick={issue}
+          >{@html icons.plus}{t('gateway.issue')}</button
+        >
       </div>
     </div>
 
     {#if status?.enabled && status.checks.smtp}
       <div class="row">
-        <button type="button" class="button" aria-disabled={busy} onclick={test}>{t('gateway.test')}</button>
+        <button type="button" class="button" aria-disabled={busy} onclick={test}
+          >{t('gateway.test')}</button
+        >
       </div>
       {#if check}<p class={check.ok ? 'ok' : 'field-error'} role="status">{check.text}</p>{/if}
     {/if}
@@ -206,7 +243,9 @@ const test = () => (
               <span class="muted">{ago(entry.at)}</span>
               <span>{entry.token ?? t('gateway.noToken')}</span>
               <span class="muted">{tn('gateway.recipients', entry.recipients)}</span>
-              <span class="code" data-sent={entry.outcome === 'sent'}>{entry.outcome === 'sent' ? t('gateway.outcomeSent') : entry.outcome}</span>
+              <span class="code" data-sent={entry.outcome === 'sent'}
+                >{entry.outcome === 'sent' ? t('gateway.outcomeSent') : entry.outcome}</span
+              >
             </li>
           {/each}
         </ul>
@@ -217,132 +256,132 @@ const test = () => (
 {/if}
 
 <style>
-  /* Поля шлюза — ветка от галочки: отступ и волосяная линия слева. */
-  .gateway {
-    display: grid;
-    gap: 1.25rem;
-    padding-left: 1rem;
-    border-left: 0.0625rem solid var(--line);
-  }
+/* Поля шлюза — ветка от галочки: отступ и волосяная линия слева. */
+.gateway {
+  display: grid;
+  gap: 1.25rem;
+  padding-left: 1rem;
+  border-left: 0.0625rem solid var(--line);
+}
 
-  p {
-    margin: 0;
-  }
+p {
+  margin: 0;
+}
 
-  .summary {
-    font-size: 0.875rem;
-    color: var(--muted);
-  }
+.summary {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
 
-  .summary[data-ready='true'] {
-    color: var(--ok);
-  }
+.summary[data-ready='true'] {
+  color: var(--ok);
+}
 
-  .warning {
-    padding: 0.5rem 0.75rem;
-    border-radius: var(--radius);
-    background: var(--warn-soft);
-    color: var(--warn);
-    font-size: 0.875rem;
-  }
+.warning {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 0.875rem;
+}
 
-  .label {
-    display: block;
-    margin-bottom: 0.35rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-  }
+.label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
 
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
 
-  .ok {
-    margin: 0;
-    color: var(--ok);
-    font-size: 0.875rem;
-  }
+.ok {
+  margin: 0;
+  color: var(--ok);
+  font-size: 0.875rem;
+}
 
-  .tokens ul,
-  .recent ul {
-    display: grid;
-    gap: 0.4rem;
-    margin: 0 0 0.75rem;
-    padding: 0;
-    list-style: none;
-  }
+.tokens ul,
+.recent ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
 
-  .tokens li {
-    display: flex;
-    gap: 0.75rem;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.5rem 0.75rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
-  }
+.tokens li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
 
-  .what {
-    display: grid;
-    min-width: 0;
-  }
+.what {
+  display: grid;
+  min-width: 0;
+}
 
-  .issued {
-    display: grid;
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
-    padding: 0.75rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius);
-    background: var(--sunken);
-  }
+.issued {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
 
-  .secret {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    min-width: 0;
-  }
+.secret {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+}
 
-  .secret code {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-    user-select: all;
-  }
+.secret code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
 
+.issue {
+  display: flex;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.issue label {
+  flex: 1;
+}
+
+.recent li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.recent [data-sent='false'] {
+  color: var(--danger);
+}
+
+.recent [data-sent='true'] {
+  color: var(--ok);
+}
+
+@media (max-width: 30rem) {
   .issue {
-    display: flex;
-    gap: 0.5rem;
-    align-items: end;
+    flex-direction: column;
+    align-items: stretch;
   }
-
-  .issue label {
-    flex: 1;
-  }
-
-  .recent li {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.75rem;
-    font-size: 0.8125rem;
-  }
-
-  .recent [data-sent='false'] {
-    color: var(--danger);
-  }
-
-  .recent [data-sent='true'] {
-    color: var(--ok);
-  }
-
-  @media (max-width: 30rem) {
-    .issue {
-      flex-direction: column;
-      align-items: stretch;
-    }
-  }
+}
 </style>

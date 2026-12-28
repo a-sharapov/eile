@@ -2,12 +2,13 @@ import { describe, expect, it } from 'bun:test';
 import { attempt, isDomainError } from '../../../shared/kernel/errors.ts';
 import type { ExchangeRate } from './money.ts';
 import type { PersonFacts } from './person.ts';
+import { qualityNotice } from './quality-texts.ts';
 import {
-  type CheckDay,
-  type CheckResult,
   checkConfigs,
   checkCorrection,
+  type CheckDay,
   checkOrder,
+  type CheckResult,
   clockOf,
   connecting,
   type DayEvent,
@@ -28,16 +29,15 @@ import {
   ratePresent,
   resolutionNote,
   ruleFrom,
-  SUMMARY_CHECKS,
-  type SummaryFacts,
   senderFacts,
   statementMatches,
-  type ThresholdRule,
+  SUMMARY_CHECKS,
+  type SummaryFacts,
   thresholdCheck,
+  type ThresholdRule,
   touchConflicts,
   unknownIn,
 } from './quality.ts';
-import { qualityNotice } from './quality-texts.ts';
 import { EMPTY_SETUP, type LabelSchema, type Setup } from './setup.ts';
 import type { Statement } from './statements.ts';
 import type { SummaryDay } from './summary.ts';

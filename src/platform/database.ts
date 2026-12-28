@@ -1,8 +1,9 @@
 import { Database } from 'bun:sqlite';
-import { chmodSync, readdirSync, rmSync } from 'node:fs';
+import { readdirSync, rmSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fail } from '../shared/kernel/errors.ts';
 import { pipe } from '../shared/kernel/pipe.ts';
+import { privateCopy, reserveDatabase } from './private-file.ts';
 
 export type { Database };
 
@@ -11,8 +12,7 @@ export type { Database };
  * перенос данных, которому мало SQL (разбор BLOB); идёт в той же транзакции, что и запись в журнал.
  */
 export type Migration = { readonly id: string } & (
-  | { readonly sql: string }
-  | { readonly run: (db: Database) => void }
+  { readonly sql: string } | { readonly run: (db: Database) => void }
 );
 
 const _PRAGMAS = [
@@ -25,7 +25,10 @@ const _PRAGMAS = [
 
 export var openDatabase = (path: string): Database =>
   pipe(
-    (_: string) => new Database(_, { create: true, strict: true }),
+    (_: string) => (
+      reserveDatabase(_),
+      new Database(_, { create: true, strict: true })
+    ),
     (db: Database) => (_PRAGMAS.forEach((pragma) => void db.run(pragma)), db)
   )(path);
 
@@ -85,10 +88,12 @@ const _strip = (path: string, tables: readonly string[]): void => {
         .all()
         .map((_) => _.name)
     );
-    tables
+    // У только что полученного VACUUM INTO нет свободных страниц.
+    // Переписывать весь файл снова имеет смысл лишь после удаления данных.
+    const changed = tables
       .filter((_) => present.has(_))
-      .forEach((_) => void copy.run(`DELETE FROM "${_}"`));
-    copy.run('VACUUM');
+      .reduce((n, _) => n + copy.run(`DELETE FROM "${_}"`).changes, 0);
+    void (changed > 0 && copy.run('VACUUM'));
   } finally {
     copy.close();
   }
@@ -102,11 +107,11 @@ export var backupDatabase = (
   db: Database,
   target: string,
   without: readonly string[] = []
-): void => {
-  db.run('VACUUM INTO ?', [target]);
-  chmodSync(target, 0o600);
-  void (without.length > 0 && _strip(target, without));
-};
+): void =>
+  privateCopy(target, (path) => {
+    db.run('VACUUM INTO ?', [path]);
+    void (without.length > 0 && _strip(path, without));
+  });
 
 /** Рядом с базой остаются только `keep` последних копий с этим префиксом имени. */
 export var keepNewest = (path: string, prefix: string, keep: number): void =>
@@ -134,5 +139,6 @@ export var databaseSpace = (
  * файл и обнуляется. Читатели других процессов не ждут, писатели ждут до busy_timeout.
  */
 export var compactDatabase = (db: Database): void => (
-  db.run('VACUUM'), void db.run('PRAGMA wal_checkpoint(TRUNCATE)')
+  db.run('VACUUM'),
+  void db.run('PRAGMA wal_checkpoint(TRUNCATE)')
 );

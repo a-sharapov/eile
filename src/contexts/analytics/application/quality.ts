@@ -4,8 +4,8 @@ import {
   addDays,
   addMonths,
   type Day,
-  type DayPeriod,
   dayIn,
+  type DayPeriod,
   dayStart,
   isDay,
   monthOf,
@@ -33,23 +33,24 @@ import type {
   SummaryStore,
   Transaction,
 } from '../domain/ports.ts';
+import { CHECK_NAMES, qualityNotice } from '../domain/quality-texts.ts';
 import {
   allKnown,
   BUILTIN_CHECKS,
   builtinCheck,
+  carries,
   CHECK_CODE_LIMIT,
   type CheckClock,
   type CheckConfig,
+  checkConfigs,
   type CheckDay,
   type CheckKey,
   type CheckNotify,
+  checkOrder,
   type CheckResult,
   type CheckScope,
   type CheckState,
   type CheckZone,
-  carries,
-  checkConfigs,
-  checkOrder,
   clockOf,
   connecting,
   countWarning,
@@ -59,40 +60,39 @@ import {
   distinctTouches,
   eventTime,
   eventTouches,
-  type IntakeSwitch,
   intakeOffOn,
   intakeRefusals,
+  type IntakeSwitch,
   keyOfRow,
   labelsReadable,
   lastDue,
   linksArrive,
-  type Measured,
   matchedOf,
+  type Measured,
   missingRun,
   monthDay,
   nextRow,
   paymentFacts,
   QUALITY_LIMITS,
   type QualityDecision,
+  ratePresent,
   type ReconciledPayment,
   type ReconcileMark,
-  ratePresent,
   resolutionNote,
   ruleFrom,
-  SUMMARY_CHECKS,
-  type SummaryFacts,
   senderFacts,
   statementMatches,
+  SUMMARY_CHECKS,
   summaryExpected,
+  type SummaryFacts,
   TEST_CHECKS,
-  type ThresholdRule,
-  type TypeFact,
   thresholdCheck,
+  type ThresholdRule,
   touchConflicts,
+  type TypeFact,
   unknownIn,
   zoneOf,
 } from '../domain/quality.ts';
-import { CHECK_NAMES, qualityNotice } from '../domain/quality-texts.ts';
 import type { EventRole } from '../domain/roles.ts';
 import type { AnalyticsSettings } from '../domain/settings.ts';
 import {
@@ -103,8 +103,8 @@ import {
 } from '../domain/setup.ts';
 import {
   monthBounds,
-  type Statement,
   siteRevenue,
+  type Statement,
 } from '../domain/statements.ts';
 import {
   latestSummaries,
@@ -113,7 +113,7 @@ import {
   versionMarks,
 } from '../domain/summary.ts';
 import { sumIntake, TALLY_LIMITS, utcDay } from '../domain/tally.ts';
-import { queryCode, queryFlag, type UtcQuery, utcPeriod } from './query.ts';
+import { queryCode, queryFlag, utcPeriod, type UtcQuery } from './query.ts';
 
 export type QualityPorts = {
   readonly store: QualityStore;
@@ -1542,47 +1542,46 @@ export var defineQuality = ({
   ): QualityRow[] =>
     ((rows, pairs) =>
       ((keys) =>
-        keys.map(
-          (key): QualityRow =>
-            ((cells, pair, clock) =>
-              ((day) => ({
-                check: key.check,
-                scope: key.scope === '' ? null : key.scope,
-                test: key.test,
-                zone: zoneOf(clock),
-                day,
-                state:
-                  day === null
-                    ? null
-                    : (cells.find((_) => _.day === day)?.state ?? null),
-                lastOk: cells.findLast((_) => _.state === 'ok')?.day ?? null,
-                cells: cells.map(_cell),
-              }))(
-                pair?.last ??
-                  (clock === null
-                    ? null
-                    : lastDue(
-                        clock,
-                        ctx.now,
-                        ctx.setup.senders.find((_) => _.code === key.scope)
-                          ?.summaryAt ?? null,
-                        ctx.zone
-                      ))
-              ))(
-              rows.filter(
-                (_) =>
-                  _.check === key.check &&
-                  _.scope === key.scope &&
-                  _.test === key.test
-              ),
-              pairs.find(
-                (_) =>
-                  _.config.spec.code === key.check &&
-                  _.scope === key.scope &&
-                  _.test === key.test
-              ),
-              clockOf(ctx.setup, key.check)
-            )
+        keys.map((key): QualityRow =>
+          ((cells, pair, clock) =>
+            ((day) => ({
+              check: key.check,
+              scope: key.scope === '' ? null : key.scope,
+              test: key.test,
+              zone: zoneOf(clock),
+              day,
+              state:
+                day === null
+                  ? null
+                  : (cells.find((_) => _.day === day)?.state ?? null),
+              lastOk: cells.findLast((_) => _.state === 'ok')?.day ?? null,
+              cells: cells.map(_cell),
+            }))(
+              pair?.last ??
+                (clock === null
+                  ? null
+                  : lastDue(
+                      clock,
+                      ctx.now,
+                      ctx.setup.senders.find((_) => _.code === key.scope)
+                        ?.summaryAt ?? null,
+                      ctx.zone
+                    ))
+            ))(
+            rows.filter(
+              (_) =>
+                _.check === key.check &&
+                _.scope === key.scope &&
+                _.test === key.test
+            ),
+            pairs.find(
+              (_) =>
+                _.config.spec.code === key.check &&
+                _.scope === key.scope &&
+                _.test === key.test
+            ),
+            clockOf(ctx.setup, key.check)
+          )
         ))(
         Object.values(
           Object.groupBy(

@@ -27,6 +27,7 @@ export { can, type Permission, type Role } from './domain/user.ts';
 export {
   IDENTITY_SERVER_TABLES,
   identityMigrations,
+  usersIntact,
 } from './infrastructure/sqlite-identity.ts';
 
 /** Ключ API в файле настроек сервера: хэш, подпись и чей — по почте, а не по номеру пользователя. */

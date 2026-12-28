@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type App, createApp } from '../src/app.ts';
 import {
-  type SetupAuthor,
   setErrorsOf,
+  type SetupAuthor,
 } from '../src/contexts/analytics/index.ts';
 import { can } from '../src/contexts/identity/index.ts';
 import { attempt, isDomainError } from '../src/shared/kernel/errors.ts';
@@ -745,9 +745,11 @@ describe('этап 4: час сводки и счёт приёма', () => {
     const raw = new Database(siteDb(), { readonly: true });
     expect(
       raw
-        .query<{ detail: string }, [string, string]>(`
+        .query<{ detail: string }, [string, string]>(
+          `
           EXPLAIN QUERY PLAN SELECT seq FROM analytics_events
-          WHERE sender = ? AND json_extract(body, '$.data.payment_id') = ?`)
+          WHERE sender = ? AND json_extract(body, '$.data.payment_id') = ?`
+        )
         .all('bot', 'pi_1')
         .map((_) => _.detail)
         .join()

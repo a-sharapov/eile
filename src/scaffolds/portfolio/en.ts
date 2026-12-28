@@ -1,4 +1,4 @@
-import { type Translation, translated } from '../../kit/translated.ts';
+import { translated, type Translation } from '../../kit/translated.ts';
 import { formSource, input, select, textarea } from '../form-html.ts';
 import type { Scaffold } from '../scaffold.ts';
 import { PORTFOLIO } from './index.ts';

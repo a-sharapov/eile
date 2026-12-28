@@ -6,8 +6,7 @@ import type { OverviewReport, VersionMark } from '#lib/types.ts';
 
 /** Период «Обзора»: последние N дней или свои даты — тот же, что у посещений под итогами. */
 export type OverviewPeriod =
-  | { readonly days: number }
-  | { readonly from: string; readonly to: string };
+  { readonly days: number } | { readonly from: string; readonly to: string };
 
 /** Период запросом: `?days=7` или `?from=…&to=…` — так его понимают и посещения, и отчёты аналитики. */
 export var overviewSearch = (period: OverviewPeriod): string =>

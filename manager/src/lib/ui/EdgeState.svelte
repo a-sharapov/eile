@@ -27,36 +27,36 @@ let {
 </section>
 
 <style>
-  .edge {
-    display: grid;
-    gap: 0.75rem;
-    justify-items: start;
-    max-width: 30rem;
-    margin: clamp(2rem, 10vh, 6rem) 0 3rem;
-  }
+.edge {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  max-width: 30rem;
+  margin: clamp(2rem, 10vh, 6rem) 0 3rem;
+}
 
-  .art {
-    width: 11rem;
-    margin-bottom: 0.75rem;
-  }
+.art {
+  width: 11rem;
+  margin-bottom: 0.75rem;
+}
 
-  :is(h1, h2) {
-    font-size: 1.625rem;
-    font-weight: 650;
-    line-height: 1.2;
-    letter-spacing: -0.025em;
-  }
+:is(h1, h2) {
+  font-size: 1.625rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
 
-  p {
-    margin: 0;
-    color: var(--muted);
-    text-wrap: pretty;
-  }
+p {
+  margin: 0;
+  color: var(--muted);
+  text-wrap: pretty;
+}
 
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
-  }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
 </style>

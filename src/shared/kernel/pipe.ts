@@ -10,8 +10,7 @@ type _IsAsync<T> =
 
 /** Ответ цепочки: Promise, если хоть один шаг вернул Promise, иначе ответ последнего шага. */
 export type Piped<Steps extends readonly unknown[], Last> = true extends
-  | { [K in keyof Steps]: _IsAsync<Steps[K]> }[number]
-  | _IsAsync<Last>
+  { [K in keyof Steps]: _IsAsync<Steps[K]> }[number] | _IsAsync<Last>
   ? Promise<Awaited<Last>>
   : Last;
 
@@ -178,10 +177,9 @@ type Pipe = {
  * цепочки на `.then`; `null`, `0` и `''` передаются дальше как значения. Асинхронный сценарий —
  * `Promise.resolve(x).then(pipe(…))`: синхронная ошибка любого шага становится отказом.
  */
-export var pipe: Pipe =
-  (...fns: Array<(arg: any) => any>) =>
-  (payload?: unknown): any =>
+export var pipe = ((...fns: Array<(arg: unknown) => unknown>) =>
+  (payload?: unknown): unknown =>
     fns.reduce<unknown>(
       (arg, fn) => (arg instanceof Promise ? arg.then(fn) : fn(arg)),
       payload
-    );
+    )) as Pipe;

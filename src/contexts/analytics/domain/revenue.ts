@@ -4,9 +4,9 @@ import {
   baseSum,
   divideRound,
   type Priced,
+  rateAt,
   type RateStep,
   type RateSteps,
-  rateAt,
   toBase,
 } from './money.ts';
 import type { FeeEntry, MoneyEntry } from './person.ts';

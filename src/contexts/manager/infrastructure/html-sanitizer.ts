@@ -81,7 +81,7 @@ const _scheme = (url: string): string | null =>
       colon > 0 && !/[/?#]/.test(clean.slice(0, colon))
         ? clean.slice(0, colon).toLowerCase()
         : null)(clean.indexOf(':')))(
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: адрес чистится от управляющих символов
+    // eslint-disable-next-line no-control-regex -- адрес чистится от управляющих символов
     _decoded(url).replace(/[\u0000- \u007f-\u009f]/g, '')
   );
 

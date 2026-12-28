@@ -1,20 +1,28 @@
 {
   "name": "cms",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Fast, elegant CMS in the spirit of MODX Evo: Bun + SQLite + Svelte, shipped as one binary",
   "license": "GPL-3.0-or-later",
   "type": "module",
   "private": true,
+  "packageManager": "bun@1.5.0",
+  "engines": {
+    "bun": ">=1.5.0"
+  },
   "scripts": {
-    "postinstall": "bun install --cwd manager",
+    "postinstall": "bun install --cwd manager --frozen-lockfile",
     "dev": "bun --watch src/main.ts",
     "dev:manager": "bun run --cwd manager dev",
     "start": "bun src/main.ts",
     "test": "NODE_ENV=production bun test src tests",
+    "bench:public": "NODE_ENV=production bun scripts/bench-public.ts",
     "typecheck": "tsc --noEmit",
-    "format": "biome format --write",
-    "lint": "biome check",
-    "check": "bun run lint && bun run typecheck && bun run --cwd manager check && bun run test",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
+    "lint": "bun lint",
+    "lint:svelte": "bun scripts/lint-svelte.ts",
+    "audit:deps": "bun audit && bun audit --cwd manager",
+    "check": "bun run format:check && bun lint --max-warnings=0 && bun run lint:svelte && bun run typecheck && bun run --cwd manager check && bun run test",
     "build:manager": "bun run --cwd manager build",
     "build": "bun scripts/build.ts",
     "release": "bun scripts/release.ts",
@@ -25,9 +33,8 @@
     "svelte": "5.57.3"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.4",
     "@resvg/resvg-wasm": "2.6.2",
-    "@types/bun": "^1.4.5",
+    "@types/bun": "^1.5.0",
     "typescript": "^7.0.2"
   }
 }

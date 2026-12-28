@@ -157,6 +157,22 @@ describe('права', () => {
     );
   });
 
+  it('смена роли требует нового входа и выпуска ключа, сохранение той же роли оставляет доступ', async () => {
+    const user = await app.identity.users.create({
+      email: 'author@example.com',
+      role: 'editor',
+      password: _PASSWORD,
+    });
+    const cookie = await signIn(user.email);
+    app.identity.apiTokens.issue(user.id, 'Редактор');
+    app.identity.users.setRole(user.id, 'editor');
+    expect((await call('GET', '/pages', undefined, cookie)).status).toBe(200);
+    expect(app.identity.apiTokens.list(user.id)).toHaveLength(1);
+    app.identity.users.setRole(user.id, 'admin');
+    expect((await call('GET', '/pages', undefined, cookie)).status).toBe(401);
+    expect(app.identity.apiTokens.list(user.id)).toEqual([]);
+  });
+
   it('новый пароль от администратора закрывает сессии пользователя', async () => {
     const { id } = await json(
       await call('POST', '/users', {

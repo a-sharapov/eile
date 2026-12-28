@@ -29,7 +29,13 @@ const switchable = $derived(visual || fitsVisual(value));
   <div class="head">
     <span class="title">{label}</span>
     <div class="mode" role="group" aria-label={`${t('editor.mode')}: ${label}`}>
-      <button type="button" aria-pressed={visual} disabled={!switchable} title={switchable ? undefined : t('editor.tooComplex')} onclick={() => (visual = true)}>{t('editor.visual')}</button>
+      <button
+        type="button"
+        aria-pressed={visual}
+        disabled={!switchable}
+        title={switchable ? undefined : t('editor.tooComplex')}
+        onclick={() => (visual = true)}>{t('editor.visual')}</button
+      >
       <button type="button" aria-pressed={!visual} onclick={() => (visual = false)}>HTML</button>
     </div>
     {@render actions?.()}
@@ -47,69 +53,69 @@ const switchable = $derived(visual || fitsVisual(value));
 </div>
 
 <style>
-  .text-block {
-    display: grid;
-    gap: 0.4rem;
-  }
+.text-block {
+  display: grid;
+  gap: 0.4rem;
+}
 
-  .head {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    min-height: 2rem;
-  }
+.head {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2rem;
+}
 
-  .title {
-    margin-right: auto;
-    color: var(--muted);
-    font-size: 0.8125rem;
-  }
+.title {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
 
-  .mode {
-    display: flex;
-  }
+.mode {
+  display: flex;
+}
 
-  .mode button {
-    min-height: 1.75rem;
-    padding: 0 0.6rem;
-    border-radius: 0;
-    font-size: 0.8125rem;
-  }
+.mode button {
+  min-height: 1.75rem;
+  padding: 0 0.6rem;
+  border-radius: 0;
+  font-size: 0.8125rem;
+}
 
-  .mode button:first-child {
-    border-radius: var(--radius) 0 0 var(--radius);
-  }
+.mode button:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
 
-  .mode button:last-child {
-    margin-left: -0.0625rem;
-    border-radius: 0 var(--radius) var(--radius) 0;
-  }
+.mode button:last-child {
+  margin-left: -0.0625rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
 
-  /* Переключатель режима — служебный: нейтральный и приглушённый, пока блок не в работе. */
-  .mode {
-    opacity: 0.75;
-    transition: opacity 150ms ease-out;
-  }
+/* Переключатель режима — служебный: нейтральный и приглушённый, пока блок не в работе. */
+.mode {
+  opacity: 0.75;
+  transition: opacity 150ms ease-out;
+}
 
-  .text-block:hover .mode,
-  .text-block:focus-within .mode {
-    opacity: 1;
-  }
+.text-block:hover .mode,
+.text-block:focus-within .mode {
+  opacity: 1;
+}
 
-  .mode button {
-    color: var(--muted);
-  }
+.mode button {
+  color: var(--muted);
+}
 
-  .mode [aria-pressed='true'] {
-    position: relative;
-    border-color: var(--field-line);
-    background: var(--sunken);
-    color: var(--text);
-    font-weight: 600;
-  }
+.mode [aria-pressed='true'] {
+  position: relative;
+  border-color: var(--field-line);
+  background: var(--sunken);
+  color: var(--text);
+  font-weight: 600;
+}
 
-  .note {
-    margin: 0;
-    font-size: 0.8125rem;
-  }
+.note {
+  margin: 0;
+  font-size: 0.8125rem;
+}
 </style>

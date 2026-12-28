@@ -28,9 +28,7 @@ let {
 
 const groups = $derived(planGroups(report));
 const errors = $derived(Object.entries(report.errors));
-const kept = $derived(
-  Object.entries(report.kept).filter(({ 1: n }) => (n ?? 0) > 0)
-);
+const kept = $derived(Object.entries(report.kept).filter(({ 1: n }) => (n ?? 0) > 0));
 </script>
 
 <div class="set-plan" aria-live="polite">
@@ -70,7 +68,12 @@ const kept = $derived(
         <p class="sub">{tn('transfer.created', group.created.length)}</p>
         <ul class="items">
           {#each group.created as item (item.key)}
-            <li><span class="name">{item.name || item.key}</span> <code class="muted">{item.key}</code>{#if item.archived}{' '}<Mark>{t('setupList.inArchive')}</Mark>{/if}</li>
+            <li>
+              <span class="name">{item.name || item.key}</span>
+              <code class="muted">{item.key}</code>{#if item.archived}{' '}<Mark
+                  >{t('setupList.inArchive')}</Mark
+                >{/if}
+            </li>
           {/each}
         </ul>
       {/if}
@@ -79,11 +82,18 @@ const kept = $derived(
         <ul class="items">
           {#each group.changed as item (item.key)}
             <li>
-              <span class="name">{item.name || item.key}</span> <code class="muted">{item.key}</code>
+              <span class="name">{item.name || item.key}</span>
+              <code class="muted">{item.key}</code>
               <ul class="fields">
                 {#each fieldChanges(setup, file, group.group, item.key, item.fields) as change (change.field)}
                   {@const label = fieldText(group.group, change.field)}
-                  <li>{#if label === change.field}<code>{label}</code>{:else}<span class="field" title={change.field}>{label}</span>{/if}{#if change.to !== null}: <span class="was">{change.from}</span> → <span>{change.to}</span>{/if}</li>
+                  <li>
+                    {#if label === change.field}<code>{label}</code>{:else}<span
+                        class="field"
+                        title={change.field}>{label}</span
+                      >{/if}{#if change.to !== null}: <span class="was">{change.from}</span> →
+                      <span>{change.to}</span>{/if}
+                  </li>
                 {/each}
               </ul>
             </li>
@@ -97,106 +107,110 @@ const kept = $derived(
     <section class="kept" aria-labelledby="set-kept">
       <h4 id="set-kept">{t('transfer.kept')}</h4>
       <ul class="inline">
-        {#each kept as entry (entry[0])}<li>{groupText(entry[0])}: {number(entry[1] ?? 0)}</li>{/each}
+        {#each kept as entry (entry[0])}<li>
+            {groupText(entry[0])}: {number(entry[1] ?? 0)}
+          </li>{/each}
       </ul>
     </section>
   {/if}
 
-  <p class="muted untouched">{t('transfer.untouched', { items: report.untouched.map(untouchedText).join(', ') })}</p>
+  <p class="muted untouched">
+    {t('transfer.untouched', { items: report.untouched.map(untouchedText).join(', ') })}
+  </p>
 </div>
 
 <style>
-  .set-plan {
-    display: grid;
-    gap: 0.9rem;
-    min-width: 0;
-  }
+.set-plan {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+}
 
-  .counts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-    margin: 0;
-    font-weight: 600;
-  }
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  font-weight: 600;
+}
 
-  section {
-    display: grid;
-    gap: 0.35rem;
-    min-width: 0;
-  }
+section {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
 
-  h4 {
-    margin: 0;
-    font-size: 0.9375rem;
-  }
+h4 {
+  margin: 0;
+  font-size: 0.9375rem;
+}
 
-  .sub,
-  .help,
-  .untouched {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.8125rem;
-  }
+.sub,
+.help,
+.untouched {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
 
-  ul {
-    display: grid;
-    gap: 0.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: 0.875rem;
-  }
+ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
 
-  .items > li {
-    padding: 0.3rem 0;
-    border-bottom: 0.0625rem solid var(--line);
-    overflow-wrap: anywhere;
-  }
+.items > li {
+  padding: 0.3rem 0;
+  border-bottom: 0.0625rem solid var(--line);
+  overflow-wrap: anywhere;
+}
 
-  .name {
-    font-weight: 550;
-  }
+.name {
+  font-weight: 550;
+}
 
-  .fields {
-    margin: 0.25rem 0 0 0.75rem;
-    font-size: 0.8125rem;
-  }
+.fields {
+  margin: 0.25rem 0 0 0.75rem;
+  font-size: 0.8125rem;
+}
 
-  .field {
-    font-weight: 550;
-  }
+.field {
+  font-weight: 550;
+}
 
-  .was {
-    color: var(--muted);
-    text-decoration: line-through;
-  }
+.was {
+  color: var(--muted);
+  text-decoration: line-through;
+}
 
-  .errors {
-    padding: 0.75rem 0.9rem;
-    border: 0.0625rem solid color-mix(in oklab, var(--danger) 40%, var(--line));
-    border-radius: var(--radius);
-    background: var(--danger-soft);
-  }
+.errors {
+  padding: 0.75rem 0.9rem;
+  border: 0.0625rem solid color-mix(in oklab, var(--danger) 40%, var(--line));
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+}
 
-  .errors li {
-    overflow-wrap: anywhere;
-  }
+.errors li {
+  overflow-wrap: anywhere;
+}
 
-  .warnings {
-    padding: 0.75rem 0.9rem;
-    border: 0.0625rem solid color-mix(in oklab, var(--warn) 40%, var(--line));
-    border-radius: var(--radius);
-    background: var(--warn-soft);
-  }
+.warnings {
+  padding: 0.75rem 0.9rem;
+  border: 0.0625rem solid color-mix(in oklab, var(--warn) 40%, var(--line));
+  border-radius: var(--radius);
+  background: var(--warn-soft);
+}
 
-  .warnings li {
-    overflow-wrap: anywhere;
-  }
+.warnings li {
+  overflow-wrap: anywhere;
+}
 
-  .inline {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-  }
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
 </style>

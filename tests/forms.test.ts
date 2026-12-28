@@ -520,15 +520,18 @@ describe('заявки и формы в менеджере', () => {
   });
 
   it('CSV для Excel: BOM, точка с запятой, подписи полей столбцами', async () => {
-    const csv = await (await call('GET', '/inbox.csv?lang=ru')).text();
+    // Response.text() может убрать BOM. Проверяем байты файла, который скачает пользователь.
+    const read = async (lang: string) =>
+      new TextDecoder('utf-8', { ignoreBOM: true }).decode(
+        await (await call('GET', `/inbox.csv?lang=${lang}`)).arrayBuffer()
+      );
+    const csv = await read('ru');
     expect(
       csv.startsWith('﻿№;Дата;Форма;Статус;Имя;Телефон;Комментарий;product')
     ).toBe(true);
     // Заголовки — на языке менеджера из адреса, подписи полей — как в форме.
     expect(
-      (await (await call('GET', '/inbox.csv?lang=de')).text()).startsWith(
-        '﻿Nr.;Datum;Formular;Status;Имя;'
-      )
+      (await read('de')).startsWith('﻿Nr.;Datum;Formular;Status;Имя;')
     ).toBe(true);
     // Телефон с «+» — текстом: иначе Excel счёл бы его формулой.
     expect(csv).toContain(
@@ -789,6 +792,45 @@ describe('файлы, условия и шаги', () => {
       (await manager(`/inbox/${submission!.id}/files/${detail.files[0]!.id}`))
         .status
     ).toBe(404);
+  });
+
+  it('восстановление требует целых вложений и соответствующих им заявок', async () => {
+    const pdf = new Uint8Array([37, 80, 68, 70, 45, 49]);
+    const response = await multipart(
+      { name: 'Анна', delivery: 'pickup' },
+      new File([pdf], 'план.pdf', { type: 'application/pdf' })
+    );
+    expect(response.status).toBe(200);
+    const archive = app.archive();
+    const restore = (patch: object) =>
+      app.restore(
+        new TextEncoder().encode(
+          JSON.stringify({
+            ...archive,
+            tables: { ...archive.tables, ...patch },
+          })
+        )
+      );
+    const [chunk] = archive.tables.forms_file_chunks!;
+    expect(chunk).toBeDefined();
+    for (const patch of [
+      { forms_submissions: [] },
+      { forms_files: [] },
+      { forms_file_chunks: [] },
+      { forms_file_chunks: [{ ...chunk, n: 1 }] },
+      { forms_file_chunks: [{ ...chunk, data: { $base64: 'AQ==' } }] },
+    ]) {
+      await expect(restore(patch)).rejects.toMatchObject({
+        code: 'backup.corrupt',
+      });
+    }
+    await expect(
+      restore({ forms_file_chunks: [{ ...chunk, data: { $base64: 'bad!' } }] })
+    ).rejects.toMatchObject({ code: 'backup.invalid' });
+    await restore({});
+    expect(app.archive().tables.forms_file_chunks).toEqual(
+      archive.tables.forms_file_chunks
+    );
   });
 
   it('показанное поле обязательно; файл больше предела или чужого типа — ошибка поля', async () => {

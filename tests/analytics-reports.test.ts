@@ -40,7 +40,8 @@ const sources = (query: Record<string, unknown> = {}): SourcesReport =>
 type FirstReport = Extract<SourcesReport, { attribution: 'first' }>;
 
 const first = (report: SourcesReport): FirstReport => (
-  expect(report.attribution).toBe('first'), report as FirstReport
+  expect(report.attribution).toBe('first'),
+  report as FirstReport
 );
 
 const row = (report: SourcesReport, value: string): SourcesRow =>

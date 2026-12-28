@@ -4,11 +4,11 @@ import buildIn from './BuiltIn.svelte' with { type: 'text' };
 import chapter from './Chapter.svelte' with { type: 'text' };
 import closing from './Closing.svelte' with { type: 'text' };
 import cookbook from './Cookbook.svelte' with { type: 'text' };
-import cookShot from './CookShot.svelte' with { type: 'text' };
-import copyButton from './CopyButton.svelte' with { type: 'text' };
 import { CHAPTERS_EN } from './cookbook/en/index.ts';
 import type { Chapter } from './cookbook/markup.ts';
 import { CHAPTERS_RU } from './cookbook/ru/index.ts';
+import cookShot from './CookShot.svelte' with { type: 'text' };
+import copyButton from './CopyButton.svelte' with { type: 'text' };
 import demoVideo from './DemoVideo.svelte' with { type: 'text' };
 import home from './Home.svelte' with { type: 'text' };
 import icon from './Icon.svelte' with { type: 'text' };
@@ -625,8 +625,8 @@ export var TEXTS: Readonly<Record<string, readonly [string, string]>> = {
   ],
   vsLimitsTitle: ['Где Eile пока уступает', 'Where Eile falls short for now'],
   vsLimits: [
-    'Молодость :: Версия 0.1.8: до 1.0 возможны несовместимые изменения.|Один сервер :: Один процесс и одна база SQLite: сайт растёт вверх, а не вширь, реплик нет.|Svelte :: Шаблоны пишутся на Svelte: для своей вёрстки нужен разработчик, который его знает или готов выучить.|Готовое :: Каталога плагинов и тем нет: пять каркасов, пакет кухонной студии и набор компонентов, остальное пишется самому.',
-    'Youth :: Version 0.1.8: breaking changes may land before 1.0.|One server :: One process and one SQLite database: the site scales up, not out, with no replicas.|Svelte :: Templates are written in Svelte: custom layouts need a developer who knows it or is willing to learn.|Ready-made parts :: There is no plugin or theme directory: five starters, a kitchen studio package and a component kit, the rest you write yourself.',
+    'Молодость :: Версия 0.1.9: до 1.0 возможны несовместимые изменения.|Один сервер :: Один процесс и одна база SQLite: сайт растёт вверх, а не вширь, реплик нет.|Svelte :: Шаблоны пишутся на Svelte: для своей вёрстки нужен разработчик, который его знает или готов выучить.|Готовое :: Каталога плагинов и тем нет: пять каркасов, пакет кухонной студии и набор компонентов, остальное пишется самому.',
+    'Youth :: Version 0.1.9: breaking changes may land before 1.0.|One server :: One process and one SQLite database: the site scales up, not out, with no replicas.|Svelte :: Templates are written in Svelte: custom layouts need a developer who knows it or is willing to learn.|Ready-made parts :: There is no plugin or theme directory: five starters, a kitchen studio package and a component kit, the rest you write yourself.',
   ],
   vsSourcesTitle: ['Источники', 'Sources'],
   vsChecked: [

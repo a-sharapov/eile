@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { type App, createApp } from '../src/app.ts';
 import { parseInvocation } from '../src/cli/args.ts';
 import { type Context, explain, helpFor, RUN } from '../src/cli/commands.ts';
-import { COMMANDS, commandHelp } from '../src/cli/help.ts';
+import { commandHelp, COMMANDS } from '../src/cli/help.ts';
 import { definePaint } from '../src/cli/paint.ts';
 import type { FileLine } from '../src/contexts/analytics/domain/ports.ts';
 import type {
@@ -113,7 +113,8 @@ const bytes = (text: string): Uint8Array => new TextEncoder().encode(text);
 const streamOf = (chunks: readonly Uint8Array[]): ReadableStream<Uint8Array> =>
   new ReadableStream({
     start: (controller) => (
-      chunks.forEach((_) => void controller.enqueue(_)), controller.close()
+      chunks.forEach((_) => void controller.enqueue(_)),
+      controller.close()
     ),
   });
 

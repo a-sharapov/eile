@@ -4,11 +4,11 @@ import {
   movingMechanisms,
   parseSpf,
   rewriteSpf,
-  type SpfNode,
   spfAll,
   spfListsAddress,
   spfLookups,
   spfLoops,
+  type SpfNode,
   spfRedirect,
   spfTargets,
 } from './spf.ts';

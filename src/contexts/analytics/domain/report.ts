@@ -1,36 +1,36 @@
-import { addDays, type Day, type DayPeriod, dayIndex } from './days.ts';
+import { addDays, type Day, dayIndex, type DayPeriod } from './days.ts';
 import { partsOfVisit } from './labels.ts';
 import { type BaseSum, baseSum } from './money.ts';
 import {
-  type Amounts,
   accessAt,
+  type Amounts,
   type MilestoneFact,
-  type MoneyEntry,
   milestoneStateOf,
+  type MoneyEntry,
   type PersonFacts,
   type PersonTouch,
   type ReturnFact,
 } from './person.ts';
 import type { VisitSums } from './ports.ts';
-import { type LowDataThresholds, lowDataOf } from './quality.ts';
+import { lowDataOf, type LowDataThresholds } from './quality.ts';
 import {
   type FeesMode,
   flowsOf,
   type LifeMember,
   type LifeSpec,
-  type Lifetime,
-  type Ltv,
   lifeSpec,
+  type Lifetime,
   livedBounds,
+  type Ltv,
   ltvCacOf,
   ltvOf,
-  PAYBACK_MONTHS,
   type Payback,
-  type Pricing,
+  PAYBACK_MONTHS,
   paybackOf,
   perHead,
-  type Worth,
+  type Pricing,
   within,
+  type Worth,
   worthOf,
 } from './revenue.ts';
 import type {
@@ -65,12 +65,7 @@ export var REST = '~rest';
 export type Attribution = 'first' | 'return';
 
 export type GroupKind =
-  | 'part'
-  | 'trait'
-  | 'prop'
-  | 'answer'
-  | 'label'
-  | 'sender';
+  'part' | 'trait' | 'prop' | 'answer' | 'label' | 'sender';
 
 /** Чем делятся строки: `code` — код части, признака, свойства или вопроса; у `label` и `sender` пусто. */
 export type ReportGroup = { readonly kind: GroupKind; readonly code: string };
@@ -749,20 +744,18 @@ const _moneySpec = (
     worth: ((pricing) =>
       pricing === null
         ? _NO_WORTH
-        : (
-            (priced) => (person: ReportPerson) =>
-              flows(person).length === 0 ? _EMPTY_WORTH : priced(person)
-          )(_memo((person: ReportPerson) => worthOf(flows(person), pricing))))(
-      money.pricing
-    ),
+        : ((priced) => (person: ReportPerson) =>
+            flows(person).length === 0 ? _EMPTY_WORTH : priced(person))(
+            _memo((person: ReportPerson) => worthOf(flows(person), pricing))
+          ))(money.pricing),
     life: lifeSpec(money.life, now),
     back: livedBounds(now, PAYBACK_MONTHS),
   }))(
     money.fees === 'net'
-      ? (
-          (netted) => (person: ReportPerson) =>
-            person.feeMoney.length === 0 ? person.money : netted(person)
-        )(_memo((person: ReportPerson) => flowsOf(person, 'net')))
+      ? ((netted) => (person: ReportPerson) =>
+          person.feeMoney.length === 0 ? person.money : netted(person))(
+          _memo((person: ReportPerson) => flowsOf(person, 'net'))
+        )
       : (person: ReportPerson) => person.money
   );
 
@@ -830,12 +823,10 @@ const _rowMoney = (
           paying && spend !== null ? paybackOf(buyers, cac, spec.back) : null,
       }))(paying ? ltvOf(buyers, spec.life, spec.low.customers) : null))(
       paying
-        ? customers.map(
-            (_): LifeMember => ({
-              start: _.firstPaidAt as string,
-              worth: spec.worth(_),
-            })
-          )
+        ? customers.map((_): LifeMember => ({
+            start: _.firstPaidAt as string,
+            worth: spec.worth(_),
+          }))
         : [],
       spend === null || !spec.payment
         ? null

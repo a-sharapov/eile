@@ -3,12 +3,7 @@ import type { FormInput } from '../contexts/forms/index.ts';
 
 /** Вид файла папки элементов: элемент сайта, форма или список полей. */
 export type FileKind =
-  | 'template'
-  | 'component'
-  | 'script'
-  | 'plugin'
-  | 'form'
-  | 'fields';
+  'template' | 'component' | 'script' | 'plugin' | 'form' | 'fields';
 
 /** Файлы папки по путям от её корня: `components/Menu.svelte` → исходник. */
 export type Files = ReadonlyMap<string, string>;

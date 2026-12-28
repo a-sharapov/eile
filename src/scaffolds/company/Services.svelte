@@ -16,12 +16,12 @@ let { page } = $props();
 </Layout>
 
 <style>
-  .wrap {
-    width: var(--page);
-    margin: 3.5rem auto 0;
-  }
+.wrap {
+  width: var(--page);
+  margin: 3.5rem auto 0;
+}
 
-  .note {
-    margin-top: 3rem;
-  }
+.note {
+  margin-top: 3rem;
+}
 </style>

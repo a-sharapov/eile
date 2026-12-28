@@ -45,7 +45,7 @@ const _node = (bytes: Uint8Array, at = 0): Node => {
 
 const _children = (node: Node): Node[] => {
   const out: Node[] = [];
-  for (let at = 0; at < node.content.length; ) {
+  for (let at = 0; at < node.content.length;) {
     const child = _node(node.content, at);
     out.push(child);
     at += child.whole.length;
@@ -159,7 +159,6 @@ export var startMockAcme = ({
       ).then((caDer) => {
         const caPem = pem('CERTIFICATE', caDer);
         const nonces = new Set<string>();
-        const accounts = new Map<string, CryptoKey & { jwk?: unknown }>();
         const jwks = new Map<string, Record<string, string>>();
         const authzs = new Map<
           string,

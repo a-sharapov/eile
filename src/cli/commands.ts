@@ -22,11 +22,12 @@ import {
   defineReleases,
   GITHUB_API,
   parseReleasesUrl,
-  type UpdateResult,
   updateProgram,
+  type UpdateResult,
 } from '../contexts/upkeep/index.ts';
 import { importEvo } from '../evo-import/import.ts';
 import { parseDump } from '../evo-import/sql-dump.ts';
+import { writePrivate } from '../platform/private-file.ts';
 import { errorLine } from '../platform/request-url.ts';
 import { PRODUCT, REPOSITORY } from '../product.ts';
 import { type Scaffold, WELCOME, WELCOME_EN } from '../scaffolds/index.ts';
@@ -35,19 +36,19 @@ import { pipe } from '../shared/kernel/pipe.ts';
 import {
   agentsGuide,
   type CarriedFolder,
-  CLAUDE_MD,
   carryFolders,
+  CLAUDE_MD,
   type Files,
   type KeptFile,
   linkMedia,
   type MediaLinkReport,
   type MediaPushReport,
-  type Problem,
-  type PushReport,
   parseInto,
+  type Problem,
   pull,
   push,
   pushMedia,
+  type PushReport,
   readFolder,
   readMediaFolder,
   relinkMedia,
@@ -57,8 +58,8 @@ import { runAnalytics } from './analytics.ts';
 import type { Options } from './args.ts';
 import {
   type CliError,
-  type Context,
   cliError,
+  type Context,
   isCliError,
 } from './context.ts';
 import {
@@ -70,11 +71,11 @@ import {
 } from './copies.ts';
 import { runDomain } from './domain.ts';
 import { runEvents } from './events.ts';
-import { COMMANDS, commandHelp, overview, unknownText } from './help.ts';
+import { commandHelp, COMMANDS, overview, unknownText } from './help.ts';
 import { httpsUrl, type ServeBase, serveSecure } from './https.ts';
 import type { Language } from './language.ts';
 import { motd, pages } from './motd.ts';
-import { type Paint, padEnd } from './paint.ts';
+import { padEnd, type Paint } from './paint.ts';
 import { named, PROGRAM } from './program.ts';
 import { promptHidden, readStdin } from './prompt.ts';
 import { runRedirects } from './redirects.ts';
@@ -153,7 +154,7 @@ const _DOMAIN: Readonly<Record<Language, Readonly<Record<string, string>>>> = {
     'certificates.invalid_domain':
       'Это не домен для сертификата: нужно имя вроде example.com — без *, IP и localhost.',
     'certificates.no_domain': 'Нужен домен: --domain example.com',
-    'backup.corrupt': 'Файл базы повреждён.',
+    'backup.corrupt': 'Копия повреждена или неполна. Выберите другую копию.',
     'media.invalid_prefix':
       'Приставка — латиница в нижнем регистре, цифры и ._-, части через /: --into assets',
     'media.reserved_prefix':
@@ -295,7 +296,8 @@ const _DOMAIN: Readonly<Record<Language, Readonly<Record<string, string>>>> = {
     'certificates.invalid_domain':
       'This is not a domain for a certificate: use a name like example.com, without *, IP addresses or localhost.',
     'certificates.no_domain': 'A domain is needed: --domain example.com',
-    'backup.corrupt': 'The database file is damaged.',
+    'backup.corrupt':
+      'The backup is damaged or incomplete. Choose another backup.',
     'database.newer': `A newer version of ${PRODUCT} has already run this database: it has migrations this program does not know, and the site would break on it. Update cms (cms update) or put back the copy taken before the update (site.db.before-<version> next to the database).`,
     'service.no_mode':
       'Choose how the service meets visitors: --domain example.com to hold HTTPS itself, or --trust-proxy behind nginx or Caddy.',
@@ -1881,12 +1883,19 @@ const _backupFile = (ctx: Context): Promise<void> =>
       .then((exists) =>
         exists
           ? _reject(_say(ctx).exists(target))
-          : _withApp(ctx, (app) =>
-              // Имя с .json — записи текстом, иначе — файл базы.
-              (target.endsWith('.json')
-                ? Bun.write(target, JSON.stringify(app.archive(), null, 2))
-                : Promise.resolve(app.backup(target))
-              ).then(() => app.media.links.list())
+          : _withApp(
+              ctx,
+              (app) =>
+                // Имя с .json — записи текстом, иначе — файл базы.
+                (
+                  target.endsWith('.json')
+                    ? writePrivate(
+                        target,
+                        JSON.stringify(app.archive(), null, 2)
+                      )
+                    : app.backup(target),
+                  Promise.resolve(app.media.links.list())
+                )
             )
       )
       .then((links) =>

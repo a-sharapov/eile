@@ -60,92 +60,92 @@ const facts = [
 </div>
 
 <style>
+.code {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: clamp(2rem, 1rem + 3vw, 4rem);
+  align-items: center;
+  width: min(100% - 2 * var(--gutter), var(--wide));
+  margin: 3rem auto 0;
+}
+
+.window {
+  margin: 0;
+  color: #d8dee6;
+}
+
+pre {
+  margin: 0;
+  padding: 1.25rem 1.5rem 1.5rem;
+  overflow-x: auto;
+  font: 400 0.875rem/1.7 var(--mono);
+  tab-size: 2;
+  scrollbar-color: #39424e transparent;
+}
+
+/* Окно обрезает всё, что снаружи: кольцо фокуса рисуется внутри, светлым синим — на тёмном коде не меньше 3:1. */
+pre:focus-visible {
+  outline-color: #8db4ec;
+  outline-offset: -2px;
+}
+
+pre :global(.k) {
+  color: #c79bf2;
+}
+
+pre :global(.s) {
+  color: #9fd59a;
+}
+
+pre :global(.t) {
+  color: #7fb6f5;
+}
+
+pre :global(.a) {
+  color: #f2c37d;
+}
+
+pre :global(.e) {
+  color: #6fd3cf;
+}
+
+pre :global(.n) {
+  color: #f59f8a;
+}
+
+pre :global(.p) {
+  color: #7c8692;
+}
+
+.facts {
+  display: grid;
+  gap: 1.75rem;
+  margin: 0;
+}
+
+dt {
+  font: 600 1.125rem/1.35 var(--sans);
+}
+
+dd {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.9875rem;
+}
+
+@media (max-width: 60rem) {
   .code {
-    display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-    gap: clamp(2rem, 1rem + 3vw, 4rem);
-    align-items: center;
-    width: min(100% - 2 * var(--gutter), var(--wide));
-    margin: 3rem auto 0;
-  }
-
-  .window {
-    margin: 0;
-    color: #d8dee6;
-  }
-
-  pre {
-    margin: 0;
-    padding: 1.25rem 1.5rem 1.5rem;
-    overflow-x: auto;
-    font: 400 0.875rem/1.7 var(--mono);
-    tab-size: 2;
-    scrollbar-color: #39424e transparent;
-  }
-
-  /* Окно обрезает всё, что снаружи: кольцо фокуса рисуется внутри, светлым синим — на тёмном коде не меньше 3:1. */
-  pre:focus-visible {
-    outline-color: #8db4ec;
-    outline-offset: -2px;
-  }
-
-  pre :global(.k) {
-    color: #c79bf2;
-  }
-
-  pre :global(.s) {
-    color: #9fd59a;
-  }
-
-  pre :global(.t) {
-    color: #7fb6f5;
-  }
-
-  pre :global(.a) {
-    color: #f2c37d;
-  }
-
-  pre :global(.e) {
-    color: #6fd3cf;
-  }
-
-  pre :global(.n) {
-    color: #f59f8a;
-  }
-
-  pre :global(.p) {
-    color: #7c8692;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .facts {
-    display: grid;
-    gap: 1.75rem;
-    margin: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
 
-  dt {
-    font: 600 1.125rem/1.35 var(--sans);
+@media (max-width: 40rem) {
+  .facts {
+    grid-template-columns: 1fr;
   }
-
-  dd {
-    margin: 0.4rem 0 0;
-    color: var(--muted);
-    font-size: 0.9875rem;
-  }
-
-  @media (max-width: 60rem) {
-    .code {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .facts {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 40rem) {
-    .facts {
-      grid-template-columns: 1fr;
-    }
-  }
+}
 </style>

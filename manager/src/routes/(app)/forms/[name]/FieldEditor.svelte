@@ -32,9 +32,7 @@ const nameFrom = (label: string): string =>
     .replace(/^_+|_+$/g, '')
     .slice(0, 40) || 'field';
 
-const follows = $derived(
-  field.name === '' || field.name === nameFrom(field.label)
-);
+const follows = $derived(field.name === '' || field.name === nameFrom(field.label));
 
 const setLabel = (label: string) => {
   const auto = follows;
@@ -44,9 +42,7 @@ const setLabel = (label: string) => {
 
 const has = (...kinds: FieldKind[]): boolean => kinds.includes(field.kind);
 const textual = $derived(has('text', 'email', 'tel', 'url', 'textarea'));
-const ranged = $derived(
-  has('number', 'range', 'date', 'time', 'datetime-local')
-);
+const ranged = $derived(has('number', 'range', 'date', 'time', 'datetime-local'));
 const chosen = $derived(has('select', 'radio', 'checkbox'));
 const duplicate = $derived(taken.includes(field.name));
 
@@ -55,9 +51,7 @@ const sourceBase = $derived(
   sources.find((_) => _.needsKey && field.source.startsWith(_.value))?.value ??
     (sources.some((_) => _.value === field.source) ? field.source : '')
 );
-const sourceKey = $derived(
-  sourceBase.endsWith(':') ? field.source.slice(sourceBase.length) : ''
-);
+const sourceKey = $derived(sourceBase.endsWith(':') ? field.source.slice(sourceBase.length) : '');
 const needsKey = $derived(sourceBase.endsWith(':'));
 </script>
 
@@ -65,13 +59,29 @@ const needsKey = $derived(sourceBase.endsWith(':'));
   <div class="grid">
     <label>
       <span>{t('formEditor.label')}<span class="required" aria-hidden="true"> *</span></span>
-      <input value={field.label} oninput={(e) => setLabel(e.currentTarget.value)} required maxlength="200" />
+      <input
+        value={field.label}
+        oninput={(e) => setLabel(e.currentTarget.value)}
+        required
+        maxlength="200"
+      />
       {#if field.kind === 'consent'}<small>{t('formEditor.consentHint')}</small>{/if}
     </label>
     <label>
       <span>{t('formEditor.name')}</span>
-      <input class="code" bind:value={field.name} pattern="[A-Za-z_][A-Za-z0-9_\-]*" required spellcheck="false" autocomplete="off" aria-invalid={duplicate || undefined} aria-describedby="{uid}-name" />
-      <small id="{uid}-name" class:field-error={duplicate}>{duplicate ? t('formEditor.nameTaken') : t('formEditor.nameHint')}</small>
+      <input
+        class="code"
+        bind:value={field.name}
+        pattern="[A-Za-z_][A-Za-z0-9_\-]*"
+        required
+        spellcheck="false"
+        autocomplete="off"
+        aria-invalid={duplicate || undefined}
+        aria-describedby="{uid}-name"
+      />
+      <small id="{uid}-name" class:field-error={duplicate}
+        >{duplicate ? t('formEditor.nameTaken') : t('formEditor.nameHint')}</small
+      >
     </label>
   </div>
   <div class="grid">
@@ -108,7 +118,9 @@ const needsKey = $derived(sourceBase.endsWith(':'));
     <div class="grid three">
       <label><span>{t('formEditor.min')}</span><input bind:value={field.min} /></label>
       <label><span>{t('formEditor.max')}</span><input bind:value={field.max} /></label>
-      {#if has('number', 'range')}<label><span>{t('formEditor.step')}</span><input bind:value={field.step} /></label>{/if}
+      {#if has('number', 'range')}<label
+          ><span>{t('formEditor.step')}</span><input bind:value={field.step} /></label
+        >{/if}
     </div>
   {/if}
 
@@ -122,7 +134,11 @@ const needsKey = $derived(sourceBase.endsWith(':'));
         <label>
           <span>{t('formEditor.pattern')}</span>
           <input class="code" bind:value={field.pattern} list="{uid}-patterns" spellcheck="false" />
-          <datalist id="{uid}-patterns">{#each patterns() as pattern (pattern.value)}<option value={pattern.value}>{pattern.label}</option>{/each}</datalist>
+          <datalist id="{uid}-patterns"
+            >{#each patterns() as pattern (pattern.value)}<option value={pattern.value}
+                >{pattern.label}</option
+              >{/each}</datalist
+          >
           <small>{t('formEditor.patternHint')}</small>
         </label>
       {/if}
@@ -133,13 +149,30 @@ const needsKey = $derived(sourceBase.endsWith(':'));
     <div class="grid">
       <label>
         <span>{t('formEditor.accept')}</span>
-        <input class="code" bind:value={field.accept} list="{uid}-accept" spellcheck="false" placeholder=".pdf, image/*" />
-        <datalist id="{uid}-accept"><option value=".pdf"></option><option value="image/*"></option><option value=".pdf, .doc, .docx"></option><option value=".jpg, .jpeg, .png"></option></datalist>
+        <input
+          class="code"
+          bind:value={field.accept}
+          list="{uid}-accept"
+          spellcheck="false"
+          placeholder=".pdf, image/*"
+        />
+        <datalist id="{uid}-accept"
+          ><option value=".pdf"></option><option value="image/*"></option><option
+            value=".pdf, .doc, .docx"
+          ></option><option value=".jpg, .jpeg, .png"></option></datalist
+        >
         <small>{t('formEditor.acceptHint')}</small>
       </label>
       <label>
         <span>{t('formEditor.maxSize')}</span>
-        <input type="number" min="1" max="20" step="1" bind:value={field.maxSize} placeholder="10" />
+        <input
+          type="number"
+          min="1"
+          max="20"
+          step="1"
+          bind:value={field.maxSize}
+          placeholder="10"
+        />
         <small>{t('formEditor.maxSizeHint')}</small>
       </label>
     </div>
@@ -154,7 +187,9 @@ const needsKey = $derived(sourceBase.endsWith(':'));
       <span>{t('formEditor.consentPage')}</span>
       <select bind:value={field.consentPage}>
         <option value={null}>{t('formEditor.noPage')}</option>
-        {#each pages as item (item.id)}<option value={item.id}>{' '.repeat(item.depth)}{item.title}</option>{/each}
+        {#each pages as item (item.id)}<option value={item.id}
+            >{' '.repeat(item.depth)}{item.title}</option
+          >{/each}
       </select>
     </label>
   {/if}
@@ -165,14 +200,24 @@ const needsKey = $derived(sourceBase.endsWith(':'));
         <span>{t('formEditor.source')}</span>
         <select value={sourceBase} onchange={(e) => (field.source = e.currentTarget.value)}>
           <option value="">{t('formEditor.sourceConstant')}</option>
-          {#each sources as source (source.value)}<option value={source.value}>{source.label}</option>{/each}
+          {#each sources as source (source.value)}<option value={source.value}
+              >{source.label}</option
+            >{/each}
         </select>
       </label>
       {#if needsKey}
         <label>
           <span>{t('formEditor.sourceKey')}</span>
-          <input class="code" value={sourceKey} list="{uid}-keys" oninput={(e) => (field.source = `${sourceBase}${e.currentTarget.value.trim()}`)} spellcheck="false" />
-          {#if sourceBase === 'page.field:'}<datalist id="{uid}-keys">{#each pageFields as name (name)}<option value={name}></option>{/each}</datalist>{/if}
+          <input
+            class="code"
+            value={sourceKey}
+            list="{uid}-keys"
+            oninput={(e) => (field.source = `${sourceBase}${e.currentTarget.value.trim()}`)}
+            spellcheck="false"
+          />
+          {#if sourceBase === 'page.field:'}<datalist id="{uid}-keys"
+              >{#each pageFields as name (name)}<option value={name}></option>{/each}</datalist
+            >{/if}
         </label>
       {:else if sourceBase === ''}
         <label><span>{t('formEditor.value')}</span><input bind:value={field.value} /></label>
@@ -191,7 +236,11 @@ const needsKey = $derived(sourceBase.endsWith(':'));
     </label>
     <label>
       <span>{t('formEditor.message')}</span>
-      <input bind:value={field.message} maxlength="200" placeholder={t('formEditor.messagePlaceholder')} />
+      <input
+        bind:value={field.message}
+        maxlength="200"
+        placeholder={t('formEditor.messagePlaceholder')}
+      />
     </label>
     {#if others.length > 0}
       <div class="grid">
@@ -199,7 +248,9 @@ const needsKey = $derived(sourceBase.endsWith(':'));
           <span>{t('formEditor.showIf')}</span>
           <select bind:value={field.showField}>
             <option value="">{t('formEditor.showAlways')}</option>
-            {#each others as other (other.name)}<option value={other.name}>{other.label || other.name}</option>{/each}
+            {#each others as other (other.name)}<option value={other.name}
+                >{other.label || other.name}</option
+              >{/each}
           </select>
         </label>
         {#if field.showField}
@@ -215,35 +266,35 @@ const needsKey = $derived(sourceBase.endsWith(':'));
 </div>
 
 <style>
-  .field-editor {
-    display: grid;
-    gap: 0.85rem;
-    padding: 0.85rem 0.9rem 1rem;
-  }
+.field-editor {
+  display: grid;
+  gap: 0.85rem;
+  padding: 0.85rem 0.9rem 1rem;
+}
 
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: 0.85rem;
-    align-items: start;
-  }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.85rem;
+  align-items: start;
+}
 
-  .three {
-    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
-  }
+.three {
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+}
 
-  label {
-    display: grid;
-    gap: 0.3rem;
-  }
+label {
+  display: grid;
+  gap: 0.3rem;
+}
 
-  .check {
-    align-self: center;
-    margin-top: 1.4rem;
-  }
+.check {
+  align-self: center;
+  margin-top: 1.4rem;
+}
 
-  small {
-    color: var(--muted);
-    font-size: 0.8125rem;
-  }
+small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
 </style>

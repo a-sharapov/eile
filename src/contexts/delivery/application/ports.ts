@@ -52,9 +52,11 @@ export type Snapshot = Rendered & {
   readonly contentType: string;
 };
 
+export type SharedDocument = { readonly html: string };
+
 export type CachedPage = {
   /** Страница без регионов хранится готовым документом, с регионами — снимком для второй фазы. */
-  readonly content: { readonly html: string } | { readonly snapshot: Snapshot };
+  readonly content: SharedDocument | { readonly snapshot: Snapshot };
   readonly contentType: string;
   /** Чья это страница: полоса правки на сайте открывает её в менеджере. */
   readonly pageId: number;
@@ -112,6 +114,8 @@ export type RedirectRules = {
 
 /** Хуки расширений: последнее слово о HTML, свой ответ плагина и редирект вместо 404. */
 export type Hooks = {
+  /** Известно, что никто не изменяет готовый HTML. */
+  readonly skipsRender?: () => boolean;
   readonly render: (
     html: string,
     context: { readonly path: string; readonly status: number }
@@ -137,12 +141,15 @@ export type EditBar = (
 export type PageViews = (
   request: Request,
   client: string,
-  page: { readonly path: string; readonly language: string }
+  page: { readonly path: string; readonly language: string },
+  url: URL
 ) => void;
 
 /** Запрос посетителя глазами компонентов. */
 export type RequestInfo = {
   readonly path: string;
+  /** Без query не проверяем правила с параметрами и не разбираем URLSearchParams. */
+  readonly hasQuery?: boolean;
   /** `https://example.com` — для абсолютных адресов, если в настройках не задан адрес сайта. */
   readonly origin: string;
   /** Параметры адреса; у повторённого (`?stone=a&stone=b`) — последнее значение, все — в `queryAll`. */

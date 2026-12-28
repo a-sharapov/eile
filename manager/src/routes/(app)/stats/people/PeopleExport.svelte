@@ -1,32 +1,16 @@
 <script lang="ts">
-import { STATE_LABELS } from '#lib/analytics.ts';
 import { dayIn } from '#lib/analytics-reports.ts';
+import { STATE_LABELS } from '#lib/analytics.ts';
 import { api } from '#lib/api.ts';
-import {
-  type CsvRow,
-  csvMoment,
-  csvMoney,
-  csvName,
-  csvText,
-} from '#lib/csv.ts';
+import { csvMoment, csvMoney, csvName, type CsvRow, csvText } from '#lib/csv.ts';
 import { saveCsv } from '#lib/download.ts';
 import { currentLanguage, number, t } from '#lib/i18n.ts';
 import { icons } from '#lib/icons.ts';
 import { describe, notify } from '#lib/notices.svelte.ts';
 import { can } from '#lib/session.svelte.ts';
-import type {
-  PeoplePage,
-  PersonListed,
-  SetupView,
-  StatsSettings,
-} from '#lib/types.ts';
+import type { PeoplePage, PersonListed, SetupView, StatsSettings } from '#lib/types.ts';
 import Modal from '../Modal.svelte';
-import {
-  acquisitionText,
-  milestoneName,
-  partName,
-  partValueName,
-} from '../names.ts';
+import { acquisitionText, milestoneName, partName, partValueName } from '../names.ts';
 
 // Выгрузка людей в CSV (ADR 0072, «Выгрузка CSV»): тот же список, что на экране, страницами по 200 через
 // `GET /analytics/people`, до 10 000 строк, с ходом и отменой; больше — экран просит сузить фильтр. У кнопки —
@@ -71,10 +55,7 @@ const collect = (people: PersonListed[]): Promise<PersonListed[] | null> =>
       : pageOf(people.length).then((page) =>
           page.people.length === 0
             ? people
-            : ((next) => ((done = next.length), collect(next)))([
-                ...people,
-                ...page.people,
-              ])
+            : ((next) => ((done = next.length), collect(next)))([...people, ...page.people])
         );
 
 const zone = (): Promise<string> =>
@@ -104,9 +85,7 @@ const rowsOf = (people: readonly PersonListed[], timeZone: string): CsvRow[] =>
       t('people.payments'),
       t('csv.firstPaid'),
       t('csv.paidUntil'),
-      ...currencies.map((currency) =>
-        t('csv.inCurrency', { name: t('people.revenue'), currency })
-      ),
+      ...currencies.map((currency) => t('csv.inCurrency', { name: t('people.revenue'), currency })),
       t('people.lastEvent'),
     ],
     ...people.map((person) => [
@@ -120,10 +99,7 @@ const rowsOf = (people: readonly PersonListed[], timeZone: string): CsvRow[] =>
       acquisitionText(setup, person.acquisition),
       ...parts.flatMap((part) =>
         Object.hasOwn(person.firstParts, part)
-          ? [
-              person.firstParts[part]!,
-              partValueName(setup, part, person.firstParts[part]!),
-            ]
+          ? [person.firstParts[part]!, partValueName(setup, part, person.firstParts[part]!)]
           : [null, null]
       ),
       ...(milestones.length > 0
@@ -137,17 +113,13 @@ const rowsOf = (people: readonly PersonListed[], timeZone: string): CsvRow[] =>
       person.payments,
       csvMoment(person.firstPaidAt, timeZone),
       csvMoment(person.paidUntil, timeZone),
-      ...currencies.map((currency) =>
-        csvMoney(person.revenue[currency], currency)
-      ),
+      ...currencies.map((currency) => csvMoney(person.revenue[currency], currency)),
       csvMoment(person.lastAt, timeZone),
     ]),
   ])(
     [
       ...new Set(
-        people.flatMap((_) =>
-          Object.keys(_.firstParts).filter((part) => _.firstParts[part] !== '')
-        )
+        people.flatMap((_) => Object.keys(_.firstParts).filter((part) => _.firstParts[part] !== ''))
       ),
     ].toSorted(),
     [...new Set(people.flatMap((_) => Object.keys(_.revenue)))].toSorted(),
@@ -179,9 +151,15 @@ const start = () =>
 const cancel = () => void ((cancelled = true), (done = null), (open = false));
 </script>
 
-<button type="button" class="ghost csv" title={t('csv.buttonFor', { name: t('people.title') })} aria-label={t('csv.buttonFor', { name: t('people.title') })} onclick={() => (open = true)}>{@html icons.download}CSV</button>
+<button
+  type="button"
+  class="ghost csv"
+  title={t('csv.buttonFor', { name: t('people.title') })}
+  aria-label={t('csv.buttonFor', { name: t('people.title') })}
+  onclick={() => (open = true)}>{@html icons.download}CSV</button
+>
 
-<Modal open={open} title={t('csv.peopleTitle')} onclose={cancel}>
+<Modal {open} title={t('csv.peopleTitle')} onclose={cancel}>
   {#if total > LIMIT}
     <p>{t('csv.peopleTooMany', { n: number(total), limit: number(LIMIT) })}</p>
   {:else}
@@ -197,51 +175,57 @@ const cancel = () => void ((cancelled = true), (done = null), (open = false));
   {/if}
   {#snippet footer()}
     <button type="button" onclick={cancel}>{t('common.cancel')}</button>
-    {#if total <= LIMIT}<button type="button" class="primary" aria-disabled={done !== null} onclick={() => done === null && start()}>{@html icons.download}{t('csv.peopleStart')}</button>{/if}
+    {#if total <= LIMIT}<button
+        type="button"
+        class="primary"
+        aria-disabled={done !== null}
+        onclick={() => done === null && start()}
+        >{@html icons.download}{t('csv.peopleStart')}</button
+      >{/if}
   {/snippet}
 </Modal>
 
 <style>
-  .csv {
-    min-height: 2rem;
-    padding: 0 0.6rem;
-    font-size: 0.8125rem;
-  }
+.csv {
+  min-height: 2rem;
+  padding: 0 0.6rem;
+  font-size: 0.8125rem;
+}
 
-  .csv :global(svg) {
-    width: 0.9rem;
-    height: 0.9rem;
-  }
+.csv :global(svg) {
+  width: 0.9rem;
+  height: 0.9rem;
+}
 
-  p {
-    margin: 0;
-  }
+p {
+  margin: 0;
+}
 
-  .advice {
-    display: flex;
-    gap: 0.5rem;
-    align-items: start;
-    padding: 0.6rem 0.8rem;
-    border: 0.0625rem solid color-mix(in oklab, var(--warn) 40%, var(--line));
-    border-radius: var(--radius);
-    background: var(--warn-soft);
-    font-size: 0.875rem;
-  }
+.advice {
+  display: flex;
+  gap: 0.5rem;
+  align-items: start;
+  padding: 0.6rem 0.8rem;
+  border: 0.0625rem solid color-mix(in oklab, var(--warn) 40%, var(--line));
+  border-radius: var(--radius);
+  background: var(--warn-soft);
+  font-size: 0.875rem;
+}
 
-  .advice :global(svg) {
-    flex: none;
-    width: 1rem;
-    height: 1rem;
-    margin-top: 0.15rem;
-  }
+.advice :global(svg) {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.15rem;
+}
 
-  .progress {
-    display: grid;
-    gap: 0.35rem;
-    font-size: 0.875rem;
-  }
+.progress {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+}
 
-  progress {
-    width: 100%;
-  }
+progress {
+  width: 100%;
+}
 </style>

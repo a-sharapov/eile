@@ -3,7 +3,7 @@ import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 // Склейка веток однажды удвоила строки оглавления ADR и унесла его шапку вниз, а в README задвоила строку
-// со ссылкой; Biome Markdown не проверяет.
+// со ссылкой. Содержимое Markdown проверяем отдельно.
 
 const _ROOT = resolve(import.meta.dir, '..');
 

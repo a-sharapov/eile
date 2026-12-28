@@ -85,7 +85,8 @@ export var defineDiagnosticsService = ({
           : remember(language, compute(language)))(cached.get(language)),
     /** Добавить проверку; с тем же id — заменить. */
     register: (check: Check): void => (
-      checks.set(check.id, check), cached.clear()
+      checks.set(check.id, check),
+      cached.clear()
     ),
   };
 };

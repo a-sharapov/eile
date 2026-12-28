@@ -1,15 +1,15 @@
 <script lang="ts">
+import { resolve } from '$app/paths';
+import { page } from '$app/state';
 import { untrack } from 'svelte';
-import { ITEM_LIMITS, isSitePage, length } from '#lib/analytics.ts';
 import { buildLabel } from '#lib/analytics-reports.ts';
+import { isSitePage, ITEM_LIMITS, length } from '#lib/analytics.ts';
 import { api, isApiError } from '#lib/api.ts';
 import { defineFieldErrors } from '#lib/field-errors.svelte.ts';
 import { quoted, t } from '#lib/i18n.ts';
 import { icons } from '#lib/icons.ts';
 import { describe, failed, notify } from '#lib/notices.svelte.ts';
 import type { LabelCheck, LabelIssued, Parts, SetupView } from '#lib/types.ts';
-import { resolve } from '$app/paths';
-import { page } from '$app/state';
 import { partName, partOf, partValueName, senderName } from '../names.ts';
 import ItemForm from '../setup/ItemForm.svelte';
 import type { EditRequest } from '../setup/setup.ts';
@@ -42,15 +42,12 @@ const schemas = $derived(
 
 let sender = $state(untrack(() => page.url.searchParams.get('sender') ?? ''));
 const schema = $derived(
-  schemas.find((_) => _.sender === sender) ??
-    (schemas.length === 1 ? schemas[0] : undefined)
+  schemas.find((_) => _.sender === sender) ?? (schemas.length === 1 ? schemas[0] : undefined)
 );
 
 let link = $state('');
 const links = $derived(
-  setup.links.filter(
-    (_) => _.sender === schema?.sender && _.archivedAt === null
-  )
+  setup.links.filter((_) => _.sender === schema?.sender && _.archivedAt === null)
 );
 const chosenLink = $derived(links.find((_) => _.code === link) ?? null);
 
@@ -142,25 +139,19 @@ $effect(() => {
   void (
     text !== '' &&
     api
-      .get<LabelCheck>(
-        `/analytics/labels/check?${new URLSearchParams({ sender: owner, text })}`
-      )
+      .get<LabelCheck>(`/analytics/labels/check?${new URLSearchParams({ sender: owner, text })}`)
       .then(
         (_) =>
           void untrack(
             () => (
               (values = Object.fromEntries(
                 _.parts.flatMap((part) =>
-                  part.state === 'known' && part.value !== null
-                    ? [[part.part, part.value]]
-                    : []
+                  part.state === 'known' && part.value !== null ? [[part.part, part.value]] : []
                 )
               )),
               (pending = Object.fromEntries(
                 _.parts.flatMap((part) =>
-                  part.state === 'unknown' && part.value !== null
-                    ? [[part.part, part.value]]
-                    : []
+                  part.state === 'unknown' && part.value !== null ? [[part.part, part.value]] : []
                 )
               )),
               _.sender !== null && (sender = _.sender),
@@ -209,12 +200,7 @@ const check = (): Record<string, string> =>
         (length(name) < 1 || length(name) > ITEM_LIMITS.name) &&
           t('setupForm.nameHint', { n: ITEM_LIMITS.name }),
       ],
-      [
-        'page',
-        sitePage.trim() !== '' &&
-          !isSitePage(sitePage.trim()) &&
-          t('labels.pageHint'),
-      ],
+      ['page', sitePage.trim() !== '' && !isSitePage(sitePage.trim()) && t('labels.pageHint')],
     ].flatMap(({ 0: field, 1: problem }) =>
       typeof problem === 'string' ? [[field as string, problem]] : []
     )
@@ -239,9 +225,7 @@ const save = (event: SubmitEvent) => {
         .send<LabelIssued>('POST', '/analytics/labels', {
           sender: schema?.sender,
           parts: Object.fromEntries(
-            Object.entries(chosen).filter(
-              ({ 0: part }) => !Object.hasOwn(locked, part)
-            )
+            Object.entries(chosen).filter(({ 0: part }) => !Object.hasOwn(locked, part))
           ),
           name: name.trim(),
           link: link || null,
@@ -259,10 +243,8 @@ const save = (event: SubmitEvent) => {
                 ? void (formError = describe(error))
                 : fieldErrors.show({ [field]: describe(error) }))(
               isApiError(error) && error.code === 'analytics.invalid_label'
-                ? (_SERVER_FIELDS.find((_) => _[0].test(error.message))?.[1] ??
-                    null)
-                : isApiError(error) &&
-                    error.code === 'analytics.sender_required'
+                ? (_SERVER_FIELDS.find((_) => _[0].test(error.message))?.[1] ?? null)
+                : isApiError(error) && error.code === 'analytics.sender_required'
                   ? 'sender'
                   : null
             )
@@ -271,15 +253,10 @@ const save = (event: SubmitEvent) => {
 };
 
 const copy = (text: string) =>
-  navigator.clipboard
-    .writeText(text)
-    .then(() => notify(t('common.copied')), failed);
+  navigator.clipboard.writeText(text).then(() => notify(t('common.copied')), failed);
 
 const described = (field: string, hint = true) =>
-  [
-    errors[field] ? `${id}-${field}-error` : '',
-    hint ? `${id}-${field}-hint` : '',
-  ]
+  [errors[field] ? `${id}-${field}-error` : '', hint ? `${id}-${field}-hint` : '']
     .filter(Boolean)
     .join(' ') || undefined;
 
@@ -293,13 +270,16 @@ const linkMissing = $derived(
 </script>
 
 {#snippet fieldError(field: string)}
-  {#if errors[field]}<small id={`${id}-${field}-error`} class="field-error">{errors[field]}</small>{/if}
+  {#if errors[field]}<small id={`${id}-${field}-error`} class="field-error">{errors[field]}</small
+    >{/if}
 {/snippet}
 
 {#if schemas.length === 0}
   <div class="frame empty">
     <p>{t('labels.noSchemas')}</p>
-    {#if editable}<a class="button" href={`${resolve('/(app)/stats/setup')}?tab=schemas`}>{t('setupList.toSchemas')}</a>{/if}
+    {#if editable}<a class="button" href={`${resolve('/(app)/stats/setup')}?tab=schemas`}
+        >{t('setupList.toSchemas')}</a
+      >{/if}
   </div>
 {:else}
   <div class="generator">
@@ -309,9 +289,16 @@ const linkMissing = $derived(
         {#if schemas.length > 1}
           <label>
             <span>{t('people.sender')}</span>
-            <select bind:value={sender} onchange={() => ((values = {}), (pending = {}), (link = ''), (issued = null))} aria-invalid={errors.sender ? 'true' : undefined} aria-describedby={described('sender', false)}>
+            <select
+              bind:value={sender}
+              onchange={() => ((values = {}), (pending = {}), (link = ''), (issued = null))}
+              aria-invalid={errors.sender ? 'true' : undefined}
+              aria-describedby={described('sender', false)}
+            >
               <option value="" disabled>{t('setupForm.pick')}</option>
-              {#each schemas as item (item.sender)}<option value={item.sender}>{senderName(setup, item.sender)}</option>{/each}
+              {#each schemas as item (item.sender)}<option value={item.sender}
+                  >{senderName(setup, item.sender)}</option
+                >{/each}
             </select>
             {@render fieldError('sender')}
           </label>
@@ -319,7 +306,11 @@ const linkMissing = $derived(
         {#if schema}
           <label>
             <span>{t('labels.link')} <small>{t('setupForm.optional')}</small></span>
-            <select bind:value={link} onchange={() => (issued = null)} aria-describedby={`${id}-link-hint`}>
+            <select
+              bind:value={link}
+              onchange={() => (issued = null)}
+              aria-describedby={`${id}-link-hint`}
+            >
               <option value="">{t('labels.noLink')}</option>
               {#each links as item (item.code)}<option value={item.code}>{item.name}</option>{/each}
             </select>
@@ -336,18 +327,34 @@ const linkMissing = $derived(
               <label>
                 <span>{partName(setup, part)}</span>
                 {#if Object.hasOwn(locked, part)}
-                  <input readonly value={partValueName(setup, part, locked[part]!)} aria-describedby={`${id}-${part}-locked`} />
-                  <small id={`${id}-${part}-locked`}>{t('labels.lockedByLink', { name: quoted(chosenLink?.name ?? link) })}</small>
+                  <input
+                    readonly
+                    value={partValueName(setup, part, locked[part]!)}
+                    aria-describedby={`${id}-${part}-locked`}
+                  />
+                  <small id={`${id}-${part}-locked`}
+                    >{t('labels.lockedByLink', { name: quoted(chosenLink?.name ?? link) })}</small
+                  >
                 {:else}
-                  <select value={values[part] ?? ''} onchange={(e) => pick(part, e.currentTarget.value, e.currentTarget)}>
+                  <select
+                    value={values[part] ?? ''}
+                    onchange={(e) => pick(part, e.currentTarget.value, e.currentTarget)}
+                  >
                     <option value="">{t('labels.noValue')}</option>
-                    {#each optionsOf(part) as item (item.code)}<option value={item.code}>{item.name} · {item.code}</option>{/each}
+                    {#each optionsOf(part) as item (item.code)}<option value={item.code}
+                        >{item.name} · {item.code}</option
+                      >{/each}
                     {#if editable}<option value={_NEW}>{t('labels.newValue')}</option>{/if}
                   </select>
                   {#if pending[part]}
                     <small class="pending">
                       {t('labels.pendingValue', { value: pending[part]! })}
-                      {#if editable}<button type="button" class="link" onclick={() => startCreate(part, pending[part])}>{t('labels.createPending', { value: pending[part]! })}</button>{/if}
+                      {#if editable}<button
+                          type="button"
+                          class="link"
+                          onclick={() => startCreate(part, pending[part])}
+                          >{t('labels.createPending', { value: pending[part]! })}</button
+                        >{/if}
                     </small>
                   {/if}
                 {/if}
@@ -362,11 +369,17 @@ const linkMissing = $derived(
           <div class="label-line">
             <span class="caption">{t('labels.label')}</span>
             <code class="label" class:empty={label === ''}>{label || t('labels.labelEmpty')}</code>
-            <span class="counter" class:full={label.length > schema.length}>{t('labels.length', { n: label.length, max: schema.length })}</span>
+            <span class="counter" class:full={label.length > schema.length}
+              >{t('labels.length', { n: label.length, max: schema.length })}</span
+            >
           </div>
           {#if checked && label !== ''}
             {#if checked.registered && issued?.label !== label}
-              <p class="known">{@html icons.alert}<span>{t('labels.alreadyRegistered', { name: quoted(checked.registered.name) })}</span></p>
+              <p class="known">
+                {@html icons.alert}<span
+                  >{t('labels.alreadyRegistered', { name: quoted(checked.registered.name) })}</span
+                >
+              </p>
             {/if}
             {#if checked.notes.length > 0}<CheckResult {setup} result={checked} compact />{/if}
           {/if}
@@ -375,13 +388,28 @@ const linkMissing = $derived(
         <div class="row">
           <label class="grow">
             <span>{t('labels.name')}</span>
-            <input bind:value={name} maxlength={ITEM_LIMITS.name} required placeholder={t('labels.namePlaceholder')} aria-invalid={errors.name ? 'true' : undefined} aria-describedby={described('name')} />
+            <input
+              bind:value={name}
+              maxlength={ITEM_LIMITS.name}
+              required
+              placeholder={t('labels.namePlaceholder')}
+              aria-invalid={errors.name ? 'true' : undefined}
+              aria-describedby={described('name')}
+            />
             {@render fieldError('name')}
             <small id={`${id}-name-hint`}>{t('labels.nameHint')}</small>
           </label>
           <label class="grow">
             <span>{t('labels.page')}</span>
-            <input class="code" bind:value={sitePage} maxlength={ITEM_LIMITS.page} spellcheck="false" autocomplete="off" aria-invalid={errors.page ? 'true' : undefined} aria-describedby={described('page')} />
+            <input
+              class="code"
+              bind:value={sitePage}
+              maxlength={ITEM_LIMITS.page}
+              spellcheck="false"
+              autocomplete="off"
+              aria-invalid={errors.page ? 'true' : undefined}
+              aria-describedby={described('page')}
+            />
             {@render fieldError('page')}
             <small id={`${id}-page-hint`}>{t('labels.pageHelp')}</small>
           </label>
@@ -390,7 +418,9 @@ const linkMissing = $derived(
         {#if formError}<p class="field-error" role="alert">{formError}</p>{/if}
         {#if editable}
           <div class="actions">
-            <button type="submit" class="primary" aria-disabled={busy}>{@html icons.saved}{t('labels.save')}</button>
+            <button type="submit" class="primary" aria-disabled={busy}
+              >{@html icons.saved}{t('labels.save')}</button
+            >
           </div>
         {:else}
           <p class="help">{t('labels.readOnly')}</p>
@@ -400,8 +430,12 @@ const linkMissing = $derived(
 
     {#if issued}
       <section class="issued" aria-labelledby={`${id}-issued`}>
-        <h3 id={`${id}-issued`}>{t(issued.existing ? 'labels.existingTitle' : 'labels.issuedTitle')}</h3>
-        {#if issued.existing}<p class="help">{t('labels.existingText', { name: quoted(issued.name) })}</p>{/if}
+        <h3 id={`${id}-issued`}>
+          {t(issued.existing ? 'labels.existingTitle' : 'labels.issuedTitle')}
+        </h3>
+        {#if issued.existing}<p class="help">
+            {t('labels.existingText', { name: quoted(issued.name) })}
+          </p>{/if}
         <p class="issued-label"><code>{issued.label}</code></p>
         <dl>
           <div>
@@ -409,7 +443,11 @@ const linkMissing = $derived(
             <dd>
               {#if issued.links.direct}
                 <code class="url">{issued.links.direct}</code>
-                <button type="button" onclick={() => copy(issued!.links.direct!)}>{@html icons.copy}{t('common.copy')}<span class="sr-only">: {t('labels.directLink')}</span></button>
+                <button type="button" onclick={() => copy(issued!.links.direct!)}
+                  >{@html icons.copy}{t('common.copy')}<span class="sr-only"
+                    >: {t('labels.directLink')}</span
+                  ></button
+                >
               {:else}
                 <span class="muted">{t(linkMissing)}</span>
               {/if}
@@ -420,7 +458,11 @@ const linkMissing = $derived(
             <dd>
               {#if issued.links.site}
                 <code class="url">{issued.links.site}</code>
-                <button type="button" onclick={() => copy(issued!.links.site!)}>{@html icons.copy}{t('common.copy')}<span class="sr-only">: {t('labels.siteLink')}</span></button>
+                <button type="button" onclick={() => copy(issued!.links.site!)}
+                  >{@html icons.copy}{t('common.copy')}<span class="sr-only"
+                    >: {t('labels.siteLink')}</span
+                  ></button
+                >
               {:else}
                 <span class="muted">{t('labels.siteNone')}</span>
               {/if}
@@ -436,200 +478,200 @@ const linkMissing = $derived(
 <ItemForm request={creating} {setup} onclose={() => (creating = null)} onsaved={created} />
 
 <style>
-  .generator {
-    display: grid;
-    gap: 1.25rem;
-    max-width: 60rem;
-    min-width: 0;
-  }
+.generator {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 60rem;
+  min-width: 0;
+}
 
-  .intro {
-    max-width: 46rem;
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.875rem;
-    text-wrap: pretty;
-  }
+.intro {
+  max-width: 46rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
 
-  .form {
-    display: grid;
-    gap: 1.25rem;
-    min-width: 0;
-  }
+.form {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
 
-  .row {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-    gap: 1rem;
-  }
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
 
-  .parts {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-    gap: 0.85rem 1rem;
-  }
+.parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 0.85rem 1rem;
+}
 
-  label > span small {
-    color: var(--muted);
-    font-weight: 400;
-  }
+label > span small {
+  color: var(--muted);
+  font-weight: 400;
+}
 
-  [readonly] {
-    color: var(--muted);
-  }
+[readonly] {
+  color: var(--muted);
+}
 
-  .pending {
-    color: var(--warn-text);
-  }
+.pending {
+  color: var(--warn-text);
+}
 
-  .pending button {
-    display: inline;
-    margin-left: 0.25rem;
-    font-size: inherit;
-  }
+.pending button {
+  display: inline;
+  margin-left: 0.25rem;
+  font-size: inherit;
+}
 
-  .preview {
-    display: grid;
-    gap: 0.5rem;
-    padding: 0.85rem 1rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--sunken);
-  }
+.preview {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+}
 
-  .label-line {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem 0.75rem;
-    align-items: baseline;
-  }
+.label-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  align-items: baseline;
+}
 
-  .caption {
-    color: var(--muted);
-    font-size: 0.8125rem;
-  }
+.caption {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
 
-  .label {
-    flex: 1 1 14rem;
-    min-width: 0;
-    font-size: 0.9375rem;
-    overflow-wrap: anywhere;
-  }
+.label {
+  flex: 1 1 14rem;
+  min-width: 0;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
 
-  .label.empty {
-    color: var(--muted);
-    font-family: inherit;
-    font-size: 0.875rem;
-  }
+.label.empty {
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.875rem;
+}
 
-  .counter {
-    color: var(--muted);
-    font-size: 0.8125rem;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
+.counter {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 
-  .counter.full {
-    color: var(--danger);
-  }
+.counter.full {
+  color: var(--danger);
+}
 
-  .known {
-    display: flex;
-    gap: 0.4rem;
-    align-items: flex-start;
-    margin: 0;
-    font-size: 0.875rem;
-  }
+.known {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 0.875rem;
+}
 
-  .known :global(svg) {
-    flex: none;
-    width: 1rem;
-    height: 1rem;
-    margin-top: 0.15rem;
-    color: var(--warn-text);
-  }
+.known :global(svg) {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.15rem;
+  color: var(--warn-text);
+}
 
-  .actions {
-    display: flex;
-    gap: 0.5rem;
-  }
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
 
-  .issued {
-    display: grid;
-    gap: 0.6rem;
-    padding: 1rem 1.1rem;
-    border: 0.0625rem solid color-mix(in oklch, var(--ok) 35%, var(--line));
-    border-radius: var(--radius-l);
-    background: var(--surface);
-  }
+.issued {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem;
+  border: 0.0625rem solid color-mix(in oklch, var(--ok) 35%, var(--line));
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
 
-  .issued h3 {
-    font-size: 1rem;
-  }
+.issued h3 {
+  font-size: 1rem;
+}
 
-  .issued p {
-    margin: 0;
-  }
+.issued p {
+  margin: 0;
+}
 
-  .issued-label code {
-    font-size: 1rem;
-    overflow-wrap: anywhere;
-  }
+.issued-label code {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
 
-  dl {
-    display: grid;
-    gap: 0.6rem;
-    margin: 0;
-  }
+dl {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+}
 
+dl div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+dt {
+  color: var(--muted);
+}
+
+dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+}
+
+.url {
+  flex: 1 1 16rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+dd button {
+  min-height: 2rem;
+  padding: 0 0.65rem;
+  font-size: 0.8125rem;
+}
+
+.empty {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  padding: 1.25rem;
+}
+
+.empty p {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (max-width: 34rem) {
   dl div {
-    display: grid;
-    grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
-    gap: 0.75rem;
-    font-size: 0.875rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
   }
-
-  dt {
-    color: var(--muted);
-  }
-
-  dd {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 0.75rem;
-    align-items: center;
-    min-width: 0;
-    margin: 0;
-  }
-
-  .url {
-    flex: 1 1 16rem;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  dd button {
-    min-height: 2rem;
-    padding: 0 0.65rem;
-    font-size: 0.8125rem;
-  }
-
-  .empty {
-    display: grid;
-    gap: 0.75rem;
-    justify-items: start;
-    padding: 1.25rem;
-  }
-
-  .empty p {
-    margin: 0;
-    color: var(--muted);
-  }
-
-  @media (max-width: 34rem) {
-    dl div {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.2rem;
-    }
-  }
+}
 </style>

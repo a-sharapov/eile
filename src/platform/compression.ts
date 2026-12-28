@@ -4,6 +4,9 @@ export type Encoding = 'br' | 'gzip';
 
 // Качество brotli 9 сжимает почти как 11, но в разы быстрее; результат всё равно запоминается.
 const _STORED_QUALITY = 9;
+// Сжатие страницы блокирует первый ответ после правки. На длинной
+// странице уровень 6 даёт почти тот же размер при меньшем времени ожидания.
+const _PAGE_QUALITY = 6;
 
 // Тело — строка (страница) или байты (файл с диска: кодировку его текста не угадываем).
 const _COMPRESS: Readonly<
@@ -36,17 +39,25 @@ const _weights = (header: string): ReadonlyMap<string, number> =>
       .split(',')
       .map((_) => _.split(';'))
       .map(({ 0: name = '', 1: weight }) => [
-        name.trim(),
-        weight === undefined ? 1 : Number(weight.trim().replace(/^q=/, '')),
+        name.trim().toLowerCase(),
+        weight === undefined
+          ? 1
+          : Number(
+              /^q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/i.exec(
+                weight.trim()
+              )?.[1] ?? 0
+            ),
       ])
   );
 
 const _choose = (acceptEncoding: string): Encoding | null => {
   const weights = _weights(acceptEncoding);
-  return (
-    _PREFERENCE.find((_) => (weights.get(_) ?? weights.get('*') ?? 0) > 0) ??
-    null
-  );
+  // При равном весе предпочтителен brotli, явный запрет важнее звёздочки.
+  const weight = (name: Encoding) => weights.get(name) ?? weights.get('*') ?? 0;
+  const best = Math.max(..._PREFERENCE.map(weight));
+  return best > 0 && best >= (weights.get('identity') ?? 0)
+    ? (_PREFERENCE.find((_) => weight(_) === best) ?? null)
+    : null;
 };
 
 // Браузеры шлют всего несколько вариантов заголовка: разбираем каждый один раз.
@@ -58,7 +69,9 @@ export var negotiate = (acceptEncoding: string | null): Encoding | null =>
     _chosen.has(header)
       ? _chosen.get(header)!
       : ((encoding) => (
-          _chosen.size < _CHOSEN_LIMIT && _chosen.set(header, encoding),
+          header.length <= 256 &&
+            _chosen.size < _CHOSEN_LIMIT &&
+            _chosen.set(header, encoding),
           encoding
         ))(_choose(header)))(acceptEncoding ?? '');
 
@@ -68,18 +81,20 @@ export var defineCompressionCache = (budget = 32 * 1024 * 1024) => {
   let used = 0;
 
   const evict = (): void => {
-    const oldest = entries.entries().next();
-    void (
-      used > budget &&
-      !oldest.done &&
-      ((used -= oldest.value[1].byteLength),
-      entries.delete(oldest.value[0]),
-      evict())
-    );
+    const queue = entries.entries();
+    while (used > budget && entries.size > 0) {
+      const { 0: key, 1: body } = queue.next().value!;
+      used -= body.byteLength;
+      entries.delete(key);
+    }
   };
 
   const store = (key: string, body: Uint8Array): Uint8Array => (
-    entries.set(key, body), (used += body.byteLength), evict(), body
+    body.byteLength <= budget &&
+      (entries.set(key, body),
+      (used += body.byteLength),
+      used > budget && evict()),
+    body
   );
 
   return {
@@ -89,7 +104,13 @@ export var defineCompressionCache = (budget = 32 * 1024 * 1024) => {
       body: string | Uint8Array<ArrayBuffer>
     ): Uint8Array =>
       entries.get(`${encoding}${etag}`) ??
-      store(`${encoding}${etag}`, _COMPRESS[encoding](body, _STORED_QUALITY)),
+      store(
+        `${encoding}${etag}`,
+        _COMPRESS[encoding](
+          body,
+          typeof body === 'string' ? _PAGE_QUALITY : _STORED_QUALITY
+        )
+      ),
   };
 };
 

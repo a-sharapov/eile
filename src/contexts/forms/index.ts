@@ -1,6 +1,5 @@
 import type { Database } from '../../platform/database.ts';
 import { attempt, fail } from '../../shared/kernel/errors.ts';
-import type { EventBus } from '../../shared/kernel/events.ts';
 import type { Report } from '../../shared/kernel/report.ts';
 import {
   defineFormsService,
@@ -52,6 +51,7 @@ export {
   FORMS_SERVER_TABLES,
   formsMigrations,
 } from './infrastructure/migrations.ts';
+export { attachmentsIntact } from './infrastructure/sqlite-forms.ts';
 export { FORMS_PREFIX } from './interface/forms-handler.ts';
 
 const _log = (error: unknown): void => console.error(error);
@@ -146,7 +146,8 @@ export var defineForms = ({
       // То, что накопилось, пока сервер стоял, — сразу.
       void drain();
       return () => (
-        jobs.forEach((_) => void _.stop()), (kick = () => undefined)
+        jobs.forEach((_) => void _.stop()),
+        (kick = () => undefined)
       );
     },
   };

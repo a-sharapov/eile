@@ -1,9 +1,9 @@
 <script lang="ts">
+import { page } from '$app/state';
 import { ROLE_LABELS } from '#lib/analytics.ts';
 import { t } from '#lib/i18n.ts';
 import { icons } from '#lib/icons.ts';
 import type { SetupView } from '#lib/types.ts';
-import { page } from '$app/state';
 import Mark from '../Mark.svelte';
 import { propertyOf } from '../names.ts';
 import { setQuery } from '../query.ts';
@@ -48,14 +48,23 @@ const done = (changed: boolean) => void (changed && onchanged());
       {#if setup.senders.length > 1}
         <label>
           <span class="sr-only">{t('people.sender')}</span>
-          <select value={sender} onchange={(e) => setQuery({ sender: e.currentTarget.value || null })}>
+          <select
+            value={sender}
+            onchange={(e) => setQuery({ sender: e.currentTarget.value || null })}
+          >
             <option value="">{t('people.allSenders')}</option>
-            {#each setup.senders as item (item.code)}<option value={item.code}>{item.name}</option>{/each}
+            {#each setup.senders as item (item.code)}<option value={item.code}>{item.name}</option
+              >{/each}
           </select>
         </label>
       {/if}
       {#if editable && setup.senders.some((_) => _.archivedAt === null)}
-        <button type="button" class="primary" onclick={() => onedit({ group: 'type', item: null, preset: sender ? { sender } : {} })}>{@html icons.plus}{t('eventTypes.new')}</button>
+        <button
+          type="button"
+          class="primary"
+          onclick={() => onedit({ group: 'type', item: null, preset: sender ? { sender } : {} })}
+          >{@html icons.plus}{t('eventTypes.new')}</button
+        >
       {/if}
     </div>
   </header>
@@ -66,7 +75,9 @@ const done = (changed: boolean) => void (changed && onchanged());
 
   {#each groups as group (group.owner.code)}
     <section aria-labelledby={`types-${group.owner.code}`}>
-      <h3 id={`types-${group.owner.code}`}>{group.owner.name} <code class="muted">{group.owner.code}</code></h3>
+      <h3 id={`types-${group.owner.code}`}>
+        {group.owner.name} <code class="muted">{group.owner.code}</code>
+      </h3>
       {#if group.types.length === 0}
         <p class="muted none">{t('eventTypes.empty')}</p>
       {:else}
@@ -78,27 +89,60 @@ const done = (changed: boolean) => void (changed && onchanged());
                 <th scope="col">{t('setupForm.code')}</th>
                 <th scope="col">{t('analytics.role')}</th>
                 <th scope="col">{t('setupForm.properties')}</th>
-                {#if editable}<th scope="col"><span class="sr-only">{t('setupList.actions')}</span></th>{/if}
+                {#if editable}<th scope="col"
+                    ><span class="sr-only">{t('setupList.actions')}</span></th
+                  >{/if}
               </tr>
             </thead>
             <tbody>
               {#each group.types as type (type.code)}
                 <tr class:archived={type.archivedAt !== null}>
-                  <td class="name">{type.name} {#if type.archivedAt !== null}<Mark>{t('setupList.inArchive')}</Mark>{/if}{#if type.note}<small class="muted">{type.note}</small>{/if}</td>
+                  <td class="name"
+                    >{type.name}
+                    {#if type.archivedAt !== null}<Mark>{t('setupList.inArchive')}</Mark
+                      >{/if}{#if type.note}<small class="muted">{type.note}</small>{/if}</td
+                  >
                   <td><code>{type.code}</code></td>
                   <td class="role">{t(ROLE_LABELS[type.role])}</td>
                   <td class="props">
                     {#each type.properties as property (property.code)}
-                      <span class="prop">{propertyOf(setup, 'event', property.code)?.name ?? property.code} {#if property.required}<Mark tone="accent">{t('setupForm.requiredShort')}</Mark>{/if}</span>
+                      <span class="prop"
+                        >{propertyOf(setup, 'event', property.code)?.name ?? property.code}
+                        {#if property.required}<Mark tone="accent"
+                            >{t('setupForm.requiredShort')}</Mark
+                          >{/if}</span
+                      >
                     {:else}
                       <span class="muted">—</span>
                     {/each}
                   </td>
                   {#if editable}
                     <td class="row-actions">
-                      <button type="button" class="ghost" aria-label={`${t('setupList.edit')}: ${type.name}`} onclick={() => onedit({ group: 'type', item: type })}>{@html icons.pencil}{t('setupList.edit')}</button>
-                      <button type="button" class="ghost icon" aria-label={`${t(type.archivedAt === null ? 'setupList.toArchive' : 'setupList.fromArchive')}: ${type.name}`} title={t(type.archivedAt === null ? 'setupList.toArchive' : 'setupList.fromArchive')} onclick={() => archive('type', type, type.archivedAt === null).then(done)}>{@html icons.restore}</button>
-                      <button type="button" class="ghost icon danger" aria-label={`${t('setupList.remove')}: ${type.name}`} title={t('setupList.remove')} onclick={() => remove(setup, 'type', type).then(done)}>{@html icons.trash}</button>
+                      <button
+                        type="button"
+                        class="ghost"
+                        aria-label={`${t('setupList.edit')}: ${type.name}`}
+                        onclick={() => onedit({ group: 'type', item: type })}
+                        >{@html icons.pencil}{t('setupList.edit')}</button
+                      >
+                      <button
+                        type="button"
+                        class="ghost icon"
+                        aria-label={`${t(type.archivedAt === null ? 'setupList.toArchive' : 'setupList.fromArchive')}: ${type.name}`}
+                        title={t(
+                          type.archivedAt === null ? 'setupList.toArchive' : 'setupList.fromArchive'
+                        )}
+                        onclick={() => archive('type', type, type.archivedAt === null).then(done)}
+                        >{@html icons.restore}</button
+                      >
+                      <button
+                        type="button"
+                        class="ghost icon danger"
+                        aria-label={`${t('setupList.remove')}: ${type.name}`}
+                        title={t('setupList.remove')}
+                        onclick={() => remove(setup, 'type', type).then(done)}
+                        >{@html icons.trash}</button
+                      >
                     </td>
                   {/if}
                 </tr>
@@ -112,130 +156,130 @@ const done = (changed: boolean) => void (changed && onchanged());
 </div>
 
 <style>
-  .list {
-    display: grid;
-    gap: 1.5rem;
-    min-width: 0;
-  }
+.list {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
 
-  .intro {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.5rem;
-    align-items: start;
-    justify-content: space-between;
-  }
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: start;
+  justify-content: space-between;
+}
 
-  .intro p {
-    flex: 1 1 24rem;
-    max-width: 46rem;
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.875rem;
-    text-wrap: pretty;
-  }
+.intro p {
+  flex: 1 1 24rem;
+  max-width: 46rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
 
-  .tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: center;
-  }
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
 
-  section {
-    display: grid;
-    gap: 0.6rem;
-    min-width: 0;
-  }
+section {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
 
-  h3 {
-    font-size: 1rem;
-  }
+h3 {
+  font-size: 1rem;
+}
 
-  h3 code {
-    margin-left: 0.25rem;
-    font-weight: 400;
-  }
+h3 code {
+  margin-left: 0.25rem;
+  font-weight: 400;
+}
 
-  .none {
-    margin: 0;
-    font-size: 0.875rem;
-  }
+.none {
+  margin: 0;
+  font-size: 0.875rem;
+}
 
-  .scroll {
-    overflow-x: auto;
-    /* Свой блок отсчёта: подписи только для читалки (.sr-only) в шапке таблицы прокручиваются вместе с ней, а не
+.scroll {
+  overflow-x: auto;
+  /* Свой блок отсчёта: подписи только для читалки (.sr-only) в шапке таблицы прокручиваются вместе с ней, а не
        расширяют страницу на узком экране. */
-    position: relative;
-  }
+  position: relative;
+}
 
-  table {
-    min-width: 50rem;
-  }
+table {
+  min-width: 50rem;
+}
 
-  th,
-  td {
-    padding: 0.55rem 0.8rem;
-    font-size: 0.875rem;
-    vertical-align: top;
-  }
+th,
+td {
+  padding: 0.55rem 0.8rem;
+  font-size: 0.875rem;
+  vertical-align: top;
+}
 
-  .archived td {
-    color: var(--muted);
-  }
+.archived td {
+  color: var(--muted);
+}
 
-  .name {
-    min-width: 11rem;
-  }
+.name {
+  min-width: 11rem;
+}
 
-  .role {
-    min-width: 8rem;
-  }
+.role {
+  min-width: 8rem;
+}
 
-  .name small {
-    display: block;
-    max-width: 22rem;
-  }
+.name small {
+  display: block;
+  max-width: 22rem;
+}
 
-  .props {
-    max-width: 20rem;
-  }
+.props {
+  max-width: 20rem;
+}
 
-  .prop {
-    display: inline-flex;
-    gap: 0.25rem;
-    align-items: center;
-    margin: 0 0.6rem 0.2rem 0;
-  }
+.prop {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  margin: 0 0.6rem 0.2rem 0;
+}
 
-  .row-actions {
-    width: 1%;
-    white-space: nowrap;
-    text-align: right;
-  }
+.row-actions {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
 
-  .row-actions button {
-    min-height: 2rem;
-    padding: 0 0.55rem;
-    font-size: 0.8125rem;
-  }
+.row-actions button {
+  min-height: 2rem;
+  padding: 0 0.55rem;
+  font-size: 0.8125rem;
+}
 
-  .row-actions button.icon {
-    width: 2rem;
-    padding: 0;
-  }
+.row-actions button.icon {
+  width: 2rem;
+  padding: 0;
+}
 
-  .row-actions :global(svg) {
-    width: 1rem;
-    height: 1rem;
-  }
+.row-actions :global(svg) {
+  width: 1rem;
+  height: 1rem;
+}
 
-  .empty {
-    padding: 1.25rem;
-  }
+.empty {
+  padding: 1.25rem;
+}
 
-  .empty p {
-    margin: 0;
-    color: var(--muted);
-  }
+.empty p {
+  margin: 0;
+  color: var(--muted);
+}
 </style>

@@ -260,7 +260,7 @@ export var linkAt = (state: EditorState): string =>
 const _SCHEMES = new Set(['http', 'https', 'mailto', 'tel']);
 
 // Браузер выбрасывает из адреса пробелы и управляющие символы: `java\tscript:` для него — `javascript:`.
-// biome-ignore lint/suspicious/noControlCharactersInRegex: адрес чистится от управляющих символов
+// eslint-disable-next-line no-control-regex -- адрес чистится от управляющих символов
 const _CONTROL = /[\u0000-\u0020\u007f-\u009f]/g;
 
 export var safeHref = (href: string): boolean =>

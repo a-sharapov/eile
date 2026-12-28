@@ -27,7 +27,7 @@ const PROOF_MAX_INPUT = 55;
  * Ищет n в [from, to): SHA-256(salt + n) === challenge (64 знака hex). Ответ — n или -1. Синхронно: в воркере —
  * весь диапазон сразу, на странице — кусками между кадрами.
  */
-// biome-ignore lint/correctness/noUnusedVariables: зовут скрипт форм и воркер, с которыми этот текст склеен
+// eslint-disable-next-line no-unused-vars -- зовут скрипт форм и воркер, с которыми этот текст склеен
 const proofSearch = (salt, challenge, from, to) => {
   const target = new Int32Array(8);
   for (let i = 0; i < 8; i++) {
@@ -110,7 +110,7 @@ const proofSearch = (salt, challenge, from, to) => {
 };
 
 /** Задача из атрибута формы: `SHA-256.соль.max.срок.хэш.подпись`; чужой алгоритм или вид — null. */
-// biome-ignore lint/correctness/noUnusedVariables: зовёт скрипт форм, с которым этот текст склеен
+// eslint-disable-next-line no-unused-vars -- зовёт скрипт форм, с которым этот текст склеен
 const proofTask = (text) => {
   const parts = String(text ?? '').split('.');
   return parts.length === 6 &&

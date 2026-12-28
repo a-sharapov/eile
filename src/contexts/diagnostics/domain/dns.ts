@@ -2,16 +2,7 @@ import { attempt } from '../../../shared/kernel/errors.ts';
 
 /** Типы записей, которые читает проверка домена. */
 export type RecordType =
-  | 'A'
-  | 'AAAA'
-  | 'CNAME'
-  | 'MX'
-  | 'TXT'
-  | 'NS'
-  | 'SOA'
-  | 'CAA'
-  | 'PTR'
-  | 'DS';
+  'A' | 'AAAA' | 'CNAME' | 'MX' | 'TXT' | 'NS' | 'SOA' | 'CAA' | 'PTR' | 'DS';
 
 /**
  * Запись ответа. Имена — в нижнем регистре и без точки на конце, в `data` тоже; TXT — склеенный текст без

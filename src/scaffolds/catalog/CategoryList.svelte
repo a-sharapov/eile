@@ -45,64 +45,64 @@ const goods = (n: number): string =>
 {/if}
 
 <style>
-  .sections {
-    margin: 0 0 3.5rem;
-  }
+.sections {
+  margin: 0 0 3.5rem;
+}
 
-  .title {
-    margin: 0 0 1.5rem;
-    font-size: 1.5rem;
-    line-height: 1.2;
-  }
+.title {
+  margin: 0 0 1.5rem;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
 
-  ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    gap: 1.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-  li {
-    position: relative;
-    display: grid;
-    gap: 0.125rem;
-  }
+li {
+  position: relative;
+  display: grid;
+  gap: 0.125rem;
+}
 
-  li :global(.cover) {
-    margin-bottom: 0.75rem;
-  }
+li :global(.cover) {
+  margin-bottom: 0.75rem;
+}
 
-  a {
-    color: var(--t-text, #1d2430);
-    font-size: 1.25rem;
-    font-weight: 650;
-    text-decoration: none;
-  }
+a {
+  color: var(--t-text, #1d2430);
+  font-size: 1.25rem;
+  font-weight: 650;
+  text-decoration: none;
+}
 
-  a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
+a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
 
-  li:hover a {
-    color: var(--t-accent, #2f6fde);
-  }
+li:hover a {
+  color: var(--t-accent, #2f6fde);
+}
 
-  a:focus-visible {
-    outline: none;
-  }
+a:focus-visible {
+  outline: none;
+}
 
-  li:has(a:focus-visible) {
-    outline: 0.125rem solid var(--t-accent, #2f6fde);
-    outline-offset: 0.375rem;
-    border-radius: var(--t-radius, 0.375rem);
-  }
+li:has(a:focus-visible) {
+  outline: 0.125rem solid var(--t-accent, #2f6fde);
+  outline-offset: 0.375rem;
+  border-radius: var(--t-radius, 0.375rem);
+}
 
-  span {
-    color: var(--t-muted, #5b6472);
-    font-size: 0.875rem;
-  }
+span {
+  color: var(--t-muted, #5b6472);
+  font-size: 0.875rem;
+}
 </style>

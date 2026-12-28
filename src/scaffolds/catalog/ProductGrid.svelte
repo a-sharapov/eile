@@ -45,9 +45,7 @@ const list = $derived(
 );
 // В глубоком списке есть и сами подразделы: у них нет поля цены.
 const items = $derived(
-  deep
-    ? list.items.filter((_) => 'price' in _.fields).slice(0, perPage)
-    : list.items
+  deep ? list.items.filter((_) => 'price' in _.fields).slice(0, perPage) : list.items
 );
 </script>
 
@@ -72,36 +70,36 @@ const items = $derived(
 </section>
 
 <style>
-  .products {
-    margin: 0 0 3rem;
-  }
+.products {
+  margin: 0 0 3rem;
+}
 
-  .title {
-    margin: 0 0 1.5rem;
-    font-size: 1.5rem;
-    line-height: 1.2;
-  }
+.title {
+  margin: 0 0 1.5rem;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
 
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 2.5rem var(--grid-gap, 1.5rem);
+}
+
+.empty {
+  color: var(--t-muted, #5b6472);
+}
+
+@media (max-width: 56rem) {
   .grid {
-    display: grid;
-    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    gap: 2.5rem var(--grid-gap, 1.5rem);
+    grid-template-columns: repeat(min(var(--columns), 3), minmax(0, 1fr));
   }
+}
 
-  .empty {
-    color: var(--t-muted, #5b6472);
+@media (max-width: 44rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1rem;
   }
-
-  @media (max-width: 56rem) {
-    .grid {
-      grid-template-columns: repeat(min(var(--columns), 3), minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 44rem) {
-    .grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 2rem 1rem;
-    }
-  }
+}
 </style>

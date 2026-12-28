@@ -141,185 +141,372 @@ const facts = [
       </div>
     {/each}
   </dl>
-
 </div>
 
 <style>
-  .speed {
-    width: min(100% - 2 * var(--gutter), var(--wide));
-    margin: 3rem auto 0;
-  }
+.speed {
+  width: min(100% - 2 * var(--gutter), var(--wide));
+  margin: 3rem auto 0;
+}
 
-  .scale {
-    container: scale / inline-size;
-    margin: 0;
-    padding: clamp(1.5rem, 1rem + 2vw, 2.75rem) clamp(1.25rem, 0.5rem + 3vw, 3.5rem) 1.5rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--bg);
-  }
+.scale {
+  container: scale / inline-size;
+  margin: 0;
+  padding: clamp(1.5rem, 1rem + 2vw, 2.75rem) clamp(1.25rem, 0.5rem + 3vw, 3.5rem) 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--bg);
+}
 
-  .ruler {
-    position: relative;
-    height: 13rem;
-  }
+.ruler {
+  position: relative;
+  height: 13rem;
+}
 
-  .line {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: 2px;
-    border-radius: 1px;
-    background: linear-gradient(to right, var(--fill) 0 18.1%, var(--line-strong) 18.1%);
-  }
+.line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(to right, var(--fill) 0 18.1%, var(--line-strong) 18.1%);
+}
 
-  .tick {
-    position: absolute;
-    left: var(--x);
-    top: 50%;
-    width: 1px;
-    height: 0.75rem;
-    translate: 0 -50%;
-    background: var(--line-strong);
-  }
+.tick {
+  position: absolute;
+  left: var(--x);
+  top: 50%;
+  width: 1px;
+  height: 0.75rem;
+  translate: 0 -50%;
+  background: var(--line-strong);
+}
 
-  .tick span {
-    position: absolute;
-    bottom: 1.1rem;
-    left: 0;
-    translate: -50% 0;
-    color: var(--faint);
-    font: 500 0.75rem/1 var(--mono);
-    white-space: nowrap;
-  }
+.tick span {
+  position: absolute;
+  bottom: 1.1rem;
+  left: 0;
+  translate: -50% 0;
+  color: var(--faint);
+  font: 500 0.75rem/1 var(--mono);
+  white-space: nowrap;
+}
 
-  .tick:first-of-type span {
-    translate: 0 0;
-  }
+.tick:first-of-type span {
+  translate: 0 0;
+}
 
-  .tick:last-of-type span {
-    translate: -100% 0;
-  }
+.tick:last-of-type span {
+  translate: -100% 0;
+}
 
+.mark {
+  position: absolute;
+  left: var(--x);
+  width: 1px;
+  background: var(--line-strong);
+}
+
+.mark::after {
+  content: '';
+  position: absolute;
+  left: -0.35rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.up {
+  bottom: 50%;
+  height: calc(1.75rem + var(--tier) * 2.6rem);
+}
+
+.up::after {
+  bottom: -0.35rem;
+}
+
+.down {
+  top: 50%;
+  height: calc(3.25rem + var(--tier) * 1rem);
+}
+
+.down::after {
+  top: -0.35rem;
+}
+
+.lead {
+  background: var(--fill);
+}
+
+.lead::after {
+  border-color: var(--fill);
+  background: var(--fill);
+  box-shadow: 0 0 0 0.35rem color-mix(in oklab, var(--fill) 18%, transparent);
+}
+
+.text {
+  position: absolute;
+  left: 0.75rem;
+  display: grid;
+  width: max-content;
+  max-width: 13rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.up .text {
+  top: -0.25rem;
+}
+
+.end .text {
+  left: auto;
+  right: 0.75rem;
+  justify-items: end;
+  text-align: right;
+}
+
+.down .text {
+  bottom: -0.25rem;
+}
+
+.text strong {
+  color: var(--text);
+  font: 650 1.375rem/1.15 var(--display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.lead .text strong {
+  color: var(--accent);
+  font-size: 2rem;
+}
+
+figcaption {
+  max-width: 60ch;
+  margin-top: 1.5rem;
+  color: var(--faint);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+/* Замер нагрузки — та же утопленная панель, что у шкалы, прямо под ней. */
+.bench {
+  margin: 1.25rem 0 0;
+  padding: clamp(1.25rem, 0.75rem + 2vw, 2.5rem) clamp(1.25rem, 0.5rem + 3vw, 3.5rem) 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--bg);
+}
+
+.bench .head,
+.bench .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 0.3rem 2rem;
+}
+
+.bench .head {
+  position: relative;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bench .row {
+  align-items: baseline;
+  padding: 1.05rem 0;
+}
+
+.bench .row + .row {
+  border-top: 1px solid var(--line-strong);
+}
+
+.what {
+  grid-row: span 2;
+  color: var(--text);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.value {
+  color: var(--text);
+  font: 650 1.375rem/1.2 var(--display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.bench figcaption {
+  margin-top: 1.25rem;
+  color: var(--muted);
+}
+
+.bench figcaption a {
+  color: inherit;
+}
+
+/* Принудительные цвета (Windows, высокий контраст): фон шкалы пропадает, поэтому ось, деления и
+     отметки рисуются цветами системы, а ведущая — цветом выделения. */
+@media (forced-colors: active) {
+  .line,
+  .tick,
   .mark {
-    position: absolute;
-    left: var(--x);
-    width: 1px;
-    background: var(--line-strong);
+    forced-color-adjust: none;
+    background: CanvasText;
   }
 
   .mark::after {
-    content: '';
-    position: absolute;
-    left: -0.35rem;
-    width: 0.75rem;
-    height: 0.75rem;
-    border: 2px solid var(--muted);
-    border-radius: 50%;
-    background: var(--bg);
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: Canvas;
   }
 
-  .up {
-    bottom: 50%;
-    height: calc(1.75rem + var(--tier) * 2.6rem);
-  }
-
-  .up::after {
-    bottom: -0.35rem;
-  }
-
-  .down {
-    top: 50%;
-    height: calc(3.25rem + var(--tier) * 1rem);
-  }
-
-  .down::after {
-    top: -0.35rem;
-  }
-
-  .lead {
-    background: var(--fill);
-  }
-
+  .lead,
   .lead::after {
-    border-color: var(--fill);
-    background: var(--fill);
-    box-shadow: 0 0 0 0.35rem color-mix(in oklab, var(--fill) 18%, transparent);
+    background: Highlight;
+    border-color: Highlight;
   }
 
-  .text {
-    position: absolute;
-    left: 0.75rem;
-    display: grid;
-    width: max-content;
-    max-width: 13rem;
-    color: var(--muted);
-    font-size: 0.875rem;
-    line-height: 1.35;
+  /* Подписи — снова цветами системы: иначе в тёмной высококонтрастной теме тёмный текст лёг бы на чёрное. */
+  .text,
+  .tick span {
+    forced-color-adjust: auto;
+  }
+}
+
+figcaption a {
+  color: inherit;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  margin: 2.5rem 0 0;
+}
+
+.facts div {
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* Узкая панель (телефон или крупный текст) — шкала встаёт вертикально: подписи справа, места хватает
+     всем. Перелом считается от ширины самой панели в rem страницы. */
+@container scale (max-width: 44rem) {
+  .ruler {
+    height: 34rem;
+    margin-left: 0.5rem;
   }
 
-  .up .text {
-    top: -0.25rem;
+  .line {
+    left: 0;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    height: auto;
+    background: linear-gradient(to bottom, var(--fill) 0 18.1%, var(--line-strong) 18.1%);
   }
 
-  .end .text {
+  .tick {
+    left: 0;
+    top: var(--x);
+    width: 0.75rem;
+    height: 1px;
+    translate: -40% 0;
+  }
+
+  .tick span,
+  .tick:first-of-type span,
+  .tick:last-of-type span {
+    top: 0;
     left: auto;
-    right: 0.75rem;
-    justify-items: end;
-    text-align: right;
+    right: 1.1rem;
+    translate: 0 -50%;
+    display: none;
   }
 
-  .down .text {
-    bottom: -0.25rem;
+  .mark,
+  .up,
+  .down {
+    left: 0;
+    top: var(--x);
+    bottom: auto;
+    width: 2.5rem;
+    height: 1px;
   }
 
-  .text strong {
-    color: var(--text);
-    font: 650 1.375rem/1.15 var(--display);
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
+  .mark::after,
+  .up::after,
+  .down::after {
+    left: -0.3rem;
+    top: -0.35rem;
+    bottom: auto;
   }
 
-  .lead .text strong {
-    color: var(--accent);
-    font-size: 2rem;
+  .text,
+  .up .text,
+  .down .text,
+  .end .text {
+    top: 0;
+    bottom: auto;
+    left: 3.25rem;
+    right: auto;
+    /* На 320 px подпись не шире, чем остаётся справа от шкалы в панели. */
+    max-width: min(
+      15rem,
+      100vw - 2 * var(--gutter) - 2 * clamp(1.25rem, 0.5rem + 3vw, 3.5rem) - 4rem
+    );
+    overflow-wrap: anywhere;
+    justify-items: start;
+    text-align: left;
+    translate: 0 -0.9rem;
   }
 
-  figcaption {
-    max-width: 60ch;
-    margin-top: 1.5rem;
-    color: var(--faint);
-    font-size: 0.8125rem;
-    line-height: 1.55;
+  /* Отметки 0,23 и 0,5 близко: верхняя подпись встаёт над своей чертой, нижняя — под своей. */
+  .up .text {
+    translate: 0 calc(-100% + 0.9rem);
   }
-
-  /* Замер нагрузки — та же утопленная панель, что у шкалы, прямо под ней. */
-  .bench {
-    margin: 1.25rem 0 0;
-    padding: clamp(1.25rem, 0.75rem + 2vw, 2.5rem) clamp(1.25rem, 0.5rem + 3vw, 3.5rem) 1.5rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--bg);
+}
+@media (max-width: 48rem) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
+}
 
-  .bench .head,
-  .bench .row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-    gap: 0.3rem 2rem;
-  }
-
-  .bench .head {
-    position: relative;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--line-strong);
-    color: var(--muted);
-    font-size: 0.8125rem;
-    font-weight: 600;
-  }
-
-  .hidden {
+@media (max-width: 40rem) {
+  .bench .head > :not(.hidden) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -328,221 +515,34 @@ const facts = [
     white-space: nowrap;
   }
 
-  .bench .row {
-    align-items: baseline;
-    padding: 1.05rem 0;
+  .bench .head {
+    padding: 0;
+    border: 0;
   }
 
-  .bench .row + .row {
-    border-top: 1px solid var(--line-strong);
+  .bench .row {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .what {
-    grid-row: span 2;
-    color: var(--text);
-    font-size: 0.9375rem;
-    line-height: 1.45;
-  }
-
-  .value {
-    color: var(--text);
-    font: 650 1.375rem/1.2 var(--display);
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
+    grid-row: auto;
+    color: var(--muted);
+    font-size: 0.875rem;
   }
 
   .note {
-    grid-column: 2;
-    color: var(--muted);
-    font-size: 0.875rem;
-    line-height: 1.45;
+    grid-column: 1;
   }
 
-  .bench figcaption {
-    margin-top: 1.25rem;
-    color: var(--muted);
+  .bench .head + .row {
+    padding-top: 0;
   }
+}
 
-  .bench figcaption a {
-    color: inherit;
-  }
-
-  /* Принудительные цвета (Windows, высокий контраст): фон шкалы пропадает, поэтому ось, деления и
-     отметки рисуются цветами системы, а ведущая — цветом выделения. */
-  @media (forced-colors: active) {
-    .line,
-    .tick,
-    .mark {
-      forced-color-adjust: none;
-      background: CanvasText;
-    }
-
-    .mark::after {
-      forced-color-adjust: none;
-      border-color: CanvasText;
-      background: Canvas;
-    }
-
-    .lead,
-    .lead::after {
-      background: Highlight;
-      border-color: Highlight;
-    }
-
-    /* Подписи — снова цветами системы: иначе в тёмной высококонтрастной теме тёмный текст лёг бы на чёрное. */
-    .text,
-    .tick span {
-      forced-color-adjust: auto;
-    }
-  }
-
-  figcaption a {
-    color: inherit;
-  }
-
+@media (max-width: 30rem) {
   .facts {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2rem;
-    margin: 2.5rem 0 0;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
   }
-
-  .facts div {
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
-  }
-
-  dt {
-    font-weight: 600;
-  }
-
-  dd {
-    margin: 0.35rem 0 0;
-    color: var(--muted);
-    font-size: 0.9375rem;
-  }
-
-  /* Узкая панель (телефон или крупный текст) — шкала встаёт вертикально: подписи справа, места хватает
-     всем. Перелом считается от ширины самой панели в rem страницы. */
-  @container scale (max-width: 44rem) {
-    .ruler {
-      height: 34rem;
-      margin-left: 0.5rem;
-    }
-
-    .line {
-      left: 0;
-      right: auto;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      height: auto;
-      background: linear-gradient(to bottom, var(--fill) 0 18.1%, var(--line-strong) 18.1%);
-    }
-
-    .tick {
-      left: 0;
-      top: var(--x);
-      width: 0.75rem;
-      height: 1px;
-      translate: -40% 0;
-    }
-
-    .tick span,
-    .tick:first-of-type span,
-    .tick:last-of-type span {
-      top: 0;
-      left: auto;
-      right: 1.1rem;
-      translate: 0 -50%;
-      display: none;
-    }
-
-    .mark,
-    .up,
-    .down {
-      left: 0;
-      top: var(--x);
-      bottom: auto;
-      width: 2.5rem;
-      height: 1px;
-    }
-
-    .mark::after,
-    .up::after,
-    .down::after {
-      left: -0.3rem;
-      top: -0.35rem;
-      bottom: auto;
-    }
-
-    .text,
-    .up .text,
-    .down .text,
-    .end .text {
-      top: 0;
-      bottom: auto;
-      left: 3.25rem;
-      right: auto;
-      /* На 320 px подпись не шире, чем остаётся справа от шкалы в панели. */
-      max-width: min(15rem, 100vw - 2 * var(--gutter) - 2 * clamp(1.25rem, 0.5rem + 3vw, 3.5rem) - 4rem);
-      overflow-wrap: anywhere;
-      justify-items: start;
-      text-align: left;
-      translate: 0 -0.9rem;
-    }
-
-    /* Отметки 0,23 и 0,5 близко: верхняя подпись встаёт над своей чертой, нижняя — под своей. */
-    .up .text {
-      translate: 0 calc(-100% + 0.9rem);
-    }
-
-  }
-  @media (max-width: 48rem) {
-    .facts {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-  }
-
-
-  @media (max-width: 40rem) {
-    .bench .head > :not(.hidden) {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
-    .bench .head {
-      padding: 0;
-      border: 0;
-    }
-
-    .bench .row {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .what {
-      grid-row: auto;
-      color: var(--muted);
-      font-size: 0.875rem;
-    }
-
-    .note {
-      grid-column: 1;
-    }
-
-    .bench .head + .row {
-      padding-top: 0;
-    }
-  }
-
-  @media (max-width: 30rem) {
-    .facts {
-      grid-template-columns: 1fr;
-      gap: 1.25rem;
-    }
-  }
+}
 </style>

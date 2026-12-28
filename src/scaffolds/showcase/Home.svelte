@@ -18,57 +18,57 @@ const catalog = link(Number(site().custom.catalog));
 </Layout>
 
 <style>
-  .hero {
-    display: grid;
-    justify-items: start;
-    gap: 1.5rem;
-    max-width: 52rem;
-    padding: 2.5rem 0 5rem;
-  }
+.hero {
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+  max-width: 52rem;
+  padding: 2.5rem 0 5rem;
+}
 
-  h1 {
-    margin: 0;
-    font-size: clamp(2.5rem, 1.6rem + 3.8vw, 4.5rem);
-    line-height: 1.02;
-    letter-spacing: -0.025em;
-  }
+h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 1.6rem + 3.8vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
 
-  .lead {
-    max-width: 36rem;
-    margin: 0;
-    color: var(--t-muted);
-    font-size: 1.25rem;
-    line-height: 1.5;
-  }
+.lead {
+  max-width: 36rem;
+  margin: 0;
+  color: var(--t-muted);
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
 
-  .button {
-    display: inline-flex;
-    align-items: center;
-    min-height: 3rem;
-    padding: 0 1.5rem;
-    border-radius: 999rem;
-    background: var(--t-accent);
-    color: var(--t-on-accent);
-    font-weight: 600;
-    text-decoration: none;
-    transition: background 160ms ease-out;
-  }
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border-radius: 999rem;
+  background: var(--t-accent);
+  color: var(--t-on-accent);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 160ms ease-out;
+}
 
-  .button:hover {
-    background: color-mix(in oklab, var(--t-accent) 85%, #000);
-  }
+.button:hover {
+  background: color-mix(in oklab, var(--t-accent) 85%, #000);
+}
 
-  .blocks :global(.sections),
-  .blocks :global(.products) {
-    margin-bottom: 4.5rem;
-  }
+.blocks :global(.sections),
+.blocks :global(.products) {
+  margin-bottom: 4.5rem;
+}
 
-  .blocks > :global(p) {
-    max-width: 40rem;
-  }
+.blocks > :global(p) {
+  max-width: 40rem;
+}
 
-  .blocks > :global(h2) {
-    margin: 0 0 1rem;
-    font-size: 1.5rem;
-  }
+.blocks > :global(h2) {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+}
 </style>

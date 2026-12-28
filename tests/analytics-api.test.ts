@@ -65,7 +65,9 @@ const codeOf = (answer: Answer): string | undefined => answer.body?.error?.code;
 
 // Ключ, который выдало API: его подстроки не должно быть ни в одном другом ответе.
 const keyOf = (key: string | undefined): string => (
-  expect(key).toStartWith('evk_'), issued.push(key!), key!
+  expect(key).toStartWith('evk_'),
+  issued.push(key!),
+  key!
 );
 
 const send = (body: unknown, key: string) =>
@@ -622,11 +624,14 @@ describe('отчёты и реестр меток', () => {
       link: 'trial',
       name: 'Органика',
     });
-    const check = (text: string) =>
-      asKey(
+    const check = async (text: string) => {
+      const result = await asKey(
         'GET',
         `/analytics/labels/check?text=${encodeURIComponent(text)}`
-      ).then((_) => (expect(_.status).toBe(200), _.body));
+      );
+      expect(result.status).toBe(200);
+      return result.body;
+    };
     expect(
       await check('https://site.test/?utm_source=Instagram&utm_medium=paid')
     ).toMatchObject({

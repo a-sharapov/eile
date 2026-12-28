@@ -1,11 +1,11 @@
 import type { Database } from '../../../platform/database.ts';
+import type { FieldRepository } from '../domain/field-repository.ts';
 import type {
   Field,
   FieldName,
   FieldType,
   FieldValue,
 } from '../domain/field.ts';
-import type { FieldRepository } from '../domain/field-repository.ts';
 
 export type FieldRow = {
   name: string;

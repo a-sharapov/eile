@@ -11,11 +11,7 @@ const IMPORT =
   /^(?:import|export)\s+[\w$*{},\s]*?\bfrom\s*["']([^"']+)["']|^import\s*["']([^"']+)["']/gm;
 
 type Layer =
-  | 'domain'
-  | 'application'
-  | 'infrastructure'
-  | 'interface'
-  | 'index';
+  'domain' | 'application' | 'infrastructure' | 'interface' | 'index';
 
 type Location =
   | {

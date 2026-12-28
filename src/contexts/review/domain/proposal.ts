@@ -114,10 +114,7 @@ export type Operation =
     }
   | {
       readonly kind:
-        | 'page.publish'
-        | 'page.unpublish'
-        | 'page.trash'
-        | 'page.restore';
+        'page.publish' | 'page.unpublish' | 'page.trash' | 'page.restore';
       readonly pageId: number;
     }
   | {

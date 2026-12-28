@@ -21,10 +21,12 @@ export var defineCopier = ({
   db,
   path,
   without,
+  beforeCopy,
 }: {
   db: Database;
   path: string;
   without: readonly string[];
+  beforeCopy: () => void;
 }): Copier => {
   const memory = path === ':memory:';
   const folder: Copier['folder'] = (schedule) =>
@@ -38,6 +40,7 @@ export var defineCopier = ({
     const part = `${target}.part`;
     mkdirSync(dir, { recursive: true, mode: 0o700 });
     rmSync(part, { force: true });
+    beforeCopy();
     backupDatabase(db, part, without);
     renameSync(part, target);
     keepNewest(target, copyPrefix(databaseName(path)), keep);

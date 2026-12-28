@@ -14,8 +14,7 @@ let {
 const here = current();
 const items = $derived(
   here?.parentId
-    ? listing(here.parentId, { perPage: 100, sort: 'published', paged: false })
-        .items
+    ? listing(here.parentId, { perPage: 100, sort: 'published', paged: false }).items
     : []
 );
 const at = $derived(items.findIndex((_) => _.id === here?.id));
@@ -41,45 +40,47 @@ const pair = $derived(
 {/if}
 
 <style>
+.neighbours {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  border-top: 0.0625rem solid var(--t-border, #e5ddd0);
+}
+
+a {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--t-text, #1f1c18);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--t-accent, #9e3a1c);
+}
+
+.older {
+  grid-column: 2;
+  text-align: right;
+}
+
+span {
+  color: var(--t-muted, #6c6459);
+  font:
+    0.8125rem system-ui,
+    sans-serif;
+}
+
+@media (max-width: 30rem) {
   .neighbours {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
-    margin-top: 4rem;
-    padding-top: 1.5rem;
-    border-top: 0.0625rem solid var(--t-border, #e5ddd0);
-  }
-
-  a {
-    display: grid;
-    gap: 0.25rem;
-    color: var(--t-text, #1f1c18);
-    line-height: 1.35;
-    text-decoration: none;
-  }
-
-  a:hover {
-    color: var(--t-accent, #9e3a1c);
+    grid-template-columns: 1fr;
   }
 
   .older {
-    grid-column: 2;
-    text-align: right;
+    grid-column: 1;
+    text-align: left;
   }
-
-  span {
-    color: var(--t-muted, #6c6459);
-    font: 0.8125rem system-ui, sans-serif;
-  }
-
-  @media (max-width: 30rem) {
-    .neighbours {
-      grid-template-columns: 1fr;
-    }
-
-    .older {
-      grid-column: 1;
-      text-align: left;
-    }
-  }
+}
 </style>

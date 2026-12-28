@@ -46,29 +46,19 @@ export var onCart = (listener: () => void): (() => void) => {
     void ((event.key === _KEY || event.key === null) && listener());
   addEventListener(_EVENT, listener);
   addEventListener('storage', storage);
-  return () => (
-    removeEventListener(_EVENT, listener),
-    removeEventListener('storage', storage)
-  );
+  return () => (removeEventListener(_EVENT, listener), removeEventListener('storage', storage));
 };
 
 /** Добавить или изменить количество; ноль убирает строку. */
-export var setQty = (
-  lines: readonly Line[],
-  line: Omit<Line, 'qty'>,
-  qty: number
-): Line[] =>
+export var setQty = (lines: readonly Line[], line: Omit<Line, 'qty'>, qty: number): Line[] =>
   ((next) =>
     lines.some((_) => _.id === line.id)
-      ? lines
-          .map((_) => (_.id === line.id ? { ..._, qty: next } : _))
-          .filter((_) => _.qty > 0)
+      ? lines.map((_) => (_.id === line.id ? { ..._, qty: next } : _)).filter((_) => _.qty > 0)
       : next > 0
         ? [...lines, { ...line, qty: next }]
         : [...lines])(Math.max(0, Math.min(99, Math.trunc(qty))));
 
-export var countOf = (lines: readonly Line[]): number =>
-  lines.reduce((sum, _) => sum + _.qty, 0);
+export var countOf = (lines: readonly Line[]): number => lines.reduce((sum, _) => sum + _.qty, 0);
 
 export var totalOf = (lines: readonly Line[]): number =>
   lines.reduce((sum, _) => sum + _.price * _.qty, 0);

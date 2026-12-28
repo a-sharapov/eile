@@ -20,23 +20,23 @@ let { page } = $props();
 </Layout>
 
 <style>
-  .wrap {
-    width: var(--page);
-    margin: 2.5rem auto 0;
-  }
+.wrap {
+  width: var(--page);
+  margin: 2.5rem auto 0;
+}
 
-  .wrap > :global(*) {
-    max-width: 44rem;
-  }
+.wrap > :global(*) {
+  max-width: 44rem;
+}
 
-  .back {
-    display: inline-block;
-    margin-top: 2.5rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
+.back {
+  display: inline-block;
+  margin-top: 2.5rem;
+  font-weight: 600;
+  text-decoration: none;
+}
 
-  .back:hover {
-    text-decoration: underline;
-  }
+.back:hover {
+  text-decoration: underline;
+}
 </style>

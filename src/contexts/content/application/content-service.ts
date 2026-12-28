@@ -1,19 +1,20 @@
-import { type Changed, chain } from '../../../shared/kernel/changed.ts';
+import { chain, type Changed } from '../../../shared/kernel/changed.ts';
 import { attempt, fail } from '../../../shared/kernel/errors.ts';
 import type { EventBus } from '../../../shared/kernel/events.ts';
 import { pipe } from '../../../shared/kernel/pipe.ts';
 import {
   type Address,
-  type AddressNode,
-  type AddressStyle,
   addressClash,
   addressEnding,
+  type AddressNode,
+  type AddressStyle,
   branchAddresses,
   PLAIN_ADDRESS,
   rivalAliases,
 } from '../domain/address.ts';
 import { aliasFromTitle, parseAlias } from '../domain/alias.ts';
 import type { ContentEvent } from '../domain/events.ts';
+import type { FieldRepository } from '../domain/field-repository.ts';
 import {
   createField,
   type Field,
@@ -22,9 +23,9 @@ import {
   parseFieldName,
   removeField,
 } from '../domain/field.ts';
-import type { FieldRepository } from '../domain/field-repository.ts';
 import { mediaReferences } from '../domain/media-references.ts';
 import type { OldPathRepository } from '../domain/old-path-repository.ts';
+import type { PageRepository } from '../domain/page-repository.ts';
 import {
   applySchedule,
   createPage,
@@ -44,23 +45,22 @@ import {
   trashPage,
   unpublishPage,
 } from '../domain/page.ts';
-import type { PageRepository } from '../domain/page-repository.ts';
+import type {
+  RevisionRepository,
+  RevisionSummary,
+} from '../domain/revision-repository.ts';
 import {
   type Author,
   changesBetween,
   type Edit,
   planRevision,
+  restoreChanges,
+  retained,
   type Revision,
   type RevisionAction,
   type RevisionPlan,
-  restoreChanges,
-  retained,
   snapshotOf,
 } from '../domain/revision.ts';
-import type {
-  RevisionRepository,
-  RevisionSummary,
-} from '../domain/revision-repository.ts';
 import type {
   DraftContent,
   PageView,
@@ -168,7 +168,8 @@ export var defineContentService = ({
   const now = (): Moment => clock().toISOString();
 
   const publishEvents = <S>(change: Changed<S, ContentEvent>): S => (
-    change.events.forEach(bus.publish), change.state
+    change.events.forEach(bus.publish),
+    change.state
   );
 
   const load = (id: number): Page =>
@@ -633,10 +634,11 @@ export var defineContentService = ({
     );
 
   const runDue = (): number => {
-    const at = now();
-    nextScheduled =
-      nextScheduled === undefined ? pages.nextScheduledAt() : nextScheduled;
-    return nextScheduled !== null && nextScheduled <= at ? applyDue(at) : 0;
+    const next =
+      nextScheduled === undefined
+        ? (nextScheduled = pages.nextScheduledAt())
+        : nextScheduled;
+    return next === null ? 0 : ((at) => (next <= at ? applyDue(at) : 0))(now());
   };
 
   return {
@@ -686,7 +688,9 @@ export var defineContentService = ({
         pipe(
           () => pages.trashed(),
           (_: PageId[]) => (
-            _.forEach(remove), (nextScheduled = undefined), _.length
+            _.forEach(remove),
+            (nextScheduled = undefined),
+            _.length
           )
         )(),
     },

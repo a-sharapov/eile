@@ -1,4 +1,5 @@
 <script lang="ts">
+import { page } from '$app/state';
 import { untrack } from 'svelte';
 import { ITEM_LIMITS, length } from '#lib/analytics.ts';
 import { api } from '#lib/api.ts';
@@ -13,7 +14,6 @@ import { pageOfIndex } from '#lib/pager.ts';
 import type { LabelsPage, RegisteredLabel, SetupView } from '#lib/types.ts';
 import LoadState from '#lib/ui/LoadState.svelte';
 import Pager from '#lib/ui/Pager.svelte';
-import { page } from '$app/state';
 import Mark from '../Mark.svelte';
 import { linkName, partsText, senderName } from '../names.ts';
 import { setQuery } from '../query.ts';
@@ -26,9 +26,7 @@ let { setup, editable }: { setup: SetupView; editable: boolean } = $props();
 const query = $derived(page.url.searchParams);
 const q = $derived(query.get('q') ?? '');
 const sender = $derived(query.get('sender') ?? '');
-const pageNo = $derived(
-  Math.max(1, Math.trunc(Number(query.get('page'))) || 1)
-);
+const pageNo = $derived(Math.max(1, Math.trunc(Number(query.get('page'))) || 1));
 
 const sizes = definePager('analytics.labels', 50, [25, 50, 100, 200]);
 const pager: PagerState = {
@@ -80,10 +78,7 @@ $effect(() => void ((_: string) => untrack(() => list.retry()))(request));
 let timer = 0;
 const typed = () => {
   clearTimeout(timer);
-  timer = window.setTimeout(
-    () => void setQuery({ q: search.trim() || null, page: null }),
-    300
-  );
+  timer = window.setTimeout(() => void setQuery({ q: search.trim() || null, page: null }), 300);
 };
 
 // Адрес сменился снаружи («Назад», ссылка) — поле поиска следует за ним.
@@ -154,12 +149,23 @@ const authorOf = (label: RegisteredLabel): string =>
   <div class="filters">
     <label class="grow">
       <span>{t('labels.search')}</span>
-      <input type="text" role="searchbox" bind:value={search} oninput={typed} placeholder={t('labels.searchPlaceholder')} spellcheck="false" autocomplete="off" />
+      <input
+        type="text"
+        role="searchbox"
+        bind:value={search}
+        oninput={typed}
+        placeholder={t('labels.searchPlaceholder')}
+        spellcheck="false"
+        autocomplete="off"
+      />
     </label>
     {#if senders.length > 1}
       <label>
         <span>{t('people.sender')}</span>
-        <select value={sender} onchange={(e) => setQuery({ sender: e.currentTarget.value || null, page: null })}>
+        <select
+          value={sender}
+          onchange={(e) => setQuery({ sender: e.currentTarget.value || null, page: null })}
+        >
           <option value="">{t('people.allSenders')}</option>
           {#each senders as item (item.code)}<option value={item.code}>{item.name}</option>{/each}
         </select>
@@ -172,7 +178,8 @@ const authorOf = (label: RegisteredLabel): string =>
       {#if result.total === 0}
         <div class="frame empty">
           <p>{q || sender ? t('labels.registryNone') : t('labels.registryEmpty')}</p>
-          {#if !q && !sender}<a class="button" href="?tab=generator">{t('labels.toGenerator')}</a>{/if}
+          {#if !q && !sender}<a class="button" href="?tab=generator">{t('labels.toGenerator')}</a
+            >{/if}
         </div>
       {:else}
         <p class="count" aria-live="polite">{tn('labels.total', result.total)}</p>
@@ -185,7 +192,9 @@ const authorOf = (label: RegisteredLabel): string =>
                 <th scope="col">{t('labels.parts')}</th>
                 <th scope="col">{t('labels.link')}</th>
                 <th scope="col">{t('labels.issuedBy')}</th>
-                {#if editable}<th scope="col"><span class="sr-only">{t('setupList.actions')}</span></th>{/if}
+                {#if editable}<th scope="col"
+                    ><span class="sr-only">{t('setupList.actions')}</span></th
+                  >{/if}
               </tr>
             </thead>
             <tbody>
@@ -193,7 +202,9 @@ const authorOf = (label: RegisteredLabel): string =>
                 <tr>
                   <td class="label">
                     <code>{label.label}</code>
-                    {#if senders.length > 1}<small class="muted">{senderName(setup, label.sender)}</small>{/if}
+                    {#if senders.length > 1}<small class="muted"
+                        >{senderName(setup, label.sender)}</small
+                      >{/if}
                   </td>
                   <td class="name">{label.name}</td>
                   <td class="parts">{partsText(setup, label.parts)}</td>
@@ -206,8 +217,24 @@ const authorOf = (label: RegisteredLabel): string =>
                   {#if editable}
                     <td class="row-actions">
                       <!-- Значками с подписью для читалки и подсказкой: таблица меток широкая и на 1440. -->
-                      <button type="button" class="ghost icon" title={t('labels.rename')} onclick={() => rename(label)}>{@html icons.pencil}<span class="sr-only">{t('labels.rename')}: {label.label}</span></button>
-                      <button type="button" class="ghost icon danger" title={t('labels.remove')} onclick={() => remove(label)}>{@html icons.trash}<span class="sr-only">{t('labels.remove')}: {label.label}</span></button>
+                      <button
+                        type="button"
+                        class="ghost icon"
+                        title={t('labels.rename')}
+                        onclick={() => rename(label)}
+                        >{@html icons.pencil}<span class="sr-only"
+                          >{t('labels.rename')}: {label.label}</span
+                        ></button
+                      >
+                      <button
+                        type="button"
+                        class="ghost icon danger"
+                        title={t('labels.remove')}
+                        onclick={() => remove(label)}
+                        >{@html icons.trash}<span class="sr-only"
+                          >{t('labels.remove')}: {label.label}</span
+                        ></button
+                      >
                     </td>
                   {/if}
                 </tr>
@@ -223,124 +250,124 @@ const authorOf = (label: RegisteredLabel): string =>
 </div>
 
 <style>
-  .registry {
-    display: grid;
-    gap: 1rem;
-    min-width: 0;
-  }
+.registry {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
 
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1rem;
-    align-items: end;
-  }
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: end;
+}
 
-  .filters label {
-    flex: 0 1 14rem;
-    min-width: 9rem;
-  }
+.filters label {
+  flex: 0 1 14rem;
+  min-width: 9rem;
+}
 
-  .filters .grow {
-    flex: 1 1 16rem;
-    max-width: 26rem;
-  }
+.filters .grow {
+  flex: 1 1 16rem;
+  max-width: 26rem;
+}
 
-  .filters span {
-    font-size: 0.8125rem;
-  }
+.filters span {
+  font-size: 0.8125rem;
+}
 
-  .count {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.8125rem;
-  }
+.count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
 
-  .scroll {
-    position: relative;
-    overflow-x: auto;
-    transition: opacity 150ms var(--ease);
-  }
+.scroll {
+  position: relative;
+  overflow-x: auto;
+  transition: opacity 150ms var(--ease);
+}
 
-  .scroll.busy {
-    opacity: 0.6;
-  }
+.scroll.busy {
+  opacity: 0.6;
+}
 
-  table {
-    min-width: 54rem;
-  }
+table {
+  min-width: 54rem;
+}
 
-  th,
-  td {
-    padding: 0.55rem 0.8rem;
-    font-size: 0.875rem;
-    vertical-align: top;
-  }
+th,
+td {
+  padding: 0.55rem 0.8rem;
+  font-size: 0.875rem;
+  vertical-align: top;
+}
 
-  .label {
-    min-width: 14rem;
-    max-width: 22rem;
-  }
+.label {
+  min-width: 14rem;
+  max-width: 22rem;
+}
 
-  .label code {
-    display: block;
-    overflow-wrap: anywhere;
-  }
+.label code {
+  display: block;
+  overflow-wrap: anywhere;
+}
 
-  .name {
-    min-width: 10rem;
-    overflow-wrap: break-word;
-  }
+.name {
+  min-width: 10rem;
+  overflow-wrap: break-word;
+}
 
-  .parts {
-    min-width: 14rem;
-    overflow-wrap: break-word;
-  }
+.parts {
+  min-width: 14rem;
+  overflow-wrap: break-word;
+}
 
-  .who {
-    min-width: 10rem;
-  }
+.who {
+  min-width: 10rem;
+}
 
-  .who small,
-  .label small {
-    display: block;
-    font-size: 0.75rem;
-  }
+.who small,
+.label small {
+  display: block;
+  font-size: 0.75rem;
+}
 
-  .who :global(.mark) {
-    margin-left: 0.3rem;
-  }
+.who :global(.mark) {
+  margin-left: 0.3rem;
+}
 
-  .row-actions {
-    width: 1%;
-    white-space: nowrap;
-    text-align: right;
-  }
+.row-actions {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
 
-  .row-actions button {
-    width: 2rem;
-    min-height: 2rem;
-    padding: 0;
-  }
+.row-actions button {
+  width: 2rem;
+  min-height: 2rem;
+  padding: 0;
+}
 
-  .row-actions :global(svg) {
-    width: 1rem;
-    height: 1rem;
-  }
+.row-actions :global(svg) {
+  width: 1rem;
+  height: 1rem;
+}
 
-  .empty {
-    display: grid;
-    gap: 0.75rem;
-    justify-items: start;
-    padding: 1.25rem;
-  }
+.empty {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  padding: 1.25rem;
+}
 
-  .empty p {
-    margin: 0;
-    color: var(--muted);
-  }
+.empty p {
+  margin: 0;
+  color: var(--muted);
+}
 
-  .help {
-    margin: 0;
-  }
+.help {
+  margin: 0;
+}
 </style>

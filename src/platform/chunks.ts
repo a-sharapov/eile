@@ -4,6 +4,29 @@
 /** Кусок хранения большого BLOB — 1 МиБ. */
 export var BLOB_CHUNK = 1024 * 1024;
 
+/** У целого файла нет пропущенных, укороченных и лишних кусков. Читаем по одному. */
+export var completeChunks = (
+  size: number,
+  chunks: Iterable<{ n: number; data: Uint8Array }>,
+  read?: (data: Uint8Array) => void
+): boolean => {
+  let bytes = 0;
+  return (
+    Number.isSafeInteger(size) &&
+    size >= 0 &&
+    Iterator.from(chunks).every(({ n, data }, index) => {
+      const intact =
+        n === index &&
+        bytes < size &&
+        data instanceof Uint8Array &&
+        data.byteLength === Math.min(BLOB_CHUNK, size - bytes);
+      void (intact && ((bytes += data.byteLength), read?.(data)));
+      return intact;
+    }) &&
+    bytes === size
+  );
+};
+
 /** Номера кусков содержимого размера `size`. */
 export var chunkNumbers = (size: number): number[] =>
   Array.from({ length: Math.ceil(size / BLOB_CHUNK) }, (_, n) => n);

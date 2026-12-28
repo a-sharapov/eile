@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { type App, createApp } from '../src/app.ts';
 import { convertElement } from '../src/evo-import/convert.ts';
-import { type ImportReport, importEvo } from '../src/evo-import/import.ts';
+import { importEvo, type ImportReport } from '../src/evo-import/import.ts';
 import { parseDump } from '../src/evo-import/sql-dump.ts';
 import { DEMO } from './fixtures/demo.ts';
 

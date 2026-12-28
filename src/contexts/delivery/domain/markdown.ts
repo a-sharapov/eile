@@ -151,7 +151,8 @@ const _close = (state: Parse, tag: string): Parse =>
   );
 
 const _text = (state: Parse, text: string): Parse => (
-  state.stack.at(-1)!.children.push({ text: decodeEntities(text) }), state
+  state.stack.at(-1)!.children.push({ text: decodeEntities(text) }),
+  state
 );
 
 /** Дерево из HTML: незакрытые теги закрываются родителем, лишние закрывающие игнорируются. */

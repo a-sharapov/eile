@@ -4,9 +4,9 @@ import { inputErrorsOf, type PersonMoney } from './money.ts';
 import {
   monthBounds,
   parseStatement,
-  type Statement,
   signedMoney,
   siteRevenue,
+  type Statement,
   statementChanged,
   statementLog,
   statementView,

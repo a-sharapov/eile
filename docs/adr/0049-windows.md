@@ -159,8 +159,7 @@ Ctrl+C `cmd` спрашивает «Завершить выполнение па
   статистики и закрывает базу. Обёртки служб вроде WinSW и NSSM останавливают процесс через Ctrl+C.
 - **`cms service`** на Windows сразу отвечает, что ставит службу systemd, а её здесь нет, и ссылается на README:
   там планировщик заданий и WinSW.
-- **`.gitattributes`** держит LF и на Windows: Biome проверяет LF, а раннеры GitHub на Windows настроены с
-  `core.autocrlf`.
+- **`.gitattributes`** сохраняет LF для `bun fmt` и тестов HTML на раннерах Windows с `core.autocrlf`.
 
 Проверено и оставлено как есть:
 
@@ -181,8 +180,8 @@ Ctrl+C `cmd` спрашивает «Завершить выполнение па
 
 ### CI
 
-- `.github/workflows/ci.yml`: job `windows` на `windows-latest` — `bun test` целиком (кроме Biome, типов и
-  проверки менеджера: от системы они не зависят). Тесты, которым нужен sh или systemd (`install.sh`, перенос базы
+- В `.github/workflows/ci.yml` задача `windows` на `windows-latest` запускает `bun test`. Формат, линт,
+  типы и менеджер проверяет задача `check`. Тесты, которым нужен sh или systemd (`install.sh`, перенос базы
   в службу, замена бинарника-скрипта), на Windows пропускаются: замену там проверяет `installer.test.ts` с
   правилами Windows. Права POSIX проверяются только вне Windows (`expectMode`). Таймаут теста — 30 с: отказ
   соединения с закрытым портом Windows сообщает после повторов, а не сразу. Job `check` разбирает `install.ps1`

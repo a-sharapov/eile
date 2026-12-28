@@ -54,7 +54,9 @@ const upload = (site: App, cookie: string, form: FormData) =>
 
 const mediaForm = (path: string, data: Uint8Array, name = 'clip.mp4') =>
   ((form) => (
-    form.set('path', path), form.set('file', new Blob([data]), name), form
+    form.set('path', path),
+    form.set('file', new Blob([data]), name),
+    form
   ))(new FormData());
 
 const spoolFiles = (dir: string): string[] =>

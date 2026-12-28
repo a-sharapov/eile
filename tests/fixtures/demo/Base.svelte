@@ -10,7 +10,7 @@ let { page, site } = $props();
 <svelte:head>
   <title>{page.longTitle || page.title} — {site.name}</title>
   {#if page.description}
-    <meta name="description" content={page.description}>
+    <meta name="description" content={page.description} />
   {/if}
 </svelte:head>
 
@@ -24,15 +24,17 @@ let { page, site } = $props();
 </main>
 
 <style>
-  :global(body) {
-    margin: 0;
-    font-family: system-ui, sans-serif;
-  }
+:global(body) {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
 
-  main {
-    max-width: 40rem;
-    margin: 2rem auto;
-    padding: 0 1rem;
-    font: 1.125rem/1.6 system-ui, sans-serif;
-  }
+main {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font:
+    1.125rem/1.6 system-ui,
+    sans-serif;
+}
 </style>

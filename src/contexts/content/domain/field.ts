@@ -7,13 +7,7 @@ import type { ContentEvent } from './events.ts';
 export type FieldName = Brand<string, 'FieldName'>;
 
 export type FieldType =
-  | 'text'
-  | 'richtext'
-  | 'number'
-  | 'boolean'
-  | 'date'
-  | 'select'
-  | 'image';
+  'text' | 'richtext' | 'number' | 'boolean' | 'date' | 'select' | 'image';
 
 export type FieldValue = string | number | boolean;
 

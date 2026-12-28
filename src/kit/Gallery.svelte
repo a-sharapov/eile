@@ -50,34 +50,34 @@ const count = $derived(Math.min(4, Math.max(2, Math.round(columns))));
 {/if}
 
 <style>
-  .gallery {
-    margin: 1.5em 0;
-  }
+.gallery {
+  margin: 1.5em 0;
+}
 
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+
+@media (min-width: 48rem) {
   .grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.5rem;
+    grid-template-columns: repeat(var(--columns), 1fr);
   }
+}
 
-  @media (min-width: 48rem) {
-    .grid {
-      grid-template-columns: repeat(var(--columns), 1fr);
-    }
-  }
+img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0.25rem;
+}
 
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: 0.25rem;
-  }
-
-  figcaption {
-    margin-top: 0.5em;
-    color: var(--t-muted, #5b6472);
-    font-size: 0.875em;
-  }
+figcaption {
+  margin-top: 0.5em;
+  color: var(--t-muted, #5b6472);
+  font-size: 0.875em;
+}
 </style>

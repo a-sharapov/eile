@@ -1,4 +1,4 @@
-import { ZIP_EPOCH, zip } from '../../platform/zip.ts';
+import { zip, ZIP_EPOCH } from '../../platform/zip.ts';
 import type { PackageFiles } from './format.ts';
 
 /** SHA-256 в hex — так же, как в SHA256SUMS и `--sha256`. */

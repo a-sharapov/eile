@@ -1,6 +1,6 @@
 import {
-  type CompressionCache,
   compressBody,
+  type CompressionCache,
   negotiate,
 } from '../../../platform/compression.ts';
 import { attempt } from '../../../shared/kernel/errors.ts';
@@ -12,7 +12,12 @@ import {
 } from '../../../shared/kernel/report.ts';
 import type { Discovered, Discovery } from '../application/discovery.ts';
 import type { Delivery, PageDelivery } from '../application/page-delivery.ts';
-import type { EditBar, PageViews, RequestInfo } from '../application/ports.ts';
+import type {
+  EditBar,
+  PageViews,
+  RequestInfo,
+  SharedDocument,
+} from '../application/ports.ts';
 import { isHtml, responseType } from '../domain/content-type.ts';
 import { prefersMarkdown } from '../domain/discovery.ts';
 
@@ -55,6 +60,7 @@ const _requestInfo = (
   return {
     path,
     origin: url.origin,
+    hasQuery: url.search !== '',
     get query() {
       return query ?? (query = Object.fromEntries(url.searchParams));
     },
@@ -88,6 +94,12 @@ const _without = (search: string, names: readonly string[]): string =>
       ))(new URLSearchParams(search));
 
 const _etag = (html: string): string => `"${Bun.hash(html).toString(36)}"`;
+
+const _matches = (header: string | null, etag: string): boolean =>
+  header !== null &&
+  (header === etag ||
+    header === '*' ||
+    header.split(',').some((_) => _.trim().replace(/^W\//, '') === etag));
 
 // Полоса — перед последним </body>; нет его — в конец документа.
 const _withBar = (html: string, bar: string): string =>
@@ -189,8 +201,15 @@ export var defineSiteHandler = (
   report: Report = NO_REPORT,
   editBar: EditBar = _NO_BAR,
   views: PageViews = _NO_VIEWS,
-  plugins: PluginAnswer = _NO_PLUGINS
+  plugins: PluginAnswer = _NO_PLUGINS,
+  beacon: (path: string) => string = () => ''
 ) => {
+  // Ключ живёт ровно столько, сколько документ в кэше. Страницы с регионами
+  // и ответы, изменённые плагином, сюда не попадают.
+  const etags = new WeakMap<SharedDocument, string>();
+  const tagOf = (document: SharedDocument): string =>
+    etags.get(document) ??
+    ((tag) => (etags.set(document, tag), tag))(_etag(document.html));
   // Страница с полосой правки — только тому, кто вошёл в менеджер: без ETag, общего кэша и сжатия впрок.
   const personalResponse = (
     request: Request,
@@ -230,7 +249,8 @@ export var defineSiteHandler = (
     request: Request,
     page: Page,
     path: string,
-    client: string
+    client: string,
+    url: URL
   ): Response =>
     ((bar) =>
       bar === null
@@ -239,15 +259,20 @@ export var defineSiteHandler = (
             page.status === 200 &&
             page.pageId !== null &&
             isHtml(page.contentType) &&
-            views(request, client, { path, language: page.language })
+            views(request, client, { path, language: page.language }, url)
           ),
           sharedResponse(request, page))
-        : personalResponse(request, page, bar))(barOf(request, page));
+        : ((scripts) =>
+            personalResponse(
+              request,
+              scripts
+                ? { ...page, html: page.html.replace(scripts, '') }
+                : page,
+              bar
+            ))(beacon(path)))(barOf(request, page));
 
   const sharedResponse = (request: Request, page: Page): Response => {
-    // Хэш считается на каждый запрос: 150 КБ — несколько микросекунд. Запоминать его по строке HTML нельзя:
-    // у страницы с формой каждый ответ новый, и такой словарь держал бы тысячи документов целиком.
-    const etag = _etag(page.html);
+    const etag = page.shared ? tagOf(page.shared) : _etag(page.html);
     const encoding = negotiate(request.headers.get('accept-encoding'));
     const headers = {
       'content-type': responseType(page.contentType),
@@ -263,7 +288,8 @@ export var defineSiteHandler = (
       ...(isHtml(page.contentType) ? _PAGE_POLICY : _FILE_POLICY),
     };
     const fresh =
-      page.status === 200 && request.headers.get('if-none-match') === etag;
+      page.status === 200 &&
+      _matches(request.headers.get('if-none-match'), etag);
     return fresh
       ? new Response(null, { status: 304, headers })
       : new Response(
@@ -293,7 +319,7 @@ export var defineSiteHandler = (
     (request: Request, url: URL, client: string, path: string) =>
     (result: Delivery): Response =>
       result.kind === 'page'
-        ? pageResponse(request, result, path, client)
+        ? pageResponse(request, result, path, client, url)
         : result.kind === 'response'
           ? _pluginResponse(request, result.response)
           : redirectResponse(result, url.search);
@@ -321,13 +347,16 @@ export var defineSiteHandler = (
         ))(new URL(request.url));
 
   /** `client` — адрес посетителя из сервера: для статистики. */
-  const handle = (request: Request, client = ''): Promise<Response> => {
-    const url = new URL(request.url);
+  const handle = (
+    request: Request,
+    client = '',
+    url = new URL(request.url)
+  ): Promise<Response> => {
     return request.headers.get('service-worker') === 'script'
       ? Promise.resolve(_workerRefused())
       : _METHODS.includes(request.method)
         ? Promise.resolve(url.pathname)
-            .then(decodeURIComponent)
+            .then((_) => (_.includes('%') ? decodeURIComponent(_) : _))
             .then(
               (path) =>
                 ((info) =>

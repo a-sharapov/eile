@@ -123,11 +123,13 @@ const _days = (raw: unknown): number =>
 const _custom = (from: string, to: string, today: Day): Period =>
   !isDay(from) || !isDay(to)
     ? _invalid(`"${from}" … "${to}" are not days like 2026-11-03`)
-    : from > to
-      ? _invalid('The period starts after it ends')
-      : daysBetween(from, to) > MAX_PERIOD_DAYS
-        ? _invalid(`The period is longer than ${MAX_PERIOD_DAYS} days`)
-        : { from, to: to > today ? today : to };
+    : from > today
+      ? _invalid('The period starts in the future')
+      : from > to
+        ? _invalid('The period starts after it ends')
+        : daysBetween(from, to) > MAX_PERIOD_DAYS
+          ? _invalid(`The period is longer than ${MAX_PERIOD_DAYS} days`)
+          : { from, to: to > today ? today : to };
 
 /** Период из запроса: свои даты важнее числа дней; конец не позже сегодня. */
 export var periodOf = (query: ReportQuery, today: Day): Period =>
@@ -218,9 +220,8 @@ export var goalsOf = (
   label: (goal: string) => string,
   limit: number
 ): GoalReport[] =>
-  [...new Set(rows.map((_) => _.goal))]
-    .map((goal) => {
-      const own = rows.filter((_) => _.goal === goal);
+  [...Map.groupBy(rows, (_) => _.goal)]
+    .map(({ 0: goal, 1: own }) => {
       const total = own.find((_) => _.dimension === 'total');
       return {
         goal,

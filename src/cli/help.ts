@@ -2,7 +2,7 @@ import { PRODUCT } from '../product.ts';
 import { SCAFFOLDS } from '../scaffolds/index.ts';
 import type { Language } from './language.ts';
 import { tagline } from './motd.ts';
-import { type Paint, padEnd } from './paint.ts';
+import { padEnd, type Paint } from './paint.ts';
 import { VERSION } from './version.ts';
 
 /** Команда в справке: как вызвать, что делает, параметры и примеры «комментарий → строка». */

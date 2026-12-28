@@ -55,6 +55,7 @@ export type {
 } from './domain/revision.ts';
 export type { RevisionSummary } from './domain/revision-repository.ts';
 export { contentMigrations } from './infrastructure/migrations.ts';
+export { pageTreeIntact } from './infrastructure/sqlite-page-repository.ts';
 
 /** Контекст content: дерево страниц, их поля и публикация. */
 export var defineContent = ({

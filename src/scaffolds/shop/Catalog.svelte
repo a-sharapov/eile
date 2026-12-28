@@ -17,14 +17,14 @@ let { page } = $props();
 </Layout>
 
 <style>
-  h1 {
-    margin: 1rem 0 0.5rem;
-    font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
-    line-height: 1.1;
-  }
+h1 {
+  margin: 1rem 0 0.5rem;
+  font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+  line-height: 1.1;
+}
 
-  .intro {
-    margin-bottom: 2rem;
-    color: var(--t-muted);
-  }
+.intro {
+  margin-bottom: 2rem;
+  color: var(--t-muted);
+}
 </style>

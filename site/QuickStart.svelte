@@ -39,74 +39,74 @@ const steps = [
 {/if}
 
 <style>
-  .more {
-    width: min(100% - 2 * var(--gutter), var(--wide));
-    margin: 1.5rem auto 0;
-    color: var(--muted);
-  }
+.more {
+  width: min(100% - 2 * var(--gutter), var(--wide));
+  margin: 1.5rem auto 0;
+  color: var(--muted);
+}
 
-  .more a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-weight: 600;
-  }
+.more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+}
 
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  width: min(100% - 2 * var(--gutter), var(--wide));
+  margin: 3rem auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+}
+
+.n {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--muted);
+  font: 600 0.875rem/1 var(--mono);
+}
+
+h3 {
+  margin: 1.25rem 0 0.85rem;
+  font: 650 1.25rem/1.25 var(--display);
+  letter-spacing: -0.015em;
+}
+
+code {
+  display: block;
+  padding: 0.75rem 0.9rem;
+  overflow-x: auto;
+  border-radius: 0.6rem;
+  background: var(--code-bg);
+  color: #e6ebf1;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+p {
+  margin: 0.9rem 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 56rem) {
   .steps {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
-    width: min(100% - 2 * var(--gutter), var(--wide));
-    margin: 3rem auto 0;
-    padding: 0;
-    list-style: none;
+    grid-template-columns: minmax(0, 1fr);
   }
-
-  li {
-    display: flex;
-    flex-direction: column;
-    padding: 1.75rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-l);
-  }
-
-  .n {
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid var(--line-strong);
-    border-radius: 50%;
-    color: var(--muted);
-    font: 600 0.875rem/1 var(--mono);
-  }
-
-  h3 {
-    margin: 1.25rem 0 0.85rem;
-    font: 650 1.25rem/1.25 var(--display);
-    letter-spacing: -0.015em;
-  }
-
-  code {
-    display: block;
-    padding: 0.75rem 0.9rem;
-    overflow-x: auto;
-    border-radius: 0.6rem;
-    background: var(--code-bg);
-    color: #e6ebf1;
-    font-size: 0.8125rem;
-    white-space: nowrap;
-  }
-
-  p {
-    margin: 0.9rem 0 0;
-    color: var(--muted);
-    font-size: 0.9375rem;
-  }
-
-  @media (max-width: 56rem) {
-    .steps {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
+}
 </style>

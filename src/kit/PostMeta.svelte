@@ -43,12 +43,12 @@ const minutes = $derived(Math.max(1, Math.round(words / Math.max(60, speed))));
 {/if}
 
 <style>
-  .meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-    margin: 0 0 1.5rem;
-    color: var(--t-muted, #5b6472);
-    font-size: 0.875em;
-  }
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1.5rem;
+  color: var(--t-muted, #5b6472);
+  font-size: 0.875em;
+}
 </style>

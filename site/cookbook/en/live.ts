@@ -6,8 +6,8 @@ import {
 } from '../../../src/scaffolds/form-html.ts';
 import {
   aside,
-  type Chapter,
   c,
+  type Chapter,
   code,
   h2,
   list,

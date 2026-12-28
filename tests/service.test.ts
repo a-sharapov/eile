@@ -33,19 +33,19 @@ import {
 import {
   assess,
   blocking,
-  type HostFacts,
   holderOf,
+  type HostFacts,
   installCommand,
-  LOW_MEMORY,
   localUrl,
+  LOW_MEMORY,
   parseMeminfo,
   parseShow,
   planService,
   readUnit,
   renderUnit,
-  SWAP_COMMANDS,
   sameUnit,
   siteUrl,
+  SWAP_COMMANDS,
   unitOptions,
 } from '../src/cli/systemd.ts';
 import { attempt, fail, isDomainError } from '../src/shared/kernel/errors.ts';
@@ -1293,6 +1293,11 @@ describe.skipIf(WINDOWS)('перенос базы в службу', () => {
     db.close();
     const z = stateDir(root, 'z');
     expect(await code(placeDatabase(foreign, z))).toBe('backup.foreign');
+    expect(await Bun.file(join(z, 'site.db')).exists()).toBe(false);
+    const broken = new Database(source);
+    broken.run('ALTER TABLE content_pages DROP COLUMN intro_text');
+    broken.close();
+    expect(await code(placeDatabase(source, z))).toBe('backup.corrupt');
     expect(await Bun.file(join(z, 'site.db')).exists()).toBe(false);
   });
 });

@@ -44,13 +44,13 @@ let { name, label = '' }: { name: string; label?: string } = $props();
   stroke-linejoin="round"
   role={label ? 'img' : undefined}
   aria-label={label || undefined}
-  aria-hidden={label ? undefined : 'true'}
->{@html _PATHS[name] ?? ''}</svg>
+  aria-hidden={label ? undefined : 'true'}>{@html _PATHS[name] ?? ''}</svg
+>
 
 <style>
-  .icon {
-    flex: none;
-    width: 1.125em;
-    height: 1.125em;
-  }
+.icon {
+  flex: none;
+  width: 1.125em;
+  height: 1.125em;
+}
 </style>

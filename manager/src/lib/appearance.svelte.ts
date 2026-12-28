@@ -93,7 +93,8 @@ export var restoreAppearance = (): void =>
   applyAppearance(_stored() ?? DEFAULT_APPEARANCE);
 
 export var saveAppearance = (next: Appearance): Promise<Appearance> => (
-  applyAppearance(next), api.send<Appearance>('PUT', '/appearance', next)
+  applyAppearance(next),
+  api.send<Appearance>('PUT', '/appearance', next)
 );
 
 // Схема и язык, выбранные на входе, до сеанса; после входа они становятся оформлением пользователя.
@@ -101,7 +102,8 @@ let _picked: Appearance['scheme'] | null = null;
 let _pickedLanguage: Language | null = null;
 
 export var pickScheme = (scheme: Appearance['scheme']): void => (
-  (_picked = scheme), applyAppearance({ ...appearance.current, scheme })
+  (_picked = scheme),
+  applyAppearance({ ...appearance.current, scheme })
 );
 
 /** После входа: схему и язык с экрана входа — в оформление на сервере, иначе вход бы их сбросил. */
@@ -152,7 +154,8 @@ export var startLanguage = (): Promise<void> =>
 
 /** На экране входа: сразу, а после входа он станет языком пользователя. */
 export var pickLanguage = (language: Language): Promise<void> => (
-  (_pickedLanguage = language), _showLanguage(language)
+  (_pickedLanguage = language),
+  _showLanguage(language)
 );
 
 /** Из меню профиля: сразу и в оформление на сервере. */

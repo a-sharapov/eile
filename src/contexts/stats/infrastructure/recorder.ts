@@ -9,8 +9,8 @@ import {
   goalsTally,
   goalTally,
   type Increment,
-  type Visitor,
   viewTally,
+  type Visitor,
 } from '../domain/tally.ts';
 import { addDays, type Day, dayOf, networkOf } from '../domain/visit.ts';
 import type { StatsStore } from './sqlite-stats.ts';
@@ -53,7 +53,18 @@ export var defineRecorder = ({
   const goals = new Map<string, GoalIncrement>();
   const visitors = new Map<string, Visitor>();
 
-  const today = (): Day => dayOf(clock(), settings.timeZone);
+  // Форматирование Intl — одно на секунду, даже при большом потоке.
+  // Смена даты и пояса учитывается с первого же запроса.
+  let calendar: { second: number; zone: string; date: Day } | null = null;
+  const today = (): Day => {
+    const now = clock();
+    const second = Math.floor(now.getTime() / 1000);
+    const zone = settings.timeZone;
+    if (calendar?.second !== second || calendar.zone !== zone) {
+      calendar = { second, zone, date: dayOf(now, zone) };
+    }
+    return calendar.date;
+  };
 
   const pending = (): number => traffic.size + goals.size + visitors.size;
 
@@ -151,9 +162,14 @@ export var defineRecorder = ({
         void (
           was &&
           !next.enabled &&
-          (flush(), attempt(store.forgetVisitors, _log), (day = null))
+          (flush(),
+          attempt(store.forgetVisitors, _log),
+          (day = null),
+          salt.fill(0))
         )
       ))(settings.enabled),
+    identify: (client, agent) =>
+      day !== null && day === today() ? idOf(client, agent) : null,
     view: (client, userAgent, visit, page) =>
       attempt(
         () =>
@@ -163,11 +179,12 @@ export var defineRecorder = ({
                 ((visitor) => (
                   found === null && visitors.set(id, visitor),
                   viewTally(visitor, found === null, page).forEach(add),
-                  bound()
+                  bound(),
+                  id
                 ))(found ?? { ...visit(), goals: {} }))(known(now, id)))(
               idOf(client, userAgent)
             ))(roll()),
-        _log
+        (error) => (_log(error), null)
       ),
     goal: (client, userAgent, goal) =>
       attempt(
@@ -207,6 +224,7 @@ export var defineRecorder = ({
       ),
     flush,
     today,
-    tick: () => void attempt(() => (roll(), flush()), _log),
+    tick: () =>
+      void (settings.enabled && attempt(() => (roll(), flush()), _log)),
   };
 };

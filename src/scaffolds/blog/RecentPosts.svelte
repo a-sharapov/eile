@@ -21,9 +21,7 @@ let {
   more?: string;
 } = $props();
 
-const list = $derived(
-  listing(parent, { perPage: count, sort: 'published', paged: false })
-);
+const list = $derived(listing(parent, { perPage: count, sort: 'published', paged: false }));
 const section = $derived(page(parent));
 const dates = new Intl.DateTimeFormat(current()?.language || site().language, {
   day: 'numeric',
@@ -51,60 +49,66 @@ const dates = new Intl.DateTimeFormat(current()?.language || site().language, {
 {/if}
 
 <style>
-  .recent {
-    margin: 3.5rem 0 0;
-  }
+.recent {
+  margin: 3.5rem 0 0;
+}
 
-  h2 {
-    margin: 0 0 1rem;
-    color: var(--t-muted, #6c6459);
-    font: 600 0.8125rem/1.4 system-ui, sans-serif;
-    letter-spacing: 0.02em;
-  }
+h2 {
+  margin: 0 0 1rem;
+  color: var(--t-muted, #6c6459);
+  font:
+    600 0.8125rem/1.4 system-ui,
+    sans-serif;
+  letter-spacing: 0.02em;
+}
 
-  ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 0.0625rem solid var(--t-border, #e5ddd0);
-  }
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 0.0625rem solid var(--t-border, #e5ddd0);
+}
 
+li {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.875rem 0;
+  border-bottom: 0.0625rem solid var(--t-border, #e5ddd0);
+}
+
+time {
+  color: var(--t-muted, #6c6459);
+  font:
+    0.8125rem/1.4 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+li a {
+  color: var(--t-text, #1f1c18);
+  font-size: 1.125rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+li a:hover {
+  color: var(--t-accent, #9e3a1c);
+}
+
+.more {
+  display: inline-block;
+  margin-top: 1.25rem;
+  font:
+    0.9375rem system-ui,
+    sans-serif;
+}
+
+@media (max-width: 30rem) {
   li {
-    display: grid;
-    grid-template-columns: 7.5rem 1fr;
-    align-items: baseline;
-    gap: 1rem;
-    padding: 0.875rem 0;
-    border-bottom: 0.0625rem solid var(--t-border, #e5ddd0);
+    grid-template-columns: 1fr;
+    gap: 0.125rem;
   }
-
-  time {
-    color: var(--t-muted, #6c6459);
-    font: 0.8125rem/1.4 system-ui, sans-serif;
-    font-variant-numeric: tabular-nums;
-  }
-
-  li a {
-    color: var(--t-text, #1f1c18);
-    font-size: 1.125rem;
-    line-height: 1.35;
-    text-decoration: none;
-  }
-
-  li a:hover {
-    color: var(--t-accent, #9e3a1c);
-  }
-
-  .more {
-    display: inline-block;
-    margin-top: 1.25rem;
-    font: 0.9375rem system-ui, sans-serif;
-  }
-
-  @media (max-width: 30rem) {
-    li {
-      grid-template-columns: 1fr;
-      gap: 0.125rem;
-    }
-  }
+}
 </style>

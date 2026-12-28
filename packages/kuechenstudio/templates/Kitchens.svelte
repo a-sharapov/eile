@@ -20,16 +20,16 @@ let { page } = $props();
 </Layout>
 
 <style>
-  .body {
-    margin-top: clamp(3rem, 2rem + 3vw, 5rem);
-  }
+.body {
+  margin-top: clamp(3rem, 2rem + 3vw, 5rem);
+}
 
-  .prose :global(> :first-child) {
-    margin-top: 0;
-  }
+.prose :global(> :first-child) {
+  margin-top: 0;
+}
 
-  .grid-title {
-    margin: 4rem 0 0;
-    font-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem);
-  }
+.grid-title {
+  margin: 4rem 0 0;
+  font-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem);
+}
 </style>

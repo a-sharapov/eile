@@ -25,6 +25,7 @@ import {
   isPublicAddress,
   localTarget,
 } from '../contexts/diagnostics/index.ts';
+import { REPLAY_TABLES } from '../contexts/stats/index.ts';
 import { compareVersions, restorePrevious } from '../contexts/upkeep/index.ts';
 import { HEALTH_PATH } from '../health.ts';
 import { isSqlite } from '../platform/archive.ts';
@@ -33,19 +34,19 @@ import { PRODUCT, REPOSITORY } from '../product.ts';
 import { attempt, fail, rethrow } from '../shared/kernel/errors.ts';
 import { pipe } from '../shared/kernel/pipe.ts';
 import { type CarriedFolder, carryFolders } from '../workspace/index.ts';
-import { type Context, cliError } from './context.ts';
+import { cliError, type Context } from './context.ts';
 import type { Language } from './language.ts';
-import { type Paint, padEnd } from './paint.ts';
+import { padEnd, type Paint } from './paint.ts';
 import { named, PROGRAM } from './program.ts';
 import {
   assess,
   blocking,
   type Concern,
   domainsOf,
-  type HostFacts,
   holderOf,
-  INSTALLED_BINARY,
+  type HostFacts,
   installCommand,
+  INSTALLED_BINARY,
   listeningPorts,
   localUrl,
   type MailRisk,
@@ -54,11 +55,11 @@ import {
   planService,
   readUnit,
   renderUnit,
-  type ServicePlan,
-  SWAP_COMMANDS,
   sameUnit,
   serviceDatabase,
+  type ServicePlan,
   siteUrl,
+  SWAP_COMMANDS,
   type UnitFacts,
   unitFile,
   unitName,
@@ -138,7 +139,7 @@ const _snapshot = (from: string, part: string): void => {
   const source = new Database(from, { readwrite: true });
   try {
     rmSync(part, { force: true });
-    backupDatabase(source, part);
+    backupDatabase(source, part, REPLAY_TABLES);
   } finally {
     source.close();
   }
@@ -215,7 +216,8 @@ export var placeSite = (from: string, dir: string): Promise<PlacedSite> =>
             carryFolders(app, base, dir)
               .finally(
                 () => (
-                  app.close(), rmSync(cache, { recursive: true, force: true })
+                  app.close(),
+                  rmSync(cache, { recursive: true, force: true })
                 )
               )
               .then(
@@ -334,7 +336,8 @@ const _run = (command: readonly string[]): Promise<Ran> =>
 const _holder = (port: number): Promise<string | null> =>
   attempt(
     () => (
-      void Bun.serve({ port, fetch: () => new Response() }).stop(true), true
+      void Bun.serve({ port, fetch: () => new Response() }).stop(true),
+      true
     ),
     () => false
   )
@@ -1601,7 +1604,8 @@ const _rollBack = (
           .filter((_) => _grew(update.host, _))
           .map((_) => _putBack(update.host, _, update.version)),
       (restored) => (
-        update.host.restore(update.binary, update.previous), restored
+        update.host.restore(update.binary, update.previous),
+        restored
       ),
       (restored) =>
         _restartAll(update.host, services, update.current).then((again) => ({

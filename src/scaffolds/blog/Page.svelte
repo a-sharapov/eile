@@ -11,11 +11,11 @@ let { page } = $props();
 </Layout>
 
 <style>
-  h1 {
-    margin: 0 0 1.5rem;
-    font-size: clamp(2rem, 1.4rem + 2.4vw, 2.75rem);
-    line-height: 1.12;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
+h1 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 2.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
 </style>

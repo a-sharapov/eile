@@ -53,13 +53,7 @@ export type CheckScope = 'sender' | 'site';
 
 /** Показатель своей пороговой проверки. */
 export type CheckMetric =
-  | 'events'
-  | 'role'
-  | 'people'
-  | 'customers'
-  | 'revenue'
-  | 'visitors'
-  | 'goal';
+  'events' | 'role' | 'people' | 'customers' | 'revenue' | 'visitors' | 'goal';
 
 export var CHECK_METRICS: readonly CheckMetric[] = [
   'events',
@@ -1247,10 +1241,7 @@ export var ratePresent = (
 
 /** Отметка сверки свойства: что ядро считает само и с чем сверяет присланное отправителем. */
 export type ReconcileMark =
-  | 'payment_number'
-  | 'customer_since'
-  | 'after_trial'
-  | 'returning';
+  'payment_number' | 'customer_since' | 'after_trial' | 'returning';
 
 export var RECONCILE_MARKS: readonly ReconcileMark[] = [
   'payment_number',
@@ -1402,18 +1393,17 @@ export var statementMatches = (
             0
           )
         ))(
-        statements.map(
-          (statement): StatementCount =>
-            ((amount) => ({
-              currency: statement.currency,
-              fees: statement.fees,
-              statement: statement.amount,
-              site: amount,
-              share: _share(
-                Math.abs(amount - statement.amount),
-                Math.abs(statement.amount)
-              ),
-            }))(site(statement))
+        statements.map((statement): StatementCount =>
+          ((amount) => ({
+            currency: statement.currency,
+            fees: statement.fees,
+            statement: statement.amount,
+            site: amount,
+            share: _share(
+              Math.abs(amount - statement.amount),
+              Math.abs(statement.amount)
+            ),
+          }))(site(statement))
         ),
         params.tolerance ?? 1
       );

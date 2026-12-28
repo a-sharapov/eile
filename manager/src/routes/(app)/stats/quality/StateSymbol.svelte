@@ -7,17 +7,19 @@ import { type CellState, STATE_MARKS } from './quality.ts';
 let { state }: { state: CellState } = $props();
 </script>
 
-<span class="glyph" class:icon={state === 'resolved'} aria-hidden="true">{#if state === 'resolved'}{@html icons.resolved}{:else}{STATE_MARKS[state].symbol}{/if}</span>
+<span class="glyph" class:icon={state === 'resolved'} aria-hidden="true"
+  >{#if state === 'resolved'}{@html icons.resolved}{:else}{STATE_MARKS[state].symbol}{/if}</span
+>
 
 <style>
-  .glyph.icon {
-    display: inline-grid;
-    place-items: center;
-  }
+.glyph.icon {
+  display: inline-grid;
+  place-items: center;
+}
 
-  .glyph :global(svg) {
-    width: 1.15em;
-    height: 1.15em;
-    stroke-width: 2.25;
-  }
+.glyph :global(svg) {
+  width: 1.15em;
+  height: 1.15em;
+  stroke-width: 2.25;
+}
 </style>

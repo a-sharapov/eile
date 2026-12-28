@@ -1,9 +1,5 @@
 export { type BuiltPackage, buildPackage } from './build.ts';
-export {
-  type CheckOptions,
-  checkPackage,
-  type PackageCheck,
-} from './check.ts';
+export { type CheckOptions, checkPackage, type PackageCheck } from './check.ts';
 export { packageScaffold, scaffoldPackage, textOf } from './convert.ts';
 export {
   type Localized,

@@ -1,6 +1,6 @@
 import { Database } from 'bun:sqlite';
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
-import { mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type App, createApp } from '../src/app.ts';
@@ -193,6 +193,8 @@ describe('копия сайта', () => {
   });
 
   it('в копии под тем же id другой человек — сеанс закрывается', async () => {
+    const owner = app.identity.users.list()[0]!;
+    app.identity.apiTokens.issue(owner.id, 'Рабочее место');
     const archive = JSON.parse(
       new TextDecoder().decode(await download('json'))
     );
@@ -203,6 +205,169 @@ describe('копия сайта', () => {
       new TextEncoder().encode(JSON.stringify(archive))
     );
     expect((await call('GET', '/pages')).status).toBe(401);
+    expect(app.identity.apiTokens.list(owner.id)).toEqual([]);
+  });
+
+  it('после восстановления доступ остаётся только при неизменной учётной записи', async () => {
+    const owner = app.identity.users.list()[0]!;
+    const editor = await app.identity.users.create({
+      email: 'editor@example.com',
+      password: _PASSWORD,
+      role: 'editor',
+    });
+    const before = app.archive();
+    app.identity.apiTokens.issue(owner.id, 'Сборка');
+    app.identity.apiTokens.issue(editor.id, 'Правки');
+    const bytes = (data: unknown) =>
+      new TextEncoder().encode(JSON.stringify(data));
+    await app.restore(bytes(before));
+    expect(app.identity.apiTokens.list(owner.id)).toHaveLength(1);
+    expect(app.identity.apiTokens.list(editor.id)).toHaveLength(1);
+    await app.restore(
+      bytes({
+        ...before,
+        tables: {
+          ...before.tables,
+          identity_users: before.tables.identity_users!.map((_) =>
+            _.id === editor.id ? { ..._, role: 'admin' } : _
+          ),
+        },
+      })
+    );
+    expect(app.identity.apiTokens.list(editor.id)).toEqual([]);
+    expect(app.identity.apiTokens.list(owner.id)).toHaveLength(1);
+    expect((await call('GET', '/pages')).status).toBe(200);
+  });
+
+  it('отказывает неполной JSON-копии, сохраняя страницы, доступ и настройки', async () => {
+    const archive = app.archive();
+    const restore = (value: unknown) =>
+      app.restore(new TextEncoder().encode(JSON.stringify(value)));
+    const { content_pages: pages, ...other } = archive.tables;
+    for (const patch of [
+      { tables: other },
+      { tables: { ...other, content_pages: null } },
+      { tables: { ...other, content_pages: [{}] } },
+      { tables: { ...other, content_pages: [null] } },
+      { migrations: [] },
+      { migrations: null },
+      { migrations: [...archive.migrations, archive.migrations[0]] },
+    ]) {
+      await expect(restore({ ...archive, ...patch })).rejects.toMatchObject({
+        code: 'backup.invalid',
+      });
+    }
+    expect(app.archive().tables.content_pages).toEqual(pages);
+    expect((await call('GET', '/pages')).status).toBe(200);
+  });
+
+  it('не применяет копию с испорченными настройками или правами', async () => {
+    await call('PUT', '/stats/settings', { enabled: true, replay: false });
+    await call('PUT', '/analytics/settings', { enabled: true });
+    const archive = app.archive();
+    const {
+      stats_settings: stats,
+      analytics_settings: analytics,
+      identity_users: users,
+    } = archive.tables;
+    expect(stats).toHaveLength(1);
+    expect(analytics).toHaveLength(1);
+    await call('PATCH', `/pages/${contacts()}`, { title: 'До восстановления' });
+    for (const patch of [
+      {
+        stats_settings: [
+          { ...stats![0], value: '{"enabled":true,"replay":"false"}' },
+        ],
+      },
+      { stats_settings: [{ ...stats![0], value: '{"replayDays":0}' }] },
+      { stats_settings: [{ ...stats![0], value: '{' }] },
+      { analytics_settings: [{ ...analytics![0], value: '[]' }] },
+      {
+        analytics_settings: [
+          { ...analytics![0], value: '{"enabled":"false"}' },
+        ],
+      },
+      { site_settings: [{ key: 'name', value: '{' }] },
+      { site_settings: [{ key: 'languages', value: 'false' }] },
+      { identity_users: [{ ...users![0], role: 'unknown' }] },
+    ]) {
+      const copy = { ...archive, tables: { ...archive.tables, ...patch } };
+      await expect(
+        app.restore(new TextEncoder().encode(JSON.stringify(copy)))
+      ).rejects.toMatchObject({ code: 'backup.corrupt' });
+      expect(await html('/kontakty')).toContain('До восстановления');
+      expect((await call('GET', '/pages')).status).toBe(200);
+      expect(app.archive().tables.stats_settings).toEqual(stats);
+    }
+  });
+
+  it('битая связь между страницами в JSON не меняет дерево сайта', async () => {
+    const archive = app.archive();
+    const data = {
+      ...archive,
+      tables: {
+        ...archive.tables,
+        content_pages: archive.tables.content_pages!.map((_, i) =>
+          i === 0 ? { ..._, parent_id: 999999 } : _
+        ),
+      },
+    };
+    await expect(
+      app.restore(new TextEncoder().encode(JSON.stringify(data)))
+    ).rejects.toMatchObject({
+      code: 'backup.corrupt',
+    });
+    expect(app.archive().tables.content_pages).toEqual(
+      archive.tables.content_pages
+    );
+  });
+
+  it('страница не может стать собственным предком даже при целых внешних ключах', async () => {
+    const archive = app.archive();
+    const pages = archive.tables.content_pages!.map((_, i) =>
+      i === 0 ? { ..._, parent_id: _.id } : _
+    );
+    const bytes = new TextEncoder().encode(
+      JSON.stringify({
+        ...archive,
+        tables: { ...archive.tables, content_pages: pages },
+      })
+    );
+    await expect(app.restore(bytes)).rejects.toMatchObject({
+      code: 'backup.corrupt',
+    });
+    expect(app.archive().tables.content_pages).toEqual(
+      archive.tables.content_pages
+    );
+  });
+
+  it('отказывает неполным и перепутанным фрагментам медиатеки', async () => {
+    const blob = new Uint8Array(1024 * 1024 + 1);
+    const { path } = app.media.files.save({
+      path: 'media/check.mp4',
+      data: blob,
+    });
+    const archive = app.archive();
+    const chunks = archive.tables.media_chunks!.filter((_) => _.path === path);
+    expect(chunks).toHaveLength(2);
+    const other = archive.tables.media_chunks!.filter((_) => _.path !== path);
+    for (const data of [
+      [chunks[0]],
+      [chunks[0], { ...chunks[1], n: 2 }],
+      [chunks[0], { ...chunks[1], data: { $base64: 'AQ==' } }],
+      [...chunks, { ...chunks[1], path: 'missing.mp4' }],
+    ]) {
+      const bytes = new TextEncoder().encode(
+        JSON.stringify({
+          ...archive,
+          tables: { ...archive.tables, media_chunks: [...other, ...data] },
+        })
+      );
+      await expect(app.restore(bytes)).rejects.toMatchObject({
+        code: 'backup.corrupt',
+      });
+    }
+    expect(app.media.files.read(path)?.data()).toEqual(blob);
   });
 
   it('копия и восстановление — только администратору', async () => {
@@ -237,6 +402,77 @@ describe('копия сайта в файле', () => {
   });
 
   afterEach(() => removeTemp(dir));
+
+  it('новая база и её журнал доступны только владельцу', () => {
+    for (const suffix of ['', '-wal', '-shm'])
+      expectMode(join(dir, 'site.db' + suffix), 0o600);
+  });
+
+  it('при повреждённых настройках в базе остаётся выключенным сбор данных', () => {
+    const databasePath = join(dir, 'site.db');
+    app.stats.settings.save({ enabled: true, replay: true });
+    app.analytics.settings.save({ enabled: true });
+    app.close();
+    const db = new Database(databasePath);
+    db.run('UPDATE stats_settings SET value = ?', [
+      '{"enabled":true,"replay":"false"}',
+    ]);
+    db.run('UPDATE analytics_settings SET value = ?', ['{"enabled":"false"}']);
+    db.close();
+    app = createApp({ databasePath });
+    expect(app.stats.settings.get()).toMatchObject({
+      enabled: false,
+      replay: false,
+    });
+    expect(app.analytics.settings.get().enabled).toBe(false);
+  });
+
+  it('проверяет полноту схемы и связи в .db до замены записей', async () => {
+    const before = app.archive();
+    for (const sql of [
+      'DROP TABLE content_field_values',
+      'ALTER TABLE content_pages DROP COLUMN intro_text',
+      'UPDATE content_pages SET parent_id = 999999 WHERE parent_id IS NULL',
+    ]) {
+      const path = join(dir, 'copy.db');
+      app.backup(path);
+      const db = new Database(path);
+      db.run('PRAGMA foreign_keys=OFF');
+      db.run(sql);
+      expect(db.query('PRAGMA quick_check').get()).toEqual({
+        quick_check: 'ok',
+      });
+      db.close();
+      await expect(app.restoreFile(path)).rejects.toMatchObject({
+        code: 'backup.corrupt',
+      });
+      expect(app.archive().tables.content_pages).toEqual(
+        before.tables.content_pages
+      );
+      expect(
+        readdirSync(dir).filter((_) => _.includes('before-restore'))
+      ).toEqual([]);
+      expect((await call('GET', '/pages')).status).toBe(200);
+    }
+  });
+
+  it('нет висячих ссылок на учётную запись, которой ещё не было в копии', async () => {
+    const copy = new Uint8Array(await download('db'));
+    const user = await app.identity.users.create({
+      email: 'later@example.com',
+      password: _PASSWORD,
+      role: 'editor',
+    });
+    app.identity.apiTokens.issue(user.id, 'Правки');
+    await app.restore(copy);
+    expect(app.identity.apiTokens.list(user.id)).toEqual([]);
+    const db = new Database(join(dir, 'site.db'), { readonly: true });
+    try {
+      expect(db.query('PRAGMA foreign_key_check').all()).toEqual([]);
+    } finally {
+      db.close();
+    }
+  });
 
   it('в .db-копии нет сеансов и ключа ИИ: они не уходят с сервера', async () => {
     app.assistant.connection.save({

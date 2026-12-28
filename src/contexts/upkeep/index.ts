@@ -31,10 +31,7 @@ export {
   type RemoteCopy,
 } from './domain/offsite.ts';
 export type { RemoteStore, RemoteTarget } from './domain/ports.ts';
-export {
-  parseReleasesUrl,
-  safeDownload,
-} from './domain/releases-url.ts';
+export { parseReleasesUrl, safeDownload } from './domain/releases-url.ts';
 export type {
   BackupFailure,
   BackupRun,
@@ -68,6 +65,7 @@ export var defineUpkeep = ({
   db,
   path,
   without,
+  beforeCopy,
   clock,
   report,
   version,
@@ -82,6 +80,8 @@ export var defineUpkeep = ({
   path: string;
   /** Таблицы, которых нет в копиях: сеансы, ключи. */
   without: readonly string[];
+  /** Записать накопленные сводки в базу перед снимком. */
+  beforeCopy: () => void;
   clock: () => Date;
   report: Report;
   version: string;
@@ -99,7 +99,7 @@ export var defineUpkeep = ({
   const service = defineUpkeepService({
     repository: defineUpkeepRepository(db),
     offsite: defineOffsiteRepository(db),
-    copier: defineCopier({ db, path, without }),
+    copier: defineCopier({ db, path, without, beforeCopy }),
     remote,
     keys: backupKeys,
     compactor: defineCompactor({ db, path }),

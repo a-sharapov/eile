@@ -11,8 +11,8 @@ import {
   type HistoryEvent,
   type MilestoneState,
   milestoneStateOf,
-  PERSON_STATES,
   type Person,
+  PERSON_STATES,
   type PersonFacts,
   type PersonState,
   stateOf,
@@ -37,7 +37,7 @@ import type { Setup, SetupAuthor } from '../domain/setup.ts';
 import { erasedSince } from '../domain/tally.ts';
 import { cleanText, TEXT_LIMITS } from '../domain/text.ts';
 import { defineEraser } from './erasure.ts';
-import { ALL_EVENTS, type EventView, eventsPage } from './journal.ts';
+import { ALL_EVENTS, eventsPage, type EventView } from './journal.ts';
 import {
   queryChoice,
   queryCode,

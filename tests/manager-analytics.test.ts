@@ -2,6 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { PRIVACY_SAMPLES } from '../manager/src/lib/analytics-privacy.ts';
+import * as reports from '../manager/src/lib/analytics-reports.ts';
 import {
   CHECK_CODE_LIMIT,
   CODE_LIMITS,
@@ -11,28 +13,26 @@ import {
   GO_PREFIX,
   HOST_TOKEN,
   hostPattern,
-  ITEM_LIMITS,
   isCheckCode,
   isFormName,
   isPartValue,
   isSitePage,
   isSummaryAt,
+  ITEM_LIMITS,
   KINDS,
   LABEL_LIMITS,
   LABEL_SEPARATORS,
   LABEL_TOKEN,
   RECONCILE_KINDS,
   RECONCILE_MARKS,
-  REFERRER_KINDS,
   reconcileFor,
+  REFERRER_KINDS,
+  schemaLength,
   SET_GROUPS,
   STEP_SIDES,
-  schemaLength,
   targetProblem,
   UTM_PARAMETERS,
 } from '../manager/src/lib/analytics.ts';
-import { PRIVACY_SAMPLES } from '../manager/src/lib/analytics-privacy.ts';
-import * as reports from '../manager/src/lib/analytics-reports.ts';
 import * as csv from '../manager/src/lib/csv.ts';
 import { loadLanguage, t } from '../manager/src/lib/i18n.ts';
 import {
@@ -78,8 +78,8 @@ import * as days from '../src/contexts/analytics/domain/days.ts';
 import * as labels from '../src/contexts/analytics/domain/labels.ts';
 import { moneyOf, rateValue } from '../src/contexts/analytics/domain/money.ts';
 import { firstQuestion } from '../src/contexts/analytics/domain/person.ts';
-import * as serverQuality from '../src/contexts/analytics/domain/quality.ts';
 import * as serverTexts from '../src/contexts/analytics/domain/quality-texts.ts';
+import * as serverQuality from '../src/contexts/analytics/domain/quality.ts';
 import * as report from '../src/contexts/analytics/domain/report.ts';
 import { EVENT_ROLES as ROLE_CODES } from '../src/contexts/analytics/domain/roles.ts';
 import * as setup from '../src/contexts/analytics/domain/setup.ts';
@@ -2370,12 +2370,13 @@ describe('вкладки «Статистики» и права', () => {
       join(import.meta.dir, '../manager/src/routes/(app)/stats', path)
     ).text();
 
-  it('девять вкладок: «Качество» — перед «Настройкой», у каждой — раздел справки', async () => {
+  it('десять вкладок: «Вебвизор» рядом с «Обзором», у каждой — раздел справки', async () => {
     const source = await read('StatsTabs.svelte');
     expect(
       [...source.matchAll(/id: '([a-z]+)',\n\s+href:/g)].map((_) => _[1])
     ).toEqual([
       'overview',
+      'replay',
       'sources',
       'funnels',
       'cohorts',
@@ -2385,7 +2386,9 @@ describe('вкладки «Статистики» и права', () => {
       'quality',
       'setup',
     ]);
-    expect([...source.matchAll(/help: '(analytics-[a-z]+)'/g)]).toHaveLength(9);
+    expect([...source.matchAll(/help: '(analytics-[a-z]+)'/g)]).toHaveLength(
+      10
+    );
     // Вкладки — только с правом analytics.read; точка «Качества» — только при сбое.
     expect(source).toContain("{#if can('analytics.read')}");
     expect(source).toContain('quality.failures > 0');
@@ -2413,6 +2416,7 @@ describe('вкладки «Статистики» и права', () => {
       'analytics-labels',
       'analytics-money',
       'analytics-quality',
+      'analytics-replay',
       'analytics-reports',
       'analytics-sender',
       'analytics-setup',

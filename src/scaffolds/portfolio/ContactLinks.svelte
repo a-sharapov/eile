@@ -27,28 +27,28 @@ const telegram = custom.telegram.replace(/^@/, '');
 </dl>
 
 <style>
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.5rem 4rem;
-    margin: 2.5rem 0 4rem;
-  }
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 4rem;
+  margin: 2.5rem 0 4rem;
+}
 
-  dt {
-    color: var(--t-muted, #5b5852);
-    font-size: 0.9375rem;
-  }
+dt {
+  color: var(--t-muted, #5b5852);
+  font-size: 0.9375rem;
+}
 
-  dd {
-    margin: 0.25rem 0 0;
-    font-size: clamp(1.5rem, 1rem + 2vw, 2.5rem);
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-    overflow-wrap: anywhere;
-  }
+dd {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
 
-  a {
-    text-decoration: none;
-  }
+a {
+  text-decoration: none;
+}
 </style>

@@ -341,6 +341,7 @@ export {
 } from './infrastructure/migrations.ts';
 export { defineRefusalTally } from './infrastructure/sqlite-intake.ts';
 export { clearAnalyticsPeople } from './infrastructure/sqlite-people.ts';
+export { analyticsSettingsIntact } from './infrastructure/sqlite-setup.ts';
 export { GO_PREFIX, type GoVisits } from './interface/go-handler.ts';
 
 /** Приёмник событий отправителей: адрес занят ядром, до сайта и плагинов запрос не доходит. */

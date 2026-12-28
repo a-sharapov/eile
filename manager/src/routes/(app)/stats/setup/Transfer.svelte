@@ -71,9 +71,7 @@ const pick = (event: Event) =>
     (error = null),
     void (
       next &&
-      readSetFile(next).then(
-        (_) => ((read = _), _.kind === 'set' ? plan(_.set) : undefined)
-      )
+      readSetFile(next).then((_) => ((read = _), _.kind === 'set' ? plan(_.set) : undefined))
     )
   ))((event.currentTarget as HTMLInputElement).files?.[0] ?? null);
 
@@ -97,17 +95,10 @@ const apply = () =>
             api
               .send<SetPlanReport>('POST', '/analytics/set', set)
               .then(
-                (_) => (
-                  (report = null),
-                  (read = null),
-                  (file = null),
-                  onapplied(_, false)
-                ),
+                (_) => ((report = null), (read = null), (file = null), onapplied(_, false)),
                 (_) =>
                   void ((error = describe(_)),
-                  isApiError(_) &&
-                    _.code === 'analytics.invalid_set' &&
-                    plan(set))
+                  isApiError(_) && _.code === 'analytics.invalid_set' && plan(set))
               )
               .finally(() => (busy = false)))
           )
@@ -130,8 +121,16 @@ const _PROBLEMS: Readonly<
   <section class="frame" aria-labelledby="transfer-export">
     <h3 id="transfer-export">{t('transfer.exportTitle')}</h3>
     <p>{t('transfer.exportHint')}</p>
-    <p class="muted small">{t('transfer.untouched', { items: Object.keys(UNTOUCHED_LABELS).map(untouchedText).join(', ') })}</p>
-    <div><button type="button" aria-disabled={downloading} onclick={download}>{@html icons.download}{t('transfer.export')}</button></div>
+    <p class="muted small">
+      {t('transfer.untouched', {
+        items: Object.keys(UNTOUCHED_LABELS).map(untouchedText).join(', '),
+      })}
+    </p>
+    <div>
+      <button type="button" aria-disabled={downloading} onclick={download}
+        >{@html icons.download}{t('transfer.export')}</button
+      >
+    </div>
   </section>
 
   {#if editable}
@@ -140,15 +139,31 @@ const _PROBLEMS: Readonly<
       <p>{t('transfer.importHint')}</p>
       <label>
         <span>{t('transfer.file')}</span>
-        <input type="file" accept=".json,application/json" aria-invalid={read !== null && read.kind !== 'set' ? 'true' : undefined} aria-describedby="transfer-file-hint" onchange={pick} />
+        <input
+          type="file"
+          accept=".json,application/json"
+          aria-invalid={read !== null && read.kind !== 'set' ? 'true' : undefined}
+          aria-describedby="transfer-file-hint"
+          onchange={pick}
+        />
         {#if read !== null && read.kind !== 'set'}
-          <small id="transfer-file-hint" class="field-error">{t(_PROBLEMS[read.kind], { size: fileSize(file?.size ?? 0), limit: fileSize(SET_FILE_LIMIT) })}</small>
+          <small id="transfer-file-hint" class="field-error"
+            >{t(_PROBLEMS[read.kind], {
+              size: fileSize(file?.size ?? 0),
+              limit: fileSize(SET_FILE_LIMIT),
+            })}</small
+          >
         {:else}
-          <small id="transfer-file-hint">{file ? t('transfer.picked', { size: fileSize(file.size) }) : t('transfer.fileHint', { limit: fileSize(SET_FILE_LIMIT) })}</small>
+          <small id="transfer-file-hint"
+            >{file
+              ? t('transfer.picked', { size: fileSize(file.size) })
+              : t('transfer.fileHint', { limit: fileSize(SET_FILE_LIMIT) })}</small
+          >
         {/if}
       </label>
       {#if read?.kind === 'large'}
-        <pre class="cli">cms analytics import {file?.name ?? 'analytics.json'} --dry-run --db site.db</pre>
+        <pre class="cli">cms analytics import {file?.name ??
+            'analytics.json'} --dry-run --db site.db</pre>
       {/if}
       {#if error}<p class="field-error" role="alert">{error}</p>{/if}
       {#if busy && !report}<p class="muted">{t('transfer.planning')}</p>{/if}
@@ -157,8 +172,15 @@ const _PROBLEMS: Readonly<
           <h4>{t('transfer.planTitle', { name: quoted(report.name) })}</h4>
           <SetPlan {report} {setup} file={read?.kind === 'set' ? read.set : null} />
           <div class="actions">
-            <button type="button" class="primary" aria-disabled={busy || !canApply(report)} onclick={apply}>{@html icons.upload}{t('transfer.apply')}</button>
-            {#if Object.keys(report.errors).length > 0}<small class="field-error">{t('transfer.cannotApply')}</small>{:else if !canApply(report)}<small class="muted">{t('transfer.nothing')}</small>{/if}
+            <button
+              type="button"
+              class="primary"
+              aria-disabled={busy || !canApply(report)}
+              onclick={apply}>{@html icons.upload}{t('transfer.apply')}</button
+            >
+            {#if Object.keys(report.errors).length > 0}<small class="field-error"
+                >{t('transfer.cannotApply')}</small
+              >{:else if !canApply(report)}<small class="muted">{t('transfer.nothing')}</small>{/if}
           </div>
         </div>
       {/if}
@@ -173,91 +195,91 @@ const _PROBLEMS: Readonly<
 </div>
 
 <style>
-  .transfer {
-    display: grid;
-    gap: 1.25rem;
-    min-width: 0;
-  }
+.transfer {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
 
-  section {
-    display: grid;
-    gap: 0.6rem;
-    min-width: 0;
-  }
+section {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
 
-  .frame {
-    padding: 1rem 1.1rem;
-  }
+.frame {
+  padding: 1rem 1.1rem;
+}
 
-  h3 {
-    margin: 0;
-    font-size: 1rem;
-  }
+h3 {
+  margin: 0;
+  font-size: 1rem;
+}
 
-  h4 {
-    margin: 0;
-    font-size: 0.9375rem;
-    overflow-wrap: anywhere;
-  }
+h4 {
+  margin: 0;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
 
-  p {
-    max-width: 52rem;
-    margin: 0;
-    font-size: 0.875rem;
-    text-wrap: pretty;
-  }
+p {
+  max-width: 52rem;
+  margin: 0;
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
 
-  .small {
-    font-size: 0.8125rem;
-  }
+.small {
+  font-size: 0.8125rem;
+}
 
-  label {
-    display: grid;
-    gap: 0.3rem;
-  }
+label {
+  display: grid;
+  gap: 0.3rem;
+}
 
-  input[type='file'] {
-    min-height: var(--control);
-    padding: 0.25rem 0;
-    border: 0;
-    background: none;
-    font-size: 0.875rem;
-  }
+input[type='file'] {
+  min-height: var(--control);
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  font-size: 0.875rem;
+}
 
-  input[type='file']::file-selector-button {
-    min-height: 2.25rem;
-    margin-right: 0.75rem;
-    padding: 0 0.85rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
-    box-shadow: var(--shadow-s);
-    color: var(--text);
-    font: inherit;
-    font-weight: 550;
-    cursor: pointer;
-  }
+input[type='file']::file-selector-button {
+  min-height: 2.25rem;
+  margin-right: 0.75rem;
+  padding: 0 0.85rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  color: var(--text);
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+}
 
-  .cli {
-    margin: 0;
-    padding: 0.6rem 0.8rem;
-    border-radius: var(--radius);
-    background: var(--sunken);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
+.cli {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius);
+  background: var(--sunken);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
-  .report {
-    display: grid;
-    gap: 0.75rem;
-    padding-top: 0.9rem;
-    border-top: 0.0625rem solid var(--line);
-  }
+.report {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 0.9rem;
+  border-top: 0.0625rem solid var(--line);
+}
 
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-    align-items: center;
-  }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+}
 </style>

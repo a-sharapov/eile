@@ -106,14 +106,13 @@ const _units = (text: string): _Unit[] =>
       units.reduce((sum, _) => sum + _.words.length, 0)
     ))(
     [...text.matchAll(_UNIT)]
-      .map(
-        (_): _Unit =>
-          _[1] === undefined
-            ? { words: [_[0]], phrase: false }
-            : {
-                words: wordsOf(_[1]).map((word) => word.word),
-                phrase: true,
-              }
+      .map((_): _Unit =>
+        _[1] === undefined
+          ? { words: [_[0]], phrase: false }
+          : {
+              words: wordsOf(_[1]).map((word) => word.word),
+              phrase: true,
+            }
       )
       .reduce<{ units: _Unit[]; left: number }>(
         (acc, unit) =>

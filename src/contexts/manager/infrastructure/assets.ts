@@ -141,8 +141,7 @@ export var directoryTable = (directory: string): Record<string, string> =>
 
 const _embedded = (): Record<string, string> | undefined =>
   (globalThis as Record<string, unknown>)[EMBEDDED_KEY] as
-    | Record<string, string>
-    | undefined;
+    Record<string, string> | undefined;
 
 /** SPA менеджера: своя таблица файлов, иначе встроенная в бинарник, иначе `manager/build`. */
 export var managerAssets = (

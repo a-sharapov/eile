@@ -10,11 +10,11 @@ import {
   newBackupKey,
   parseRecoveryKey,
   recoveryKeyOf,
-  type SealSecret,
   seal,
   sealBytes,
   sealedSize,
   sealInfo,
+  type SealSecret,
   unseal,
   unsealBytes,
 } from './seal.ts';

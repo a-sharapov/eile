@@ -6,26 +6,26 @@ import {
   answersOf,
   cohortOf,
   LOW_DATA,
-  type Moments,
   milestoneComparisonOf,
+  type Moments,
   NO_MONEY,
   overviewTotals,
   peopleStepReport,
   peopleSteps,
+  reportLookups,
   type ReportParams,
   type ReportPerson,
-  reportLookups,
   type SourcesBody,
   type SourcesMoney,
-  type SourcesRow,
   sourcesOf,
+  type SourcesRow,
   sourcesTotalOf,
   stepMoney,
   visitStepReport,
 } from './report.ts';
 import { definePricing } from './revenue.ts';
 import { applySet, EMPTY_SETUP, type FunnelStep, readSet } from './setup.ts';
-import { type SpendRow, spendOf } from './spend.ts';
+import { spendOf, type SpendRow } from './spend.ts';
 
 // Бот: части «источник» и «тип», вопрос опроса, пробный период, оплата, конец доступа, веха «задание за 3 дня».
 const SETUP = applySet(

@@ -15,8 +15,8 @@ import {
   pageUrl,
 } from '../domain/canonical-path.ts';
 import {
-  type ContentPart,
   contentComponents,
+  type ContentPart,
   expandKeys,
   parseContent,
   resolvePageLinks,
@@ -28,8 +28,8 @@ import {
   htmlDocument,
   islandHtml,
   islandLoader,
-  type Rendered,
   regionMarker,
+  type Rendered,
   viewTransitionHead,
 } from '../domain/document.ts';
 import {
@@ -53,11 +53,12 @@ import type {
   RedirectRules,
   Region,
   RequestInfo,
+  SharedDocument,
   Snapshot,
   TemplateViews,
   ViewRenderer,
 } from './ports.ts';
-import { REQUEST_TAG, type RenderScope } from './render-scope.ts';
+import { type RenderScope, REQUEST_TAG } from './render-scope.ts';
 
 /** hit — из кэша, miss — отрендерена и положена в кэш, bypass — в кэш не положена. */
 export type CacheStatus = 'hit' | 'miss' | 'bypass';
@@ -75,7 +76,7 @@ export type Delivery =
        * HTML один и тот же для всех, пока страница не изменится: документ из кэша как есть. У страницы
        * с регионами (форма со штампом, Uncached) каждый ответ свой, его сжатие запоминать незачем.
        */
-      readonly shared: boolean;
+      readonly shared: SharedDocument | null;
       /** Страница дерева, которую показали; null — голый 404 без своей страницы. */
       readonly pageId: number | null;
       /** Язык показанной страницы; у голого 404 — пусто. */
@@ -115,7 +116,7 @@ export type PageDeliveryPorts = {
   /** Правила переадресации из менеджера: адрес без страницы → цель. */
   readonly redirects?: RedirectRules;
   /** Скрипт перед `</body>` каждой HTML-страницы (маячок целей статистики); пусто — ничего. */
-  readonly beacon?: () => string;
+  readonly beacon?: (path: string) => string;
 };
 
 /** Ключ контекста, через который `$core/Uncached` отмечает свой регион. */
@@ -163,7 +164,7 @@ const _page =
     pageId: number | null,
     contentType = HTML_TYPE,
     language = '',
-    shared = false
+    shared: SharedDocument | null = null
   ) =>
   (html: string): Delivery => ({
     kind: 'page',
@@ -645,7 +646,7 @@ export var definePageDelivery = ({
                     .styles(_.styles ?? [])
                     .filter((tag) => !_.head.includes(tag)),
                 ].join(''),
-                body: _.body + script + (visitor ? beacon() : ''),
+                body: _.body + script + (visitor ? beacon(request.path) : ''),
               }),
               (_: Rendered) =>
                 htmlDocument(snapshot.language || site.language, _)
@@ -673,11 +674,11 @@ export var definePageDelivery = ({
     page: PageView,
     snapshot: Snapshot,
     tags: readonly string[],
-    html: string
+    document: SharedDocument
   ): CacheStatus =>
     page.cacheable && !tags.includes(REQUEST_TAG) && cacheable(request)
       ? (cache.set(cacheKey(request, path), {
-          content: snapshot.regions.length === 0 ? { html } : { snapshot },
+          content: snapshot.regions.length === 0 ? document : { snapshot },
           contentType: page.contentType,
           pageId: page.id,
           language: snapshot.language || settings().language,
@@ -698,20 +699,31 @@ export var definePageDelivery = ({
         // Порция за пределами списка или у страницы без списка — 404, а не дубль страницы.
         number > 1 && (pages === null || number > pages)
           ? notFoundPage(request, site)
-          : secondPhase(request, snapshot, site).then((html) =>
-              ((cache) =>
-                _page(
+          : secondPhase(request, snapshot, site, status === 200).then(
+              (html) => {
+                const document = { html };
+                const cache =
+                  status === 200
+                    ? store(
+                        request,
+                        request.path,
+                        page,
+                        snapshot,
+                        tags,
+                        document
+                      )
+                    : 'bypass';
+                return _page(
                   status,
                   cache,
                   page.id,
                   page.contentType,
                   snapshot.language || settings().language,
                   cache === 'miss' && snapshot.regions.length === 0
-                )(html))(
-                status === 200
-                  ? store(request, request.path, page, snapshot, tags, html)
-                  : 'bypass'
-              )
+                    ? document
+                    : null
+                )(html);
+              }
             )
     );
 
@@ -772,7 +784,9 @@ export var definePageDelivery = ({
   // Правило с query (`/?p=12` со старого WordPress) — раньше страницы и кэша: страница query не видит, и
   // главная молча открылась бы с 200 вместо записи. Узнанные параметры в адрес цели не идут.
   const queried = (request: RequestInfo, path: string): Delivery | null =>
-    redirects?.matchQuery && Object.keys(request.query).length > 0
+    redirects?.matchQuery &&
+    request.hasQuery !== false &&
+    Object.keys(request.query).length > 0
       ? ((found) =>
           found &&
           ((to) =>
@@ -929,9 +943,7 @@ export var definePageDelivery = ({
     { content, contentType, pageId, language }: CachedPage
   ) =>
     'html' in content
-      ? Promise.resolve(
-          _page(200, 'hit', pageId, contentType, language, true)(content.html)
-        )
+      ? _page(200, 'hit', pageId, contentType, language, content)(content.html)
       : secondPhase(request, content.snapshot, settings()).then(
           _page(200, 'hit', pageId, contentType, language)
         );
@@ -940,32 +952,50 @@ export var definePageDelivery = ({
   const rendered =
     (request: RequestInfo) =>
     (_: Delivery): Delivery | Promise<Delivery> =>
-      _.kind === 'page' && isHtml(_.contentType)
+      _.kind === 'page' && isHtml(_.contentType) && !hooks.skipsRender?.()
         ? hooks
             .render(_.html, { path: request.path, status: _.status })
-            .then((html) => ({ ..._, html }))
+            .then((html) =>
+              html === _.html ? _ : { ..._, html, shared: null }
+            )
         : _;
 
   const route =
     (request: RequestInfo, raw: Request | null) =>
-    (clean: string | null): Promise<Delivery> => {
+    (clean: string | null): Delivery | Promise<Delivery> => {
       const cached =
         clean === null || !cacheable(request)
           ? undefined
           : cache.get(cacheKey(request, clean));
       const ruled = clean === null ? null : queried(request, clean);
       return ruled
-        ? Promise.resolve(ruled)
+        ? ruled
         : clean === null
           ? notFound(request, settings(), raw)
           : clean !== request.path
-            ? Promise.resolve(normalized(clean))
+            ? normalized(clean)
             : cached
               ? fromCache(request, cached)
               : fromTree(request, raw);
     };
 
   return {
+    /** Для вебвизора — только живая HTML-страница с той же порцией списка.
+     * Запрос без cookie и query, без плагинов ответа и без счётчика. */
+    replay: (request: RequestInfo): Promise<string | null> => {
+      const site = settings();
+      const found = located(request.path, site);
+      return found &&
+        found.page.kind === 'page' &&
+        isHtml(found.page.contentType)
+        ? firstPhase(request, found.page, site, 200, found.number).then(
+            ({ snapshot, pages }) =>
+              found.number > 1 && (pages === null || found.number > pages)
+                ? null
+                : secondPhase(request, snapshot, site, false)
+          )
+        : Promise.resolve(null);
+    },
     /** Ответ страницы без кэша — для предпросмотра в менеджере. */
     preview: (
       request: RequestInfo,

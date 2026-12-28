@@ -1,6 +1,6 @@
 import type { Database } from '../../../platform/database.ts';
-import type { Element, ElementKind, ElementName } from '../domain/element.ts';
 import type { ElementRepository } from '../domain/element-repository.ts';
+import type { Element, ElementKind, ElementName } from '../domain/element.ts';
 
 type ElementRow = {
   kind: ElementKind;

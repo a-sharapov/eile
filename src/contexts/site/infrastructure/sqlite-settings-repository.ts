@@ -1,6 +1,8 @@
 import type { Database } from '../../../platform/database.ts';
+import { storedSettings } from '../../../platform/stored-settings.ts';
 import type { SettingsRepository } from '../domain/settings-repository.ts';
 import {
+  changeSettings,
   DEFAULT_SETTINGS,
   type SiteSettings,
 } from '../domain/site-settings.ts';
@@ -20,7 +22,7 @@ export var defineSettingsRepository = (db: Database): SettingsRepository => {
         .all()
         .reduce<SiteSettings>(
           (settings, row) =>
-            row.key in DEFAULT_SETTINGS
+            Object.hasOwn(DEFAULT_SETTINGS, row.key)
               ? { ...settings, [row.key]: JSON.parse(row.value) }
               : settings,
           DEFAULT_SETTINGS
@@ -33,3 +35,10 @@ export var defineSettingsRepository = (db: Database): SettingsRepository => {
       )(),
   };
 };
+
+export var siteSettingsIntact = (db: Database): boolean =>
+  storedSettings(
+    DEFAULT_SETTINGS,
+    defineSettingsRepository(db).load,
+    changeSettings
+  ) !== null;

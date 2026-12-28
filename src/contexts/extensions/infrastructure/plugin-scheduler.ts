@@ -45,7 +45,8 @@ export var definePluginScheduler = ({
   };
 
   const cancel = (name: string): void => (
-    clearTimeout(jobs.get(name)?.timer), void jobs.delete(name)
+    clearTimeout(jobs.get(name)?.timer),
+    void jobs.delete(name)
   );
 
   return {

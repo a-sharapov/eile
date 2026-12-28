@@ -173,9 +173,11 @@ const _mx = (q: _Query, domain: string): Promise<DomainFacts['mx']> =>
           ((host, priority) =>
             host === ''
               ? Promise.resolve<MailHost>({ priority, host, facts: null })
-              : _name(q, host).then(
-                  (facts): MailHost => ({ priority, host, facts })
-                ))(
+              : _name(q, host).then((facts): MailHost => ({
+                  priority,
+                  host,
+                  facts,
+                })))(
             bareName(record.data.trim().split(/\s+/)[1] ?? ''),
             Number(record.data.trim().split(/\s+/)[0] ?? 0)
           )

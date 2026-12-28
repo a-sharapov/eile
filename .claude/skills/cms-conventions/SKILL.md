@@ -1,7 +1,7 @@
 ---
 
 name: cms-conventions
-description: Стиль кода проекта — pipe/reduce, без early return, таблица вместо if, .then вместо async/await, export var и стрелки, фабрики define*Service/define*Repository, агрегаты как данные с переходами Changed, fail(), indexed tuples, комментарии только по делу и по-русски, Biome. Use when writing, editing, refactoring or reviewing any TypeScript/Svelte in this repo, and before saying a diff is done.
+description: Стиль кода проекта — pipe/reduce, без early return, таблица вместо if, .then вместо async/await, export var и стрелки, фабрики define*Service/define*Repository, агрегаты как данные с переходами Changed, fail(), indexed tuples, комментарии только по делу и по-русски, bun fmt и bun lint. Use when writing, editing, refactoring or reviewing any TypeScript/Svelte in this repo, and before saying a diff is done.
 ---
 
 # Стиль кода проекта
@@ -40,12 +40,12 @@ description: Стиль кода проекта — pipe/reduce, без early re
   параметр первого шага-лямбды — без аннотации вход станет `void`. После шага с Promise следующий получает
   значение, а ответ всей цепочки — Promise. Ответ шире объявленного (строка вместо бренда, `Changed<…,
   unknown>`) — ошибка tsc: приведи в самом шаге (`as Alias`, `changed<User, IdentityEvent>(…)`).
-- Biome ругается `useIterableCallbackReturn`, если колбэк `forEach` возвращает значение. Пиши
+- В колбэке `forEach` явно отбрось результат побочного эффекта. Пиши
   `.forEach((_) => void effect(_))`.
 - Escape-последовательности вроде `̀` в регулярках при записи файла через инструменты могут
   превратиться в невидимые символы. Используй классы Unicode: `/\p{M}/gu`.
-- Biome не видит использования импортов в разметке `.svelte`, поэтому для них правила неиспользуемого
-  отключены в `biome.json`.
+- Используй `bun fmt` для форматирования, `bun lint` для JS и TS, `bun run lint:svelte` для
+  скриптов Svelte. Правила заданы в `bunfig.toml`, все проверки входят в `bun run check`.
 
 ## Образцы в коде
 

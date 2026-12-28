@@ -19,16 +19,16 @@ const _SCRIPT = `<${_TAG}>(()=>{const N=['Sonntag','Montag','Dienstag','Mittwoch
 {/if}
 
 <style>
-  .today {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0;
-    font-size: 0.9375rem;
-    font-weight: 600;
-  }
+.today {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
 
-  .today[hidden] {
-    display: none;
-  }
+.today[hidden] {
+  display: none;
+}
 </style>

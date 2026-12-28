@@ -5,8 +5,8 @@ import { type DomainDeps, runDomain } from '../src/cli/domain.ts';
 import { definePaint } from '../src/cli/paint.ts';
 import {
   type Zone,
-  type ZoneFetchOptions,
   zoneFetch,
+  type ZoneFetchOptions,
   zoneResolver,
 } from './fixtures/dns-zone.ts';
 

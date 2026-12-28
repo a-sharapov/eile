@@ -50,13 +50,7 @@ export type ReplayField = {
   readonly name: string;
   readonly label: string;
   readonly type:
-    | 'text'
-    | 'richtext'
-    | 'number'
-    | 'boolean'
-    | 'date'
-    | 'select'
-    | 'image';
+    'text' | 'richtext' | 'number' | 'boolean' | 'date' | 'select' | 'image';
   readonly templates: readonly string[];
   /** Варианты для «Выбора из списка». */
   readonly options?: readonly string[];

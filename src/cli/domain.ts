@@ -1,13 +1,13 @@
 import { networkInterfaces } from 'node:os';
 import {
   checkDomain,
+  defineDohResolver,
+  defineSystemResolver,
   type DnsResolver,
   type DomainFacts,
   type DomainFinding,
   type DomainReport,
   type DomainStatus,
-  defineDohResolver,
-  defineSystemResolver,
   type Fetch,
   isPublicAddress,
   localTarget,
@@ -18,9 +18,9 @@ import {
   spfLookups,
   zoneLine,
 } from '../contexts/diagnostics/index.ts';
-import { type Context, cliError } from './context.ts';
+import { cliError, type Context } from './context.ts';
 import { DOMAIN_TEXTS, type DomainTexts, type Said } from './domain-texts.ts';
-import { type Paint, padEnd } from './paint.ts';
+import { padEnd, type Paint } from './paint.ts';
 import { named, PROGRAM } from './program.ts';
 
 /** Сеть и машина для `cms diagnose domain`: тесты подставляют DoH с ответами из своей зоны. */

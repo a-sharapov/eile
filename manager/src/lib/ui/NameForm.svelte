@@ -60,7 +60,9 @@ const submit = (event: SubmitEvent) => (
     />
   </label>
   {#if taken}
-    <small id="name-form-help" class="field-error">{t('elements.taken')} <a href={taken}>{t('elements.openExisting')}</a></small>
+    <small id="name-form-help" class="field-error"
+      >{t('elements.taken')} <a href={taken}>{t('elements.openExisting')}</a></small
+    >
   {:else if error}
     <small id="name-form-help" class="field-error">{error}</small>
   {:else}
@@ -73,23 +75,23 @@ const submit = (event: SubmitEvent) => (
 </form>
 
 <style>
-  .name-form {
-    display: grid;
-    gap: 0.4rem;
-    margin: 0.25rem 0.5rem 0.75rem;
-    padding: 0.75rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--surface);
-  }
+.name-form {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.25rem 0.5rem 0.75rem;
+  padding: 0.75rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
 
-  small {
-    font-size: 0.75rem;
-  }
+small {
+  font-size: 0.75rem;
+}
 
-  .actions {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 0.25rem;
-  }
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
 </style>

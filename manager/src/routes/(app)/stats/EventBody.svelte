@@ -39,22 +39,52 @@ const pretty = (body: string): string => {
 };
 
 const copy = (text: string) =>
-  navigator.clipboard
-    .writeText(text)
-    .then(() => notify(t('common.copied')), failed);
+  navigator.clipboard.writeText(text).then(() => notify(t('common.copied')), failed);
 </script>
 
-<Modal open={seq !== null} wide title={event ? (event.name ?? t('analytics.unknownTypeTitle', { code: event.type })) : t('analytics.bodyTitle')} {onclose}>
+<Modal
+  open={seq !== null}
+  wide
+  title={event
+    ? (event.name ?? t('analytics.unknownTypeTitle', { code: event.type }))
+    : t('analytics.bodyTitle')}
+  {onclose}
+>
   {#if error}
     <p class="field-error" role="alert">{error}</p>
   {:else if event}
     <dl class="meta">
-      <div><dt>{t('analytics.eventAt')}</dt><dd>{moment(event.at)} {#if event.future}<Mark tone="warn">{t('analytics.future')}</Mark>{/if}</dd></div>
-      <div><dt>{t('analytics.receivedAt')}</dt><dd>{moment(event.receivedAt)} · {t(event.origin === 'file' ? 'analytics.originFile' : 'analytics.originHttp')}</dd></div>
-      <div><dt>{t('analytics.role')}</dt><dd>{event.role ? t(ROLE_LABELS[event.role]) : t('analytics.noRole')}</dd></div>
-      <div><dt>{t('analytics.sender')}</dt><dd class="code">{event.sender}</dd></div>
-      <div><dt>id</dt><dd class="code">{event.id}</dd></div>
-      {#if event.test}<div><dt>{t('analytics.test')}</dt><dd><Mark>{t('analytics.testMark')}</Mark></dd></div>{/if}
+      <div>
+        <dt>{t('analytics.eventAt')}</dt>
+        <dd>
+          {moment(event.at)}
+          {#if event.future}<Mark tone="warn">{t('analytics.future')}</Mark>{/if}
+        </dd>
+      </div>
+      <div>
+        <dt>{t('analytics.receivedAt')}</dt>
+        <dd>
+          {moment(event.receivedAt)} · {t(
+            event.origin === 'file' ? 'analytics.originFile' : 'analytics.originHttp'
+          )}
+        </dd>
+      </div>
+      <div>
+        <dt>{t('analytics.role')}</dt>
+        <dd>{event.role ? t(ROLE_LABELS[event.role]) : t('analytics.noRole')}</dd>
+      </div>
+      <div>
+        <dt>{t('analytics.sender')}</dt>
+        <dd class="code">{event.sender}</dd>
+      </div>
+      <div>
+        <dt>id</dt>
+        <dd class="code">{event.id}</dd>
+      </div>
+      {#if event.test}<div>
+          <dt>{t('analytics.test')}</dt>
+          <dd><Mark>{t('analytics.testMark')}</Mark></dd>
+        </div>{/if}
     </dl>
     <p class="help">{t('analytics.bodyHint')}</p>
     <!-- Прокручиваемый блок — в порядке Tab: его читают и листают с клавиатуры. -->
@@ -64,42 +94,44 @@ const copy = (text: string) =>
     <p class="muted">{t('common.loading')}</p>
   {/if}
   {#snippet footer()}
-    {#if event}<button type="button" class="ghost" onclick={() => copy(event!.body)}>{@html icons.copy}{t('analytics.copyBody')}</button>{/if}
+    {#if event}<button type="button" class="ghost" onclick={() => copy(event!.body)}
+        >{@html icons.copy}{t('analytics.copyBody')}</button
+      >{/if}
     <button type="button" onclick={onclose}>{t('common.close')}</button>
   {/snippet}
 </Modal>
 
 <style>
-  .meta {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-    gap: 0.6rem 1.25rem;
-    margin: 0;
-  }
+.meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.6rem 1.25rem;
+  margin: 0;
+}
 
-  .meta dt {
-    color: var(--muted);
-    font-size: 0.8125rem;
-  }
+.meta dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
 
-  .meta dd {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
+.meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 
-  .help {
-    margin: 0;
-  }
+.help {
+  margin: 0;
+}
 
-  .raw {
-    max-height: 26rem;
-    margin: 0;
-    padding: 0.9rem 1rem;
-    overflow: auto;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--sunken);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
+.raw {
+  max-height: 26rem;
+  margin: 0;
+  padding: 0.9rem 1rem;
+  overflow: auto;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 </style>

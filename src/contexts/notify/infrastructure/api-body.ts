@@ -102,7 +102,7 @@ function* _portions(chunks: Iterable<Uint8Array>): Generator<Uint8Array> {
   let out = new Uint8Array(_PORTION);
   let at = 0;
   for (const chunk of chunks)
-    for (let from = 0; from < chunk.length; ) {
+    for (let from = 0; from < chunk.length;) {
       const take = Math.min(chunk.length - from, _PORTION - at);
       out.set(chunk.subarray(from, from + take), at);
       at += take;

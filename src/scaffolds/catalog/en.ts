@@ -1,5 +1,5 @@
 import type { NewField } from '../../contexts/content/index.ts';
-import { type Translation, translated } from '../../kit/translated.ts';
+import { translated, type Translation } from '../../kit/translated.ts';
 import { CATALOG_COMPONENTS } from './index.ts';
 
 // Каталог по-английски: компоненты — парами перевода, поля товара и образец политики — свои.

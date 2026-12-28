@@ -1,4 +1,4 @@
-import { type Translation, translated } from '../../kit/translated.ts';
+import { translated, type Translation } from '../../kit/translated.ts';
 import {
   CATALOG_COMPONENTS_EN,
   catalogFieldsEn,

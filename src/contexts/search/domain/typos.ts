@@ -47,15 +47,14 @@ export var editDistance = (
       : ((rows) =>
           a.some(
             (_, i) =>
-              (
-                // По кругу: прошлая строка становится позапрошлой, текущая — прошлой, позапрошлая — новой.
-                rows.push(rows.shift()!), _row(a, b, i, rows) > max
-              )
+              // По кругу: прошлая строка становится позапрошлой, текущая — прошлой, позапрошлая — новой.
+              (rows.push(rows.shift()!), _row(a, b, i, rows) > max)
           )
             ? max + 1
             : Math.min(rows[2][b.length]!, max + 1))(
           ((rows: _Rows) => (
-            rows[2].forEach((_, j) => void (rows[2][j] = j)), rows
+            rows[2].forEach((_, j) => void (rows[2][j] = j)),
+            rows
           ))([
             new Uint16Array(b.length + 1),
             new Uint16Array(b.length + 1),

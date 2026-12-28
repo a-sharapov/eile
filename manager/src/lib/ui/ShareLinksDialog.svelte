@@ -33,12 +33,9 @@ let busy = $state(false);
 
 const failed = (error: unknown) => notify(describe(error), 'error');
 
-const query = $derived(
-  `/review/links?page=${page}&set=${changeSet === null ? '' : changeSet}`
-);
+const query = $derived(`/review/links?page=${page}&set=${changeSet === null ? '' : changeSet}`);
 
-const load = () =>
-  api.get<ShareLink[]>(query).then((_) => void (links = _), failed);
+const load = () => api.get<ShareLink[]>(query).then((_) => void (links = _), failed);
 
 $effect(() => {
   void (open
@@ -52,9 +49,7 @@ $effect(() => {
 });
 
 const copy = (text: string) =>
-  navigator.clipboard
-    .writeText(text)
-    .then(() => notify(t('shareLinks.copied')), failed);
+  navigator.clipboard.writeText(text).then(() => notify(t('shareLinks.copied')), failed);
 
 const create = (event: SubmitEvent) => (
   event.preventDefault(),
@@ -88,7 +83,11 @@ const revoke = (link: ShareLink) =>
   );
 </script>
 
-<dialog bind:this={element} oncancel={(e) => (e.preventDefault(), (open = false))} aria-labelledby="share-title">
+<dialog
+  bind:this={element}
+  oncancel={(e) => (e.preventDefault(), (open = false))}
+  aria-labelledby="share-title"
+>
   {#if open}
     <div class="body">
       <div>
@@ -102,7 +101,13 @@ const revoke = (link: ShareLink) =>
           <p id="share-issued"><strong>{t('shareLinks.issued')}</strong></p>
           <div class="secret">
             <code>{issued}</code>
-            <button type="button" class="icon" aria-label={t('shareLinks.copy')} title={t('shareLinks.copy')} onclick={() => copy(issued!)}>{@html icons.copy}</button>
+            <button
+              type="button"
+              class="icon"
+              aria-label={t('shareLinks.copy')}
+              title={t('shareLinks.copy')}
+              onclick={() => copy(issued!)}>{@html icons.copy}</button
+            >
           </div>
         </section>
       {/if}
@@ -110,13 +115,19 @@ const revoke = (link: ShareLink) =>
       <form onsubmit={create}>
         <label class="grow">
           <span>{t('shareLinks.label')}</span>
-          <input maxlength="120" placeholder={t('shareLinks.labelPlaceholder')} bind:value={label} />
+          <input
+            maxlength="120"
+            placeholder={t('shareLinks.labelPlaceholder')}
+            bind:value={label}
+          />
         </label>
         <label class="days">
           <span>{t('shareLinks.days')}</span>
           <input type="number" min="1" max="90" required bind:value={lifetime} />
         </label>
-        <button class="primary" aria-disabled={busy}>{@html icons.link}{t('shareLinks.create')}</button>
+        <button class="primary" aria-disabled={busy}
+          >{@html icons.link}{t('shareLinks.create')}</button
+        >
       </form>
 
       {#if links === null}
@@ -130,10 +141,21 @@ const revoke = (link: ShareLink) =>
               <span class="what">
                 <strong>{link.label || t('shareLinks.unnamed')}</strong>
                 <small class="muted">
-                  {link.live ? t('shareLinks.expires', { when: moment(link.expiresAt) }) : t('shareLinks.expired', { when: ago(link.expiresAt) })} · {tn('shareLinks.uses', link.uses)}{link.createdBy ? ` · ${link.createdBy.name}` : ''}
+                  {link.live
+                    ? t('shareLinks.expires', { when: moment(link.expiresAt) })
+                    : t('shareLinks.expired', { when: ago(link.expiresAt) })} · {tn(
+                    'shareLinks.uses',
+                    link.uses
+                  )}{link.createdBy ? ` · ${link.createdBy.name}` : ''}
                 </small>
               </span>
-              <button type="button" class="ghost icon" aria-label={`${t('shareLinks.revoke')}: ${link.label || t('shareLinks.unnamed')}`} title={t('shareLinks.revoke')} onclick={() => revoke(link)}>{@html icons.trash}</button>
+              <button
+                type="button"
+                class="ghost icon"
+                aria-label={`${t('shareLinks.revoke')}: ${link.label || t('shareLinks.unnamed')}`}
+                title={t('shareLinks.revoke')}
+                onclick={() => revoke(link)}>{@html icons.trash}</button
+              >
             </li>
           {/each}
         </ul>
@@ -147,120 +169,120 @@ const revoke = (link: ShareLink) =>
 </dialog>
 
 <style>
-  dialog {
-    width: min(100% - 2rem, 36rem);
-    padding: 0;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: var(--shadow-big);
-  }
+dialog {
+  width: min(100% - 2rem, 36rem);
+  padding: 0;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-big);
+}
 
-  dialog::backdrop {
-    background: oklch(15% 0.02 var(--hue) / 0.35);
-  }
+dialog::backdrop {
+  background: oklch(15% 0.02 var(--hue) / 0.35);
+}
 
-  .body {
-    display: grid;
-    gap: 1.25rem;
-    padding: 1.5rem;
-  }
+.body {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem;
+}
 
-  h2 {
-    font-size: 1.25rem;
-  }
+h2 {
+  font-size: 1.25rem;
+}
 
-  p {
-    margin: 0;
-  }
+p {
+  margin: 0;
+}
 
-  .subject {
-    margin-top: 0.25rem;
-    overflow-wrap: anywhere;
-  }
+.subject {
+  margin-top: 0.25rem;
+  overflow-wrap: anywhere;
+}
 
-  .issued {
-    display: grid;
-    gap: 0.75rem;
-    padding: 1rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius);
-    background: var(--sunken);
-  }
+.issued {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
 
-  .secret {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    min-width: 0;
-  }
+.secret {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+}
 
-  .secret code {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-    user-select: all;
-  }
+.secret code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
 
+form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+form label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.grow {
+  flex: 1;
+}
+
+.days input {
+  width: 5rem;
+}
+
+.list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-top: 0.0625rem solid var(--line);
+}
+
+.list li.expired strong {
+  color: var(--muted);
+}
+
+.what {
+  display: grid;
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 30rem) {
   form {
-    display: flex;
-    gap: 0.5rem;
-    align-items: end;
-  }
-
-  form label {
-    display: grid;
-    gap: 0.25rem;
-  }
-
-  .grow {
-    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .days input {
-    width: 5rem;
+    width: 100%;
   }
-
-  .list {
-    display: grid;
-    gap: 0.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .list li {
-    display: flex;
-    gap: 0.75rem;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.5rem 0;
-    border-top: 0.0625rem solid var(--line);
-  }
-
-  .list li.expired strong {
-    color: var(--muted);
-  }
-
-  .what {
-    display: grid;
-    min-width: 0;
-  }
-
-  .actions {
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  @media (max-width: 30rem) {
-    form {
-      flex-direction: column;
-      align-items: stretch;
-    }
-
-    .days input {
-      width: 100%;
-    }
-  }
+}
 </style>

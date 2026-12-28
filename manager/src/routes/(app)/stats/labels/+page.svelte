@@ -1,4 +1,5 @@
 <script lang="ts">
+import { page } from '$app/state';
 import { api } from '#lib/api.ts';
 import { type MessageKey, t } from '#lib/i18n.ts';
 import { icons } from '#lib/icons.ts';
@@ -8,7 +9,6 @@ import type { SetupView } from '#lib/types.ts';
 import LoadState from '#lib/ui/LoadState.svelte';
 import PageHeader from '#lib/ui/PageHeader.svelte';
 import Tabs from '#lib/ui/Tabs.svelte';
-import { page } from '$app/state';
 import { onlyQuery } from '../query.ts';
 import StatsTabs from '../StatsTabs.svelte';
 import Check from './Check.svelte';
@@ -28,8 +28,7 @@ const _TABS: readonly { id: LabelsTab; label: MessageKey }[] = [
 ];
 
 let tab = $derived(
-  ((wanted) =>
-    _TABS.some((_) => _.id === wanted) ? (wanted as LabelsTab) : 'generator')(
+  ((wanted) => (_TABS.some((_) => _.id === wanted) ? (wanted as LabelsTab) : 'generator'))(
     page.url.searchParams.get('tab')
   )
 );
@@ -49,10 +48,16 @@ const reload = () => loading.retry();
 const editable = $derived(can('analytics.edit'));
 </script>
 
-<svelte:head><title>{t(_TABS.find((_) => _.id === tab)!.label)} — {t('analytics.labels')} — {t('app.name')}</title></svelte:head>
+<svelte:head
+  ><title
+    >{t(_TABS.find((_) => _.id === tab)!.label)} — {t('analytics.labels')} — {t('app.name')}</title
+  ></svelte:head
+>
 
 {#snippet actions()}
-  <button type="button" class="button ghost" onclick={reload}>{@html icons.refresh}{t('stats.refresh')}</button>
+  <button type="button" class="button ghost" onclick={reload}
+    >{@html icons.refresh}{t('stats.refresh')}</button
+  >
 {/snippet}
 
 {#snippet generator()}

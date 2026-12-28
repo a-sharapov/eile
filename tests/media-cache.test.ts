@@ -21,8 +21,8 @@ import { join } from 'node:path';
 import { type App, createApp } from '../src/app.ts';
 import {
   defineMediaCache,
-  type MediaFile,
   mediaCacheDir,
+  type MediaFile,
 } from '../src/contexts/media/index.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'cms-media-cache-'));

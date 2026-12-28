@@ -1,4 +1,6 @@
 <script lang="ts">
+import { resolve } from '$app/paths';
+import { page } from '$app/state';
 import { untrack } from 'svelte';
 import {
   dayIn,
@@ -26,8 +28,6 @@ import type {
 import EdgeState from '#lib/ui/EdgeState.svelte';
 import LoadState from '#lib/ui/LoadState.svelte';
 import PageHeader from '#lib/ui/PageHeader.svelte';
-import { resolve } from '$app/paths';
-import { page } from '$app/state';
 import Change from '../Change.svelte';
 import CsvButton from '../CsvButton.svelte';
 import Mark from '../Mark.svelte';
@@ -52,9 +52,7 @@ const base = defineLoad(() =>
   Promise.all([
     api.get<SetupView>('/analytics/setup'),
     api.get<IntakeSummary>('/analytics/intake'),
-  ]).then(
-    ({ 0: next, 1: summary }) => void ((setup = next), (intake = summary))
-  )
+  ]).then(({ 0: next, 1: summary }) => void ((setup = next), (intake = summary)))
 );
 $effect(() => void base.retry());
 
@@ -90,8 +88,10 @@ const loading = defineLoad(() =>
 
 $effect(
   () =>
-    void ((_: string, ready: boolean) =>
-      ready && untrack(() => loading.retry()))(search, hasFunnels)
+    void ((_: string, ready: boolean) => ready && untrack(() => loading.retry()))(
+      search,
+      hasFunnels
+    )
 );
 
 $effect(() => {
@@ -100,9 +100,7 @@ $effect(() => {
   return () => clearTimeout(timer);
 });
 
-const today = $derived(
-  report ? dayIn(report.asOf, report.timeZone) : dayIn(Date.now(), '')
-);
+const today = $derived(report ? dayIn(report.asOf, report.timeZone) : dayIn(Date.now(), ''));
 const filters = $derived(filtersOf(params));
 const editable = $derived(can('analytics.edit'));
 const admin = $derived(session.user?.role === 'admin');
@@ -135,9 +133,7 @@ const sideOf = (side: 'visits' | 'people'): Step[] =>
         first: n === 0 ? null : steps[0]!.count,
         max,
       })))(Math.max(1, ...steps.map((_) => _.count ?? 0))))(
-    (report?.steps ?? [])
-      .map((step, index) => ({ ...step, index }))
-      .filter((_) => _.side === side)
+    (report?.steps ?? []).map((step, index) => ({ ...step, index })).filter((_) => _.side === side)
   );
 
 const visits = $derived(sideOf('visits'));
@@ -220,15 +216,10 @@ const funnelsHref = `${resolve('/(app)/stats/setup')}?tab=funnels`;
 const ratesHref = `${resolve('/(app)/stats/spend')}?tab=rates`;
 
 const inBase = (minor: number): string =>
-  report?.baseCurrency
-    ? money(minor, report.baseCurrency, currentLanguage())
-    : '';
+  report?.baseCurrency ? money(minor, report.baseCurrency, currentLanguage()) : '';
 
 const unpricedText = (sum: BaseSum): string =>
-  ((lines) =>
-    lines.length === 0
-      ? ''
-      : t('sources.unpriced', { amounts: lines.join(', ') }))(
+  ((lines) => (lines.length === 0 ? '' : t('sources.unpriced', { amounts: lines.join(', ') })))(
     amounts(sum.unpriced, currentLanguage())
   );
 
@@ -248,10 +239,14 @@ const compared = $derived(
 const csvRows = () => (report && setup ? funnelCsv(report, setup) : []);
 </script>
 
-<svelte:head><title>{t('analytics.funnels')} — {t('stats.title')} — {t('app.name')}</title></svelte:head>
+<svelte:head
+  ><title>{t('analytics.funnels')} — {t('stats.title')} — {t('app.name')}</title></svelte:head
+>
 
 {#snippet actions()}
-  <button type="button" class="button ghost" aria-disabled={busy} onclick={() => loading.retry()}>{@html icons.refresh}{t('stats.refresh')}</button>
+  <button type="button" class="button ghost" aria-disabled={busy} onclick={() => loading.retry()}
+    >{@html icons.refresh}{t('stats.refresh')}</button
+  >
 {/snippet}
 
 {#snippet stepItem(step: Step)}
@@ -260,36 +255,76 @@ const csvRows = () => (report && setup ? funnelCsv(report, setup) : []);
     <div class="title">
       <span class="no" aria-hidden="true">{step.index + 1}</span>
       <h3>{setup ? stepName(setup, step.step) : ''}</h3>
-      {#if step.unfiltered}<Mark tone="warn" title={t('funnel.unfilteredHint')}>{t('funnel.unfiltered')}</Mark>{/if}
-      {#if step.lowData}<Mark title={t('funnel.lowDataHint', { n: lowDataOf(report).people })}>{t('report.lowData')}</Mark>{/if}
+      {#if step.unfiltered}<Mark tone="warn" title={t('funnel.unfilteredHint')}
+          >{t('funnel.unfiltered')}</Mark
+        >{/if}
+      {#if step.lowData}<Mark title={t('funnel.lowDataHint', { n: lowDataOf(report).people })}
+          >{t('report.lowData')}</Mark
+        >{/if}
     </div>
-    <div class="track" aria-hidden="true">{#if step.count !== null && step.count > 0}<span class="fill" class:people={step.side === 'people'} style:width={`${width}%`}></span>{/if}</div>
+    <div class="track" aria-hidden="true">
+      {#if step.count !== null && step.count > 0}<span
+          class="fill"
+          class:people={step.side === 'people'}
+          style:width={`${width}%`}
+        ></span>{/if}
+    </div>
     <div class="figures">
       {#if step.count === null}
-        <span class="off">{t('funnel.visitsOff')}{#if admin}{' '}<a href={settingsHref}>{t('funnel.visitsOn')}</a>{/if}</span>
+        <span class="off"
+          >{t('funnel.visitsOff')}{#if admin}{' '}<a href={settingsHref}>{t('funnel.visitsOn')}</a
+            >{/if}</span
+        >
       {:else}
         {#if view === 'numbers'}
           <strong class="main">{number(step.count)}</strong>
         {:else}
           <!-- Доли: главное число — доля от первого шага своей стороны, у первого — 100 %. -->
-          <strong class="main">{((rate) => (rate === null ? '—' : _percent(rate)))(step.first === null ? rateOf(step.count, step.count) : rateOf(step.count, step.first))}</strong>
+          <strong class="main"
+            >{((rate) => (rate === null ? '—' : _percent(rate)))(
+              step.first === null ? rateOf(step.count, step.count) : rateOf(step.count, step.first)
+            )}</strong
+          >
           <span class="muted">{number(step.count)}</span>
         {/if}
         <!-- Доля — только от ненулевого шага: «от предыдущего —» у пустой воронки ничего не говорит. -->
-        {#if (step.previous ?? 0) > 0}<span class="rate"><span class="muted">{t('funnel.ofPrevious')}</span> {shareText(step.count, step.previous)}</span>{/if}
-        {#if step.previous !== null && (step.first ?? 0) > 0}<span class="rate"><span class="muted">{t('funnel.ofFirst')}</span> {shareText(step.count, step.first)}</span>{/if}
+        {#if (step.previous ?? 0) > 0}<span class="rate"
+            ><span class="muted">{t('funnel.ofPrevious')}</span>
+            {shareText(step.count, step.previous)}</span
+          >{/if}
+        {#if step.previous !== null && (step.first ?? 0) > 0}<span class="rate"
+            ><span class="muted">{t('funnel.ofFirst')}</span>
+            {shareText(step.count, step.first)}</span
+          >{/if}
       {/if}
-      {#if step.skipped > 0}<span class="extra">{t('funnel.skipped', { n: number(step.skipped) })}</span>{/if}
-      {#if step.open > 0}<span class="extra open">{t('funnel.open', { n: number(step.open) })}</span>{/if}
+      {#if step.skipped > 0}<span class="extra"
+          >{t('funnel.skipped', { n: number(step.skipped) })}</span
+        >{/if}
+      {#if step.open > 0}<span class="extra open">{t('funnel.open', { n: number(step.open) })}</span
+        >{/if}
       {#if step.money}
         <span class="money">
           {#if step.money.base && report?.baseCurrency}
-            <span class="base">{#if step.money.base.staleRate}<span class="approx" title={t('sources.staleHint')}>≈<span class="sr-only">{t('sources.staleShort')}</span></span>{/if}{t('funnel.moneyBase', { amount: inBase(step.money.base.value), each: step.money.perPersonBase === null ? '—' : inBase(step.money.perPersonBase) })}</span>
-            {#if Object.keys(step.money.base.unpriced).length > 0}<a class="warn" href={ratesHref}>{unpricedText(step.money.base)}</a>{/if}
+            <span class="base"
+              >{#if step.money.base.staleRate}<span class="approx" title={t('sources.staleHint')}
+                  >≈<span class="sr-only">{t('sources.staleShort')}</span></span
+                >{/if}{t('funnel.moneyBase', {
+                amount: inBase(step.money.base.value),
+                each: step.money.perPersonBase === null ? '—' : inBase(step.money.perPersonBase),
+              })}</span
+            >
+            {#if Object.keys(step.money.base.unpriced).length > 0}<a class="warn" href={ratesHref}
+                >{unpricedText(step.money.base)}</a
+              >{/if}
           {/if}
           {#if otherCurrencies(step.money)}
             {#each amounts(step.money.amounts, currentLanguage()) as line, n (line)}
-              <span class:muted={report?.baseCurrency !== null}>{t('funnel.money', { amount: line, each: amounts(step.money.perPerson, currentLanguage())[n] ?? '' })}</span>
+              <span class:muted={report?.baseCurrency !== null}
+                >{t('funnel.money', {
+                  amount: line,
+                  each: amounts(step.money.perPerson, currentLanguage())[n] ?? '',
+                })}</span
+              >
             {/each}
           {/if}
         </span>
@@ -326,37 +361,70 @@ const csvRows = () => (report && setup ? funnelCsv(report, setup) : []);
       {#snippet noFunnelActions()}
         {#if editable}<a class="button primary" href={funnelsHref}>{t('funnel.toSetup')}</a>{/if}
       {/snippet}
-      <EdgeState kind="missing" heading="h2" title={t('funnel.noneTitle')} text={t(editable ? 'funnel.noneText' : 'funnel.noneTextReader')} actions={noFunnelActions} />
+      <EdgeState
+        kind="missing"
+        heading="h2"
+        title={t('funnel.noneTitle')}
+        text={t(editable ? 'funnel.noneText' : 'funnel.noneTextReader')}
+        actions={noFunnelActions}
+      />
     {:else}
       <div class="page">
         <div class="pick">
           <label>
             <span>{t('funnel.funnel')}</span>
-            <select value={report?.funnel.code ?? wantedFunnel} onchange={(e) => setQuery({ funnel: e.currentTarget.value })}>
+            <select
+              value={report?.funnel.code ?? wantedFunnel}
+              onchange={(e) => setQuery({ funnel: e.currentTarget.value })}
+            >
               {#each funnels as item (item.code)}
-                <option value={item.code}>{item.main ? t('funnel.mainNamed', { name: item.name }) : item.archivedAt ? t('funnel.archivedNamed', { name: item.name }) : item.name}</option>
+                <option value={item.code}
+                  >{item.main
+                    ? t('funnel.mainNamed', { name: item.name })
+                    : item.archivedAt
+                      ? t('funnel.archivedNamed', { name: item.name })
+                      : item.name}</option
+                >
               {/each}
             </select>
           </label>
           <div class="segments" role="group" aria-label={t('funnel.view')}>
-            <button type="button" aria-pressed={view === 'numbers'} onclick={() => (view = 'numbers')}>{t('funnel.numbers')}</button>
-            <button type="button" aria-pressed={view === 'rates'} onclick={() => (view = 'rates')}>{t('funnel.rates')}</button>
+            <button
+              type="button"
+              aria-pressed={view === 'numbers'}
+              onclick={() => (view = 'numbers')}>{t('funnel.numbers')}</button
+            >
+            <button type="button" aria-pressed={view === 'rates'} onclick={() => (view = 'rates')}
+              >{t('funnel.rates')}</button
+            >
           </div>
-          {#if report && !missing}<span class="csv"><CsvButton name={csvName(`funnel-${report.funnel.code}`, report.from, report.to)} rows={csvRows} label={report.funnel.name} /></span>{/if}
+          {#if report && !missing}<span class="csv"
+              ><CsvButton
+                name={csvName(`funnel-${report.funnel.code}`, report.from, report.to)}
+                rows={csvRows}
+                label={report.funnel.name}
+              /></span
+            >{/if}
         </div>
 
         <ReportBar mode="funnel" {setup} {today} />
-        {#if report?.compare}<p class="help compare-note">{t('funnel.compared', { range: compared })}</p>{/if}
+        {#if report?.compare}<p class="help compare-note">
+            {t('funnel.compared', { range: compared })}
+          </p>{/if}
 
         {#if report && report.stale > 0}
-          <p class="notice" role="status">{@html icons.refresh}<span>{tn('report.stale', report.stale)}</span></p>
+          <p class="notice" role="status">
+            {@html icons.refresh}<span>{tn('report.stale', report.stale)}</span>
+          </p>
         {/if}
 
         <LoadState load={loading}>
           {#if missing}
             <div class="none">
               <p>{t('funnel.missing', { code: wantedFunnel })}</p>
-              <button type="button" onclick={() => setQuery({ funnel: null })}>{t('funnel.toMain')}</button>
+              <button type="button" onclick={() => setQuery({ funnel: null })}
+                >{t('funnel.toMain')}</button
+              >
             </div>
           {:else if report}
             <div class="report" class:busy>
@@ -398,294 +466,294 @@ const csvRows = () => (report && setup ? funnelCsv(report, setup) : []);
 </LoadState>
 
 <style>
-  .page {
-    display: grid;
-    gap: 1.25rem;
-    container-type: inline-size;
-    min-width: 0;
-    max-width: 72rem;
-  }
+.page {
+  display: grid;
+  gap: 1.25rem;
+  container-type: inline-size;
+  min-width: 0;
+  max-width: 72rem;
+}
 
-  .pick {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1rem;
-    align-items: flex-end;
-  }
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: flex-end;
+}
 
-  .pick label {
-    display: grid;
-    flex: 0 1 22rem;
-    gap: 0.25rem;
-    min-width: 0;
-  }
+.pick label {
+  display: grid;
+  flex: 0 1 22rem;
+  gap: 0.25rem;
+  min-width: 0;
+}
 
-  .pick label > span {
-    font-size: 0.8125rem;
-  }
+.pick label > span {
+  font-size: 0.8125rem;
+}
 
-  .segments {
-    display: inline-flex;
-    gap: 0.25rem;
-    padding: 0.25rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius);
-    background: var(--sunken);
-  }
+.segments {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
 
-  .segments button {
-    min-height: 2rem;
-    padding: 0 0.75rem;
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
-    color: var(--muted);
-  }
+.segments button {
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
 
-  .segments button[aria-pressed='true'] {
-    border-color: var(--line);
-    background: var(--surface);
-    box-shadow: var(--shadow-s);
-    color: var(--text);
-    font-weight: 600;
-  }
+.segments button[aria-pressed='true'] {
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  color: var(--text);
+  font-weight: 600;
+}
 
-  .report {
-    display: grid;
-    gap: 1rem;
-    min-width: 0;
-    transition: opacity 150ms var(--ease);
-  }
+.report {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  transition: opacity 150ms var(--ease);
+}
 
-  .report.busy {
-    opacity: 0.6;
-  }
+.report.busy {
+  opacity: 0.6;
+}
 
-  .order {
-    max-width: 52rem;
-    margin: 0;
-  }
+.order {
+  max-width: 52rem;
+  margin: 0;
+}
 
-  .notice {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    margin: 0;
-    padding: 0.6rem 0.8rem;
-    border: 0.0625rem solid color-mix(in oklab, var(--warn) 40%, var(--line));
-    border-radius: var(--radius);
-    background: var(--warn-soft);
-    font-size: 0.875rem;
-  }
+.notice {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border: 0.0625rem solid color-mix(in oklab, var(--warn) 40%, var(--line));
+  border-radius: var(--radius);
+  background: var(--warn-soft);
+  font-size: 0.875rem;
+}
 
-  .notice.plain {
-    border-color: var(--line);
-    background: var(--sunken);
-  }
+.notice.plain {
+  border-color: var(--line);
+  background: var(--sunken);
+}
 
-  .notice :global(svg) {
-    flex: none;
-    width: 1rem;
-    height: 1rem;
-  }
+.notice :global(svg) {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
 
-  section {
-    display: grid;
-    gap: 0.6rem;
-    min-width: 0;
-  }
+section {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
 
-  .side {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-  }
+.side {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
 
-  .steps {
-    display: grid;
-    gap: 0;
-    margin: 0;
-    padding: 0;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--surface);
-    list-style: none;
-  }
+.steps {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  list-style: none;
+}
 
-  /* Шаг: название, полоса шириной по числу (от наибольшего на своей стороне) и числа. */
-  .step {
-    display: grid;
-    grid-template-columns: minmax(12rem, 18rem) minmax(8rem, 1fr) minmax(14rem, 20rem);
-    gap: 0.5rem 1.25rem;
-    align-items: center;
-    padding: 0.85rem 1rem;
-    border-bottom: 0.0625rem solid var(--line);
-  }
+/* Шаг: название, полоса шириной по числу (от наибольшего на своей стороне) и числа. */
+.step {
+  display: grid;
+  grid-template-columns: minmax(12rem, 18rem) minmax(8rem, 1fr) minmax(14rem, 20rem);
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  border-bottom: 0.0625rem solid var(--line);
+}
 
-  .step:last-child {
-    border-bottom: 0;
-  }
+.step:last-child {
+  border-bottom: 0;
+}
 
-  .title {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem 0.5rem;
-    align-items: baseline;
-    min-width: 0;
-  }
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.5rem;
+  align-items: baseline;
+  min-width: 0;
+}
 
-  .title h3 {
-    margin: 0;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    overflow-wrap: break-word;
-  }
+.title h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
 
-  .no {
-    flex: none;
-    min-width: 1.25rem;
-    color: var(--muted);
-    font-size: 0.8125rem;
-    font-variant-numeric: tabular-nums;
-  }
+.no {
+  flex: none;
+  min-width: 1.25rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
 
-  .track {
-    height: 0.75rem;
-    overflow: hidden;
-    border-radius: 999rem;
-    background: var(--sunken);
-  }
+.track {
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: 999rem;
+  background: var(--sunken);
+}
 
-  .fill {
-    display: block;
-    height: 100%;
-    min-width: 0.125rem;
-    border-radius: 999rem;
-    background: color-mix(in oklch, var(--muted) 55%, var(--sunken));
-  }
+.fill {
+  display: block;
+  height: 100%;
+  min-width: 0.125rem;
+  border-radius: 999rem;
+  background: color-mix(in oklch, var(--muted) 55%, var(--sunken));
+}
 
-  .fill.people {
-    background: var(--accent);
-  }
+.fill.people {
+  background: var(--accent);
+}
 
-  .figures {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.15rem 0.85rem;
-    align-items: baseline;
-    min-width: 0;
-    font-size: 0.8125rem;
-    font-variant-numeric: tabular-nums;
-  }
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.85rem;
+  align-items: baseline;
+  min-width: 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
 
-  .main {
-    font-size: 1.125rem;
-    font-weight: 650;
-  }
+.main {
+  font-size: 1.125rem;
+  font-weight: 650;
+}
 
-  .rate,
-  .extra,
-  .money,
-  .was,
-  .links,
-  .off {
-    flex-basis: 100%;
-  }
+.rate,
+.extra,
+.money,
+.was,
+.links,
+.off {
+  flex-basis: 100%;
+}
 
-  .money .base {
-    font-weight: 600;
-  }
+.money .base {
+  font-weight: 600;
+}
 
-  .money .warn {
-    color: var(--warn-text);
-  }
+.money .warn {
+  color: var(--warn-text);
+}
 
-  .approx {
-    margin-right: 0.2rem;
-    color: var(--warn-text);
-    font-weight: 700;
-    cursor: help;
-  }
+.approx {
+  margin-right: 0.2rem;
+  color: var(--warn-text);
+  font-weight: 700;
+  cursor: help;
+}
 
-  .was {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.1rem 0.5rem;
-    align-items: baseline;
-    color: var(--muted);
-  }
+.was {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.5rem;
+  align-items: baseline;
+  color: var(--muted);
+}
 
-  .compare-note {
-    margin: 0;
-  }
+.compare-note {
+  margin: 0;
+}
 
-  .pick .csv {
-    margin-left: auto;
-  }
+.pick .csv {
+  margin-left: auto;
+}
 
-  .extra.open {
-    color: color-mix(in oklch, var(--accent) 70%, var(--text));
-  }
+.extra.open {
+  color: color-mix(in oklch, var(--accent) 70%, var(--text));
+}
 
-  .money > span,
-  .money > a {
-    display: block;
-  }
+.money > span,
+.money > a {
+  display: block;
+}
 
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.15rem 1rem;
-  }
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1rem;
+}
 
-  .off {
-    color: var(--muted);
-  }
+.off {
+  color: var(--muted);
+}
 
-  /* Мало данных: шаг приглушён цветом, а не прозрачностью (в тёмной теме прозрачность темнит пятном), подпись —
+/* Мало данных: шаг приглушён цветом, а не прозрачностью (в тёмной теме прозрачность темнит пятном), подпись —
      словами отметкой у названия. */
-  .step.low .fill {
-    background: color-mix(in oklch, var(--muted) 45%, var(--sunken));
-  }
+.step.low .fill {
+  background: color-mix(in oklch, var(--muted) 45%, var(--sunken));
+}
 
-  .step.low .figures > :not(.links),
-  .step.low .main {
-    color: var(--muted);
-  }
+.step.low .figures > :not(.links),
+.step.low .main {
+  color: var(--muted);
+}
 
-  .boundary {
-    margin: 0.25rem 0;
-    padding: 0.65rem 0.9rem;
-    border-left: 0.1875rem solid var(--accent);
-    background: var(--sunken);
-    border-radius: 0 var(--radius) var(--radius) 0;
-    font-size: 0.875rem;
-    text-wrap: pretty;
-  }
+.boundary {
+  margin: 0.25rem 0;
+  padding: 0.65rem 0.9rem;
+  border-left: 0.1875rem solid var(--accent);
+  background: var(--sunken);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
 
-  .none {
-    display: grid;
-    gap: 0.75rem;
-    justify-items: start;
-    padding: 1.25rem 0;
-  }
+.none {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  padding: 1.25rem 0;
+}
 
-  .none p {
-    margin: 0;
-    color: var(--muted);
-  }
+.none p {
+  margin: 0;
+  color: var(--muted);
+}
 
-  .help {
-    margin: 0;
-  }
+.help {
+  margin: 0;
+}
 
-  /* Узкий экран: полосы во всю ширину, числа — под названием. */
-  @container (width < 48rem) {
-    .step {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.45rem;
-    }
+/* Узкий экран: полосы во всю ширину, числа — под названием. */
+@container (width < 48rem) {
+  .step {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
   }
+}
 </style>

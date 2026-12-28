@@ -121,7 +121,8 @@ export var defineServerCompiler = (): ServerCompiler => {
       compiled.get(key)?.source === element.source
         ? compiled.get(key)!.view
         : ((view) => (
-            compiled.set(key, { source: element.source, view }), view
+            compiled.set(key, { source: element.source, view }),
+            view
           ))(compileForServer(element)))(`${element.kind}/${element.name}`);
 };
 

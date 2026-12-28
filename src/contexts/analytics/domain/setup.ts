@@ -27,8 +27,8 @@ import {
   CHECK_CODE_LIMIT,
   CHECK_METRICS,
   CHECK_NOTIFY,
-  type CheckMetric,
   checkCorrection,
+  type CheckMetric,
   METRIC_PARAMS,
   QUALITY_LIMITS,
   type QualityCheck,
@@ -37,8 +37,8 @@ import {
   type ReconcileMark,
   RULE_DAYS,
   RULE_ROLES_EXCLUDED,
-  type RuleParam,
   ruleOf,
+  type RuleParam,
   type ThresholdRule,
 } from './quality.ts';
 import { EVENT_ROLES, type EventRole } from './roles.ts';
@@ -72,12 +72,7 @@ export type EventType = Item & {
 };
 
 export type PropertyKind =
-  | 'string'
-  | 'number'
-  | 'money'
-  | 'date'
-  | 'boolean'
-  | 'choice';
+  'string' | 'number' | 'money' | 'date' | 'boolean' | 'choice';
 
 /** `event` — поле событий в `data`, `person` — признак человека в `traits`. */
 export type PropertyScope = 'event' | 'person';
@@ -101,11 +96,7 @@ export type DictionaryPurpose = 'values' | 'answers' | 'parts';
 
 /** Параметр посещения, который заполняет часть метки. */
 export type UtmParameter =
-  | 'utm_source'
-  | 'utm_medium'
-  | 'utm_campaign'
-  | 'utm_content'
-  | 'utm_term';
+  'utm_source' | 'utm_medium' | 'utm_campaign' | 'utm_content' | 'utm_term';
 
 export type Dictionary = Item & {
   readonly code: string;
@@ -187,13 +178,7 @@ export type Milestone = Item & {
 };
 
 export type FunnelStepKind =
-  | 'visits'
-  | 'goal'
-  | 'arrival'
-  | 'trial'
-  | 'payment'
-  | 'milestone'
-  | 'type';
+  'visits' | 'goal' | 'arrival' | 'trial' | 'payment' | 'milestone' | 'type';
 
 /** Шаг воронки: посещения и цели сайта — сторона посещений, остальное — люди из событий. */
 export type FunnelStep =
@@ -300,12 +285,7 @@ export type SetupAuthor = {
 };
 
 export type SetupAction =
-  | 'created'
-  | 'changed'
-  | 'archived'
-  | 'restored'
-  | 'removed'
-  | 'applied';
+  'created' | 'changed' | 'archived' | 'restored' | 'removed' | 'applied';
 
 /**
  * Что записано строкой журнала: элемент группы, набор, настройки (выключатель, срок хранения, базовая валюта),
@@ -2673,14 +2653,12 @@ export var changesOf = (before: Setup, after: Setup): ItemChange[] =>
   SETUP_GROUPS.flatMap((group) =>
     ((was, now) =>
       [...new Set([...was.keys(), ...now.keys()])]
-        .map(
-          (key): ItemChange => ({
-            group,
-            key,
-            before: was.get(key) ?? null,
-            after: now.get(key) ?? null,
-          })
-        )
+        .map((key): ItemChange => ({
+          group,
+          key,
+          before: was.get(key) ?? null,
+          after: now.get(key) ?? null,
+        }))
         // Новый и удалённый — изменение и без сравнения: набор в сто тысяч элементов не пишет их JSON.
         .filter(
           (_) =>
@@ -3170,7 +3148,8 @@ type _Putting = {
 type _Refusal = (step: SetStep) => string | null;
 
 const _failed = (state: _Putting, path: string, message: string): _Putting => (
-  state.errors.set(path, message), state
+  state.errors.set(path, message),
+  state
 );
 
 const _caught =

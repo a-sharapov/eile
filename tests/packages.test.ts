@@ -6,6 +6,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  rmdirSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -24,12 +25,11 @@ import {
   SCAFFOLDS_EN,
 } from '../src/scaffolds/index.ts';
 import {
-  type BuiltPackage,
   buildPackage,
+  type BuiltPackage,
   checkPackage,
   localized,
   type PackageFiles,
-  packageScaffold,
   packFiles,
   parseManifest,
   readPackageFolder,
@@ -45,7 +45,13 @@ import {
 const ROOT = resolve(import.meta.dir, '..');
 const SAMPLE = join(ROOT, 'packages/beispiel');
 const dir = mkdtempSync(join(tmpdir(), 'cms-packages-'));
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
+afterAll(() => {
+  // На Windows удаление всего дерева за раз иногда оставляет часть пакетов в каталоге.
+  readdirSync(dir).forEach(
+    (name) => void rmSync(join(dir, name), { recursive: true, force: true })
+  );
+  rmdirSync(dir);
+});
 
 const _bytes = (text: string) => new TextEncoder().encode(text);
 
@@ -721,7 +727,7 @@ describe('cms new <пакет>', () => {
   });
 
   it('сайт со своей работой пакет не трогает; --check ничего не пишет', async () => {
-    expect(run(['new', zipPath, '--db', db('zip')])).rejects.toThrow(
+    await expect(run(['new', zipPath, '--db', db('zip')])).rejects.toThrow(
       'уже есть сайт'
     );
     output.length = 0;
@@ -735,7 +741,7 @@ describe('cms new <пакет>', () => {
     cpSync(SAMPLE, folder, { recursive: true });
     writeFileSync(join(folder, 'pages/start.html'), '[[Galerie]]');
     output.length = 0;
-    expect(run(['new', folder, '--db', db('broken')])).rejects.toThrow(
+    await expect(run(['new', folder, '--db', db('broken')])).rejects.toThrow(
       'Пакет не поставлен: проблем 1'
     );
     await Bun.sleep(0);
@@ -746,10 +752,10 @@ describe('cms new <пакет>', () => {
   it('по адресу — только с --sha256: без неё ни одного запроса', async () => {
     const fake = feed({ 'beispiel.zip': packFiles(sample()) });
     const url = 'https://packages.example/beispiel.zip';
-    expect(
+    await expect(
       run(['new', url, '--db', db('url-none')], { fetch: fake.fetch })
     ).rejects.toThrow('--sha256');
-    expect(
+    await expect(
       run(['new', url, '--sha256', '0'.repeat(64), '--db', db('url-bad')], {
         fetch: fake.fetch,
       })
@@ -769,7 +775,7 @@ describe('cms new <пакет>', () => {
 
   it('по http с чужой машины — отказ до скачивания', async () => {
     const fake = feed({ 'beispiel.zip': packFiles(sample()) });
-    expect(
+    await expect(
       run(
         [
           'new',
@@ -812,7 +818,7 @@ describe('cms new <пакет>', () => {
       'beispiel.zip': packFiles(sample()),
       SHA256SUMS: `${'2'.repeat(64)}  beispiel.zip\n`,
     });
-    expect(
+    await expect(
       run(['new', 'beispiel', '--db', db('mismatch')], { fetch: fake.fetch })
     ).rejects.toMatchObject({ code: 'package.checksum_mismatch' });
     await Bun.sleep(0);
@@ -821,10 +827,10 @@ describe('cms new <пакет>', () => {
 
   it('имени нет ни среди встроенных, ни в выпуске — «Нет каркаса»', async () => {
     const fake = feed({ 'beispiel.zip': packFiles(sample()), SHA256SUMS: '' });
-    expect(
+    await expect(
       run(['new', 'wiki', '--db', db('wiki')], { fetch: fake.fetch })
     ).rejects.toThrow('Нет каркаса «wiki»');
-    expect(
+    await expect(
       run(['new', 'beispiel', '--db', db('old')], {
         fetch: feed({}, '0.0.1').fetch,
       })
@@ -839,9 +845,9 @@ describe('cms new <пакет>', () => {
       join(folder, 'plugins/Zaehler.ts'),
       'export default { render: (html: string) => html };'
     );
-    expect(run(['new', folder, '--db', db('no-plugins')])).rejects.toThrow(
-      'Пакет не поставлен'
-    );
+    await expect(
+      run(['new', folder, '--db', db('no-plugins')])
+    ).rejects.toThrow('Пакет не поставлен');
     output.length = 0;
     await run(['new', folder, '--allow-plugins', '--db', db('plugins')]);
     expect(output.join('\n')).toContain(
@@ -1050,7 +1056,7 @@ describe('встроенный каркас → пакет → сайт', () => 
       parseManifest(readFileSync(join(folder, 'manifest.json'), 'utf8'))
         .manifest?.title
     ).toEqual({ ru: 'Блог', en: 'Blog' });
-    expect(run(['scaffold', 'export', 'blog', folder])).rejects.toThrow(
+    await expect(run(['scaffold', 'export', 'blog', folder])).rejects.toThrow(
       'не пуста'
     );
     await run(['scaffold', 'export', 'blog', folder, '--force']);

@@ -212,7 +212,7 @@ export var defineMediaHandler =
  */
 export var defineOriginalHandler =
   (media: MediaService) =>
-  (request: Request): Promise<Response> | null =>
+  (request: Request, parsed?: URL): Promise<Response> | null =>
     request.method !== 'GET' && request.method !== 'HEAD'
       ? null
       : ((url) =>
@@ -236,7 +236,7 @@ export var defineOriginalHandler =
               () => decodeURIComponent(url.pathname),
               () => null
             )
-          ))(new URL(request.url));
+          ))(parsed ?? new URL(request.url));
 
 // HTML папки-сайта — от администратора, как шаблоны (ADR 0068), и защищена так же, как страницы сайта: адрес
 // уходит чужим сайтам только доменом, во фрейм страницу встраивает только сам сайт.
@@ -350,7 +350,7 @@ export var defineStaticHandler = (
   notFound: (request: Request) => Promise<Response> = _bareNotFound
 ) => {
   const compression = defineCompressionCache(16 * 1024 * 1024);
-  return (request: Request): Promise<Response> | null =>
+  return (request: Request, parsed?: URL): Promise<Response> | null =>
     request.method !== 'GET' && request.method !== 'HEAD'
       ? null
       : ((url) =>
@@ -368,5 +368,5 @@ export var defineStaticHandler = (
               () => media.statics.resolve(decodeURIComponent(url.pathname)),
               () => null
             )
-          ))(new URL(request.url));
+          ))(parsed ?? new URL(request.url));
 };

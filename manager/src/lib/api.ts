@@ -19,7 +19,11 @@ const _UNREACHABLE: Readonly<Record<number, true>> = {
   504: true,
 };
 
-const _reject = (status: number, body: any): Promise<never> =>
+type ErrorBody = {
+  error?: Partial<Pick<ApiError, 'message' | 'code' | 'at'>>;
+} | null;
+
+const _reject = (status: number, body: ErrorBody): Promise<never> =>
   Promise.reject(
     Object.assign(new Error(body?.error?.message ?? `HTTP ${status}`), {
       code: body?.error?.code ?? (_UNREACHABLE[status] ? 'http' : 'server'),
@@ -28,11 +32,13 @@ const _reject = (status: number, body: any): Promise<never> =>
     })
   );
 
-const _parse = (response: Response): Promise<any> =>
+const _parse = <T>(response: Response): Promise<T> =>
   response
     .json()
     .catch(() => null)
-    .then((body) => (response.ok ? body : _reject(response.status, body)));
+    .then((body) =>
+      response.ok ? (body as T) : _reject(response.status, body as ErrorBody)
+    );
 
 const _JSON = { 'content-type': 'application/json' };
 
@@ -47,7 +53,7 @@ export var isApiError = (error: unknown): error is ApiError =>
 
 export var api = {
   get: <T>(path: string): Promise<T> =>
-    fetch(`${_base()}${path}`, { headers: _language() }).then(_parse),
+    fetch(`${_base()}${path}`, { headers: _language() }).then(_parse<T>),
   send: <T>(
     method: string,
     path: string,
@@ -58,7 +64,7 @@ export var api = {
       method,
       headers: { ..._JSON, ..._language(), ...headers },
       body: body === undefined ? undefined : JSON.stringify(body),
-    }).then(_parse),
+    }).then(_parse<T>),
   /** Тело как есть — файл копии сайта при восстановлении. */
   upload: <T>(path: string, body: Blob): Promise<T> =>
     fetch(`${_base()}${path}`, {
@@ -68,12 +74,12 @@ export var api = {
         ..._language(),
       },
       body,
-    }).then(_parse),
+    }).then(_parse<T>),
   /** Файл ответом сервера, как он есть; отказ — ошибкой, как у остальных запросов. */
   file: (path: string): Promise<Response> =>
     fetch(`${_base()}${path}`, { headers: _language() }).then(
       (response): Promise<Response> =>
-        response.ok ? Promise.resolve(response) : _parse(response)
+        response.ok ? Promise.resolve(response) : _parse<never>(response)
     ),
   previewUrl: (id: number): string => `${_base()}/pages/${id}/preview`,
   /** Адрес API для ссылок: скачать копию сайта. */

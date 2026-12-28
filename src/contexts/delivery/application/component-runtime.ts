@@ -13,7 +13,7 @@ import { type SiteKeys, withSiteKeys } from '../domain/site-keys.ts';
 import { oneByLanguage, translationsTag } from '../domain/translations.ts';
 import { defineLinks } from './links.ts';
 import type { Dictionary, RequestInfo, SiteSearch } from './ports.ts';
-import { REQUEST_TAG, type RenderScope } from './render-scope.ts';
+import { type RenderScope, REQUEST_TAG } from './render-scope.ts';
 
 export type ListingOptions = {
   /** Страниц в порции, 1–100; по умолчанию 10. */
@@ -187,7 +187,8 @@ export var defineComponentRuntime = (
     );
   const links = defineLinks(content, settings);
   const page = (id: number): PageView | null => (
-    scope.record(`page:${id}`), content.page(id)
+    scope.record(`page:${id}`),
+    content.page(id)
   );
   // Перенос предка меняет цепочку — как у ссылки `[~id~]`, зависимость и от ветки.
   const ancestors = (id: number): PageView[] => {

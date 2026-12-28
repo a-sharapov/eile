@@ -11,14 +11,10 @@ let {
 
 const here = current();
 const items = $derived(
-  here?.parentId
-    ? listing(here.parentId, { perPage: 100, sort: 'menu', paged: false }).items
-    : []
+  here?.parentId ? listing(here.parentId, { perPage: 100, sort: 'menu', paged: false }).items : []
 );
 const at = $derived(items.findIndex((_) => _.id === here?.id));
-const next = $derived(
-  at < 0 || items.length < 2 ? null : (items[(at + 1) % items.length] ?? null)
-);
+const next = $derived(at < 0 || items.length < 2 ? null : (items[(at + 1) % items.length] ?? null));
 </script>
 
 {#if next}
@@ -29,29 +25,29 @@ const next = $derived(
 {/if}
 
 <style>
-  .next {
-    display: grid;
-    gap: 0.5rem;
-    margin-top: clamp(4rem, 10vw, 8rem);
-    padding-top: 2rem;
-    border-top: 0.0625rem solid var(--t-text, #131312);
-    text-decoration: none;
-  }
+.next {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: clamp(4rem, 10vw, 8rem);
+  padding-top: 2rem;
+  border-top: 0.0625rem solid var(--t-text, #131312);
+  text-decoration: none;
+}
 
-  span {
-    color: var(--t-muted, #5b5852);
-    font-size: 0.9375rem;
-  }
+span {
+  color: var(--t-muted, #5b5852);
+  font-size: 0.9375rem;
+}
 
-  strong {
-    font-size: clamp(2rem, 1.2rem + 3.6vw, 4.5rem);
-    font-weight: 750;
-    line-height: 1;
-    letter-spacing: -0.035em;
-    text-wrap: balance;
-  }
+strong {
+  font-size: clamp(2rem, 1.2rem + 3.6vw, 4.5rem);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
 
-  .next:hover strong {
-    color: var(--t-accent, #c2370b);
-  }
+.next:hover strong {
+  color: var(--t-accent, #c2370b);
+}
 </style>

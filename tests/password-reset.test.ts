@@ -18,7 +18,8 @@ const transports: Transports = {
   },
   email: {
     send: (_settings, to, item) => (
-      letters.push({ to: to.join(','), message: item }), Promise.resolve()
+      letters.push({ to: to.join(','), message: item }),
+      Promise.resolve()
     ),
     mail: () => Promise.resolve(),
     probe: () => Promise.resolve({ ok: true, latencyMs: 1 }),
@@ -198,6 +199,80 @@ describe('«Забыли пароль?»', () => {
     // Через 15 минут — снова можно.
     now = new Date(now.getTime() + 16 * 60_000);
     expect((await forgot('admin@example.com')).status).toBe(202);
+  });
+
+  it('новый пароль администратора отменяет ранее выданную ссылку сброса', async () => {
+    configureEmail();
+    await forgot('admin@example.com');
+    await settle();
+    const token = tokenOf(letters[0]!);
+    await app.identity.users.setPassword(
+      app.identity.users.list()[0]!.id,
+      _NEW
+    );
+    expect(
+      await json(await call('POST', '/password/check', { token }))
+    ).toEqual({ valid: false });
+  });
+
+  it('смена роли во время проверки пароля отменяет начатый вход', async () => {
+    const user = await app.identity.users.create({
+      email: 'member@example.com',
+      role: 'editor',
+      password: _PASSWORD,
+    });
+    const login = app.identity.login(user.email, _PASSWORD);
+    // Проверка уже началась, результат хеширования ещё не вернулся.
+    await Promise.resolve();
+    app.identity.users.setRole(user.id, 'admin');
+    await expect(login).rejects.toMatchObject({
+      code: 'identity.invalid_credentials',
+    });
+    expect((await app.identity.login(user.email, _PASSWORD)).user.role).toBe(
+      'admin'
+    );
+  });
+
+  it('смена роли во время хеширования отменяет начатый сброс', async () => {
+    const user = await app.identity.users.create({
+      email: 'member@example.com',
+      role: 'editor',
+      password: _PASSWORD,
+    });
+    const link = app.identity.recovery.request(user.email)!;
+    const reset = app.identity.recovery.reset(link.token, _NEW);
+    await Promise.resolve();
+    expect(app.identity.recovery.check(link.token)).toBe(false);
+    app.identity.users.setRole(user.id, 'admin');
+    await expect(reset).rejects.toMatchObject({
+      code: 'identity.reset_invalid',
+    });
+    expect((await app.identity.login(user.email, _PASSWORD)).user.role).toBe(
+      'admin'
+    );
+  });
+
+  it('параллельная смена пароля не возвращает предыдущую роль', async () => {
+    const user = await app.identity.users.create({
+      email: 'member@example.com',
+      role: 'admin',
+      password: _PASSWORD,
+    });
+    const changes = Promise.allSettled([
+      app.identity.account.changePassword(user.id, _PASSWORD, _NEW),
+      app.identity.users.setPassword(user.id, _NEW),
+    ]);
+    await Promise.resolve();
+    app.identity.users.setRole(user.id, 'editor');
+    for (const result of await changes) {
+      expect(result).toMatchObject({
+        status: 'rejected',
+        reason: { code: 'identity.invalid_credentials' },
+      });
+    }
+    expect((await app.identity.login(user.email, _PASSWORD)).user.role).toBe(
+      'editor'
+    );
   });
 
   it('ссылка задаёт новый пароль один раз и закрывает все сеансы', async () => {

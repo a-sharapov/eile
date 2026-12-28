@@ -2,7 +2,14 @@ import { attempt, fail } from '../../../shared/kernel/errors.ts';
 import { pipe } from '../../../shared/kernel/pipe.ts';
 
 /** Настройки статистики сайта: идут в копию сайта вместе с ним. */
-export type StatsSettings = {
+export type ReplaySettings = {
+  readonly replay: boolean;
+  readonly replayConsent: boolean;
+  readonly replaySample: number;
+  readonly replayDays: number;
+};
+
+export type StatsSettings = ReplaySettings & {
   /** Считать просмотры. Выключено, пока владелец не включит: о счёте нужно сказать в политике сайта. */
   readonly enabled: boolean;
   /** Маячок целей: крохотный скрипт на страницах сообщает о переходе по ссылкам-целям. */
@@ -17,6 +24,10 @@ export type StatsSettings = {
 
 export var DEFAULT_STATS_SETTINGS: StatsSettings = {
   enabled: false,
+  replay: false,
+  replayConsent: false,
+  replaySample: 100,
+  replayDays: 7,
   beacon: false,
   goalLinks: [],
   retentionDays: 0,
@@ -70,7 +81,20 @@ const _flags = (settings: StatsSettings): StatsSettings => ({
   ...settings,
   enabled: settings.enabled === true,
   beacon: settings.beacon === true,
+  replay: settings.replay === true,
+  replayConsent: settings.replayConsent === true,
 });
+
+const _replay = (settings: StatsSettings): StatsSettings =>
+  !Number.isInteger(settings.replayDays) ||
+  settings.replayDays < 1 ||
+  settings.replayDays > 30
+    ? fail('stats.invalid_replay_days', 'Keep recordings for 1 to 30 days')
+    : !Number.isInteger(settings.replaySample) ||
+        settings.replaySample < 1 ||
+        settings.replaySample > 100
+      ? fail('stats.invalid_replay_sample', 'Record 1 to 100 percent of visits')
+      : settings;
 
 /** Новые настройки поверх нынешних: неизвестные ключи не берутся, нарушенное правило — отказ. */
 export var changeStatsSettings = (
@@ -97,6 +121,7 @@ export var changeStatsSettings = (
             : Number(_.retentionDays),
       }) as StatsSettings,
     _flags,
+    _replay,
     _links,
     _retention,
     _zone

@@ -25,11 +25,11 @@ import {
   parseSpf,
   rewriteSpf,
   SPF_LOOKUP_LIMIT,
-  type SpfNode,
   spfAll,
   spfListsAddress,
   spfLookups,
   spfLoops,
+  type SpfNode,
   spfNodes,
 } from './spf.ts';
 

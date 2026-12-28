@@ -43,7 +43,10 @@ export var startUpkeep = ({
   return {
     reschedule: plan,
     stop: (): void => (
-      backups?.stop(), updates.stop(), tidying.stop(), clearTimeout(first)
+      backups?.stop(),
+      updates.stop(),
+      tidying.stop(),
+      clearTimeout(first)
     ),
   };
 };

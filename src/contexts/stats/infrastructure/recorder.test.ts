@@ -86,6 +86,17 @@ const total = (writes: ReturnType<typeof memoryStore>['writes']) =>
 const page = { path: '/', language: 'de' };
 
 describe('счётчик процесса', () => {
+  it('кэш календаря учитывает границу секунды и смену часового пояса', () => {
+    const { recorder, at } = setup('2026-11-03T22:59:59.999Z');
+    expect(recorder.today()).toBe('2026-11-03');
+    recorder.configure({ ..._ON, timeZone: 'Europe/Berlin' });
+    expect(recorder.today()).toBe('2026-11-03');
+    at('2026-11-03T23:00:00.000Z');
+    expect(recorder.today()).toBe('2026-11-04');
+    recorder.configure(_ON);
+    expect(recorder.today()).toBe('2026-11-03');
+  });
+
   it('тот же адрес и браузер — один посетитель; другой браузер — другой', () => {
     const { recorder, memory } = setup();
     recorder.view('203.0.113.7', 'Firefox', () => _VISIT, page);

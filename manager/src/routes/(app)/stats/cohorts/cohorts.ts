@@ -1,5 +1,5 @@
 import { COHORT_LIFE, shareRate } from '#lib/analytics-reports.ts';
-import { type CsvCell, type CsvRow, csvMoney, csvPercent } from '#lib/csv.ts';
+import { type CsvCell, csvMoney, csvPercent, type CsvRow } from '#lib/csv.ts';
 import { type MessageKey, t } from '#lib/i18n.ts';
 import type {
   ArrivalCohortRow,
@@ -318,18 +318,16 @@ export var arrivalCohortsCsv = (report: ArrivalCohorts): CsvRow[] =>
       t('csv.lowData'),
       t('cohorts.csvNotes'),
     ],
-    ...[...report.rows, report.average].map(
-      (row): CsvRow => [
-        row.month === '' ? t('cohorts.average') : row.month,
-        row.people,
-        ...shares.flatMap((column) => _share(arrivalShare(row, column))),
-        ...(report.columns.some((_) => _.kind === 'customers')
-          ? [row.customers]
-          : []),
-        row.month !== '' && row.lowData && row.people > 0
-          ? t('report.lowData')
-          : null,
-        _notes(row.open && t('cohorts.csvOpen')),
-      ]
-    ),
+    ...[...report.rows, report.average].map((row): CsvRow => [
+      row.month === '' ? t('cohorts.average') : row.month,
+      row.people,
+      ...shares.flatMap((column) => _share(arrivalShare(row, column))),
+      ...(report.columns.some((_) => _.kind === 'customers')
+        ? [row.customers]
+        : []),
+      row.month !== '' && row.lowData && row.people > 0
+        ? t('report.lowData')
+        : null,
+      _notes(row.open && t('cohorts.csvOpen')),
+    ]),
   ])(arrivalShares(report.columns));

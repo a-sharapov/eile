@@ -71,6 +71,19 @@ beforeEach(async () => {
 });
 
 describe('ссылка на черновик', () => {
+  it('старые ссылки закрываются при восстановлении, даже если номера страниц совпали', async () => {
+    const link = await json(await share({ page: draft, label: 'Для клиента' }));
+    const archive = app.archive();
+    await expect(
+      app.restore(
+        new TextEncoder().encode(JSON.stringify({ ...archive, tables: {} }))
+      )
+    ).rejects.toMatchObject({ code: 'backup.invalid' });
+    expect((await visit(link.url)).status).toBe(200);
+    await app.restore(new TextEncoder().encode(JSON.stringify(archive)));
+    expect((await visit(link.url)).status).toBe(404);
+  });
+
   it('жизнь ссылки: выпуск один раз, список без секрета, просмотр, отзыв', async () => {
     const created = await share({ page: draft, label: 'Для клиента' });
     expect(created.status).toBe(201);

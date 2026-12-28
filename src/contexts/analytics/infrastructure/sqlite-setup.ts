@@ -1,4 +1,5 @@
 import type { Database } from '../../../platform/database.ts';
+import { storedSettings } from '../../../platform/stored-settings.ts';
 import type {
   AnalyticsSettingsRepository,
   EventReferences,
@@ -15,6 +16,7 @@ import type {
 import type { EventRole } from '../domain/roles.ts';
 import {
   type AnalyticsSettings,
+  changeAnalyticsSettings,
   DEFAULT_ANALYTICS_SETTINGS,
 } from '../domain/settings.ts';
 import type {
@@ -45,29 +47,38 @@ import type {
 } from '../domain/setup.ts';
 
 // Настройки читаются на каждом событии приёма: в памяти, база — после записи и при сборке контекстов.
+const _settings = (db: Database): AnalyticsSettings | null => {
+  const row = db
+    .query<{ value: string }, []>(
+      'SELECT value FROM analytics_settings WHERE id = 1'
+    )
+    .get();
+  return row
+    ? storedSettings(
+        DEFAULT_ANALYTICS_SETTINGS,
+        () => JSON.parse(row.value),
+        changeAnalyticsSettings
+      )
+    : DEFAULT_ANALYTICS_SETTINGS;
+};
+
+export var analyticsSettingsIntact = (db: Database): boolean =>
+  _settings(db) !== null;
+
 export var defineAnalyticsSettingsRepository = (
   db: Database
 ): AnalyticsSettingsRepository => {
-  const read = db.query<{ value: string }, []>(
-    'SELECT value FROM analytics_settings WHERE id = 1'
-  );
   const write = db.query<unknown, [string, string]>(`
     INSERT INTO analytics_settings (id, value, revision, updated_at) VALUES (1, ?, 0, ?)
     ON CONFLICT (id) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`);
   let cached: AnalyticsSettings | null = null;
   return {
-    get: () =>
-      cached ??
-      (cached = ((row) =>
-        row
-          ? {
-              ...DEFAULT_ANALYTICS_SETTINGS,
-              ...(JSON.parse(row.value) as Partial<AnalyticsSettings>),
-            }
-          : DEFAULT_ANALYTICS_SETTINGS)(read.get())),
+    // Повреждённые настройки не должны включать сбор данных.
+    get: () => (cached ??= _settings(db) ?? DEFAULT_ANALYTICS_SETTINGS),
     // Запись идёт в транзакции вместе с журналом: при откате прочитается то, что осталось в базе.
     save: (settings, at) => (
-      write.run(JSON.stringify(settings), at), void (cached = null)
+      write.run(JSON.stringify(settings), at),
+      void (cached = null)
     ),
   };
 };
@@ -441,140 +452,116 @@ export var defineSetupRepository = (db: Database): SetupRepository => {
   return {
     load: () => ({
       revision: revision.get()?.revision ?? 0,
-      senders: senders.all().map(
-        (_): Sender => ({
-          code: _.code,
-          name: _.name,
-          note: _.note,
-          enabled: _.enabled === 1,
-          summaryAt: _.summary_at,
-          archivedAt: _.archived_at,
-        })
-      ),
-      types: types.all().map(
-        (_): EventType => ({
-          sender: _.sender,
-          code: _.code,
-          name: _.name,
-          note: _.note,
-          role: _.role as EventRole,
-          properties: JSON.parse(_.properties) as TypeProperty[],
-          archivedAt: _.archived_at,
-        })
-      ),
-      properties: properties.all().map(
-        (_): Property => ({
-          scope: _.scope as PropertyScope,
-          code: _.code,
-          name: _.name,
-          note: _.note,
-          kind: _.kind as PropertyKind,
-          dictionary: _.dictionary,
-          dimension: _.dimension === 1,
-          untrusted: _.untrusted === 1,
-          reconcile: _.reconcile as ReconcileMark | null,
-          archivedAt: _.archived_at,
-        })
-      ),
-      dictionaries: dictionaries.all().map(
-        (_): Dictionary => ({
-          code: _.code,
-          name: _.name,
-          note: _.note,
-          purpose: _.purpose as DictionaryPurpose,
-          utm: _.utm as UtmParameter | null,
-          length: _.length,
-          archivedAt: _.archived_at,
-        })
-      ),
-      values: values.all().map(
-        (_): DictionaryValue => ({
-          dictionary: _.dictionary,
-          code: _.code,
-          name: _.name,
-          note: _.note,
-          position: _.position,
-          awaitsSpend: _.awaits_spend === null ? null : _.awaits_spend === 1,
-          archivedAt: _.archived_at,
-        })
-      ),
-      schemas: schemas.all().map(
-        (_): LabelSchema => ({
-          sender: _.sender,
-          name: _.name,
-          note: _.note,
-          separator: _.separator as LabelSeparator,
-          length: _.length,
-          parts: JSON.parse(_.parts) as string[],
-          archivedAt: _.archived_at,
-        })
-      ),
-      referrers: referrers.all().map(
-        (_): ReferrerRule => ({
-          code: _.code,
-          name: _.name,
-          note: _.note,
-          kind: _.kind as ReferrerKind,
-          host: _.host,
-          parts: JSON.parse(_.parts) as Parts,
-          archivedAt: _.archived_at,
-        })
-      ),
-      links: links.all().map(
-        (_): GoLink => ({
-          code: _.code,
-          name: _.name,
-          note: _.note,
-          sender: _.sender,
-          target: _.target,
-          parts: JSON.parse(_.parts) as Parts,
-          archivedAt: _.archived_at,
-        })
-      ),
-      milestones: milestones.all().map(
-        (_): Milestone => ({
-          code: _.code,
-          name: _.name,
-          note: _.note,
-          sender: _.sender,
-          type: _.type,
-          count: _.count,
-          condition:
-            _.condition === null
-              ? null
-              : (JSON.parse(_.condition) as MilestoneCondition),
-          days: _.days,
-          anchor: _.anchor,
-          column: _.shown === 1,
-          position: _.position,
-          archivedAt: _.archived_at,
-        })
-      ),
-      funnels: funnels.all().map(
-        (_): Funnel => ({
-          code: _.code,
-          name: _.name,
-          note: _.note,
-          strict: _.strict === 1,
-          main: _.main === 1,
-          steps: JSON.parse(_.steps) as FunnelStep[],
-          position: _.position,
-          archivedAt: _.archived_at,
-        })
-      ),
-      checks: checks.all().map(
-        (_): QualityCheck => ({
-          code: _.code,
-          name: _.name,
-          note: _.note,
-          enabled: _.enabled === 1,
-          notify: _.notify as CheckNotify,
-          params: JSON.parse(_.params) as
-            | Record<string, number>
-            | ThresholdRule,
-          archivedAt: _.archived_at,
-        })
-      ),
+      senders: senders.all().map((_): Sender => ({
+        code: _.code,
+        name: _.name,
+        note: _.note,
+        enabled: _.enabled === 1,
+        summaryAt: _.summary_at,
+        archivedAt: _.archived_at,
+      })),
+      types: types.all().map((_): EventType => ({
+        sender: _.sender,
+        code: _.code,
+        name: _.name,
+        note: _.note,
+        role: _.role as EventRole,
+        properties: JSON.parse(_.properties) as TypeProperty[],
+        archivedAt: _.archived_at,
+      })),
+      properties: properties.all().map((_): Property => ({
+        scope: _.scope as PropertyScope,
+        code: _.code,
+        name: _.name,
+        note: _.note,
+        kind: _.kind as PropertyKind,
+        dictionary: _.dictionary,
+        dimension: _.dimension === 1,
+        untrusted: _.untrusted === 1,
+        reconcile: _.reconcile as ReconcileMark | null,
+        archivedAt: _.archived_at,
+      })),
+      dictionaries: dictionaries.all().map((_): Dictionary => ({
+        code: _.code,
+        name: _.name,
+        note: _.note,
+        purpose: _.purpose as DictionaryPurpose,
+        utm: _.utm as UtmParameter | null,
+        length: _.length,
+        archivedAt: _.archived_at,
+      })),
+      values: values.all().map((_): DictionaryValue => ({
+        dictionary: _.dictionary,
+        code: _.code,
+        name: _.name,
+        note: _.note,
+        position: _.position,
+        awaitsSpend: _.awaits_spend === null ? null : _.awaits_spend === 1,
+        archivedAt: _.archived_at,
+      })),
+      schemas: schemas.all().map((_): LabelSchema => ({
+        sender: _.sender,
+        name: _.name,
+        note: _.note,
+        separator: _.separator as LabelSeparator,
+        length: _.length,
+        parts: JSON.parse(_.parts) as string[],
+        archivedAt: _.archived_at,
+      })),
+      referrers: referrers.all().map((_): ReferrerRule => ({
+        code: _.code,
+        name: _.name,
+        note: _.note,
+        kind: _.kind as ReferrerKind,
+        host: _.host,
+        parts: JSON.parse(_.parts) as Parts,
+        archivedAt: _.archived_at,
+      })),
+      links: links.all().map((_): GoLink => ({
+        code: _.code,
+        name: _.name,
+        note: _.note,
+        sender: _.sender,
+        target: _.target,
+        parts: JSON.parse(_.parts) as Parts,
+        archivedAt: _.archived_at,
+      })),
+      milestones: milestones.all().map((_): Milestone => ({
+        code: _.code,
+        name: _.name,
+        note: _.note,
+        sender: _.sender,
+        type: _.type,
+        count: _.count,
+        condition:
+          _.condition === null
+            ? null
+            : (JSON.parse(_.condition) as MilestoneCondition),
+        days: _.days,
+        anchor: _.anchor,
+        column: _.shown === 1,
+        position: _.position,
+        archivedAt: _.archived_at,
+      })),
+      funnels: funnels.all().map((_): Funnel => ({
+        code: _.code,
+        name: _.name,
+        note: _.note,
+        strict: _.strict === 1,
+        main: _.main === 1,
+        steps: JSON.parse(_.steps) as FunnelStep[],
+        position: _.position,
+        archivedAt: _.archived_at,
+      })),
+      checks: checks.all().map((_): QualityCheck => ({
+        code: _.code,
+        name: _.name,
+        note: _.note,
+        enabled: _.enabled === 1,
+        notify: _.notify as CheckNotify,
+        params: JSON.parse(_.params) as Record<string, number> | ThresholdRule,
+        archivedAt: _.archived_at,
+      })),
     }),
     commit: (next, changes, at) => void commit(next, changes, at),
   };
@@ -636,8 +623,9 @@ export var defineSetupLog = (db: Database): SetupLog => {
           )
       ),
     list: (before, limit) =>
-      page.all(before ?? Number.MAX_SAFE_INTEGER, limit).map(
-        (_): SetupLogEntry => ({
+      page
+        .all(before ?? Number.MAX_SAFE_INTEGER, limit)
+        .map((_): SetupLogEntry => ({
           id: _.id,
           at: _.at,
           author:
@@ -649,8 +637,7 @@ export var defineSetupLog = (db: Database): SetupLog => {
           action: _.action as SetupAction,
           before: _parsed(_.before),
           after: _parsed(_.after),
-        })
-      ),
+        })),
   };
 };
 

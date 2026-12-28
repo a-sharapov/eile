@@ -166,16 +166,14 @@ export var siteFromDump = (tables: SqlTables): WpSite => {
       (_) => [_int(_, 'term_id'), _] as const
     )
   );
-  const terms = [...taxonomy.values()].map(
-    (row): WpTerm => ({
-      id: _int(row, 'term_id'),
-      taxonomy: _text(row, 'taxonomy'),
-      slug: _text(names.get(_int(row, 'term_id')) ?? {}, 'slug'),
-      name: _text(names.get(_int(row, 'term_id')) ?? {}, 'name'),
-      description: _text(row, 'description'),
-      parent: _int(row, 'parent'),
-    })
-  );
+  const terms = [...taxonomy.values()].map((row): WpTerm => ({
+    id: _int(row, 'term_id'),
+    taxonomy: _text(row, 'taxonomy'),
+    slug: _text(names.get(_int(row, 'term_id')) ?? {}, 'slug'),
+    name: _text(names.get(_int(row, 'term_id')) ?? {}, 'name'),
+    description: _text(row, 'description'),
+    parent: _int(row, 'parent'),
+  }));
   const relations = _group(
     (tables.get(`${prefix}term_relationships`) ?? []).flatMap((_) =>
       ((term) =>
@@ -193,31 +191,29 @@ export var siteFromDump = (tables: SqlTables): WpSite => {
         ({ 0: name }) => !name.startsWith('theme_mods_') || name === theme
       )
     ),
-    posts: _rows(tables, `${prefix}posts`, 'ID').map(
-      (row): WpPost => ({
-        id: _int(row, 'ID'),
-        type: _text(row, 'post_type'),
-        status: _text(row, 'post_status'),
-        title: _text(row, 'post_title'),
-        slug: _text(row, 'post_name'),
-        content: _text(row, 'post_content'),
-        excerpt: _text(row, 'post_excerpt'),
-        parent: _int(row, 'post_parent'),
-        menuOrder: _int(row, 'menu_order'),
-        date:
-          wpMoment(_text(row, 'post_date_gmt')) ??
-          wpMoment(_text(row, 'post_date')),
-        localDate: _text(row, 'post_date'),
-        author: String(_int(row, 'post_author')),
-        password: _text(row, 'post_password') !== '',
-        mime: _text(row, 'post_mime_type'),
-        guid: _text(row, 'guid'),
-        link: null,
-        attachmentUrl: null,
-        meta: meta.get(_int(row, 'ID')) ?? [],
-        terms: relations.get(_int(row, 'ID')) ?? [],
-      })
-    ),
+    posts: _rows(tables, `${prefix}posts`, 'ID').map((row): WpPost => ({
+      id: _int(row, 'ID'),
+      type: _text(row, 'post_type'),
+      status: _text(row, 'post_status'),
+      title: _text(row, 'post_title'),
+      slug: _text(row, 'post_name'),
+      content: _text(row, 'post_content'),
+      excerpt: _text(row, 'post_excerpt'),
+      parent: _int(row, 'post_parent'),
+      menuOrder: _int(row, 'menu_order'),
+      date:
+        wpMoment(_text(row, 'post_date_gmt')) ??
+        wpMoment(_text(row, 'post_date')),
+      localDate: _text(row, 'post_date'),
+      author: String(_int(row, 'post_author')),
+      password: _text(row, 'post_password') !== '',
+      mime: _text(row, 'post_mime_type'),
+      guid: _text(row, 'guid'),
+      link: null,
+      attachmentUrl: null,
+      meta: meta.get(_int(row, 'ID')) ?? [],
+      terms: relations.get(_int(row, 'ID')) ?? [],
+    })),
     terms,
     comments: (tables.get(`${prefix}comments`) ?? []).filter(
       (_) => _text(_, 'comment_approved') === '1'
@@ -318,42 +314,39 @@ export var siteFromWxr = (xml: string | Uint8Array): WpSite => {
         ['WPLANG', _locale(_string(channel!, 'language'))],
       ].filter(({ 1: value }) => value !== '') as [string, string][]
     ),
-    posts: items.map(
-      (item): WpPost => ({
-        id: Number(_string(item, 'wp:post_id')),
-        type: _string(item, 'wp:post_type'),
-        status: _string(item, 'wp:status'),
-        title: _string(item, 'title'),
-        slug: _string(item, 'wp:post_name'),
-        content: _string(item, 'content:encoded'),
-        excerpt: _string(item, 'excerpt:encoded'),
-        parent: Number(_string(item, 'wp:post_parent') || 0),
-        menuOrder: Number(_string(item, 'wp:menu_order') || 0),
-        date:
-          wpMoment(_string(item, 'wp:post_date_gmt')) ??
-          wpMoment(_string(item, 'wp:post_date')),
-        localDate: _string(item, 'wp:post_date'),
-        author: _string(item, 'dc:creator'),
-        password: _string(item, 'wp:post_password') !== '',
-        mime: '',
-        guid: _string(item, 'guid'),
-        link: _string(item, 'link') || null,
-        attachmentUrl: _string(item, 'wp:attachment_url') || null,
-        meta: _list(item['wp:postmeta']).map(
-          (_) =>
-            [_string(_, 'wp:meta_key'), _string(_, 'wp:meta_value')] as const
-        ),
-        terms: _list(item.category).flatMap((_) =>
-          ((term) => (term ? [term.id] : []))(
-            terms.find(
-              (term) =>
-                term.taxonomy === _string(_, '@domain') &&
-                term.slug === _string(_, '@nicename')
-            )
+    posts: items.map((item): WpPost => ({
+      id: Number(_string(item, 'wp:post_id')),
+      type: _string(item, 'wp:post_type'),
+      status: _string(item, 'wp:status'),
+      title: _string(item, 'title'),
+      slug: _string(item, 'wp:post_name'),
+      content: _string(item, 'content:encoded'),
+      excerpt: _string(item, 'excerpt:encoded'),
+      parent: Number(_string(item, 'wp:post_parent') || 0),
+      menuOrder: Number(_string(item, 'wp:menu_order') || 0),
+      date:
+        wpMoment(_string(item, 'wp:post_date_gmt')) ??
+        wpMoment(_string(item, 'wp:post_date')),
+      localDate: _string(item, 'wp:post_date'),
+      author: _string(item, 'dc:creator'),
+      password: _string(item, 'wp:post_password') !== '',
+      mime: '',
+      guid: _string(item, 'guid'),
+      link: _string(item, 'link') || null,
+      attachmentUrl: _string(item, 'wp:attachment_url') || null,
+      meta: _list(item['wp:postmeta']).map(
+        (_) => [_string(_, 'wp:meta_key'), _string(_, 'wp:meta_value')] as const
+      ),
+      terms: _list(item.category).flatMap((_) =>
+        ((term) => (term ? [term.id] : []))(
+          terms.find(
+            (term) =>
+              term.taxonomy === _string(_, '@domain') &&
+              term.slug === _string(_, '@nicename')
           )
-        ),
-      })
-    ),
+        )
+      ),
+    })),
     terms,
     comments: items.reduce(
       (sum, item) =>

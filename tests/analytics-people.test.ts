@@ -1383,9 +1383,11 @@ describe('люди этапа 3', () => {
     ).toContain('WHERE first_paid_at IS NOT NULL');
     expect(
       raw
-        .query<{ detail: string }, [string]>(`
+        .query<{ detail: string }, [string]>(
+          `
           EXPLAIN QUERY PLAN SELECT subject FROM analytics_people
-          WHERE first_paid_at >= ? AND first_paid_at IS NOT NULL`)
+          WHERE first_paid_at >= ? AND first_paid_at IS NOT NULL`
+        )
         .all('2027-01-01')
         .map((_) => _.detail)
         .join()

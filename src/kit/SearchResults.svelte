@@ -42,15 +42,22 @@ const asked = request();
 const query = (asked?.query.q ?? '').slice(0, 200);
 const number = Math.max(1, Number.parseInt(asked?.query.page ?? '1', 10) || 1);
 const results =
-  query.trim() === ''
-    ? null
-    : search(query, { limit: perPage, parent, page: number });
+  query.trim() === '' ? null : search(query, { limit: perPage, parent, page: number });
 </script>
 
 <div class="search-results">
   <form class="field" role="search" method="get">
     <label class="hidden" for="{uid}-q">{label}</label>
-    <input id="{uid}-q" type="search" name="q" value={query} {placeholder} maxlength="200" autocomplete="off" enterkeyhint="search" />
+    <input
+      id="{uid}-q"
+      type="search"
+      name="q"
+      value={query}
+      {placeholder}
+      maxlength="200"
+      autocomplete="off"
+      enterkeyhint="search"
+    />
     <button type="submit">{button}</button>
   </form>
 
@@ -81,130 +88,130 @@ const results =
 </div>
 
 <style>
-  .field {
-    display: flex;
-    gap: 0.5rem;
-    margin: 0 0 1.25rem;
-  }
+.field {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+}
 
-  input {
-    flex: 1;
-    min-width: 0;
-    height: 2.75rem;
-    padding: 0 0.875rem;
-    border: 0.0625rem solid var(--t-border, #dfe3ea);
-    border-radius: var(--t-radius, 0.375rem);
-    background: var(--t-surface, #fff);
-    color: var(--t-text, #1d2430);
-    font: inherit;
-    appearance: none;
-    transition:
-      border-color 0.15s,
-      box-shadow 0.15s;
-  }
+input {
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 0.0625rem solid var(--t-border, #dfe3ea);
+  border-radius: var(--t-radius, 0.375rem);
+  background: var(--t-surface, #fff);
+  color: var(--t-text, #1d2430);
+  font: inherit;
+  appearance: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
 
-  input::placeholder {
-    color: var(--t-muted, #5b6472);
-    opacity: 1;
-  }
+input::placeholder {
+  color: var(--t-muted, #5b6472);
+  opacity: 1;
+}
 
-  input:hover {
-    border-color: color-mix(in oklab, var(--t-text, #1d2430) 30%, var(--t-border, #dfe3ea));
-  }
+input:hover {
+  border-color: color-mix(in oklab, var(--t-text, #1d2430) 30%, var(--t-border, #dfe3ea));
+}
 
-  input:focus-visible {
-    outline: none;
-    border-color: var(--t-accent, #2f6fde);
-    box-shadow: 0 0 0 0.1875rem color-mix(in oklab, var(--t-accent, #2f6fde) 22%, transparent);
-  }
+input:focus-visible {
+  outline: none;
+  border-color: var(--t-accent, #2f6fde);
+  box-shadow: 0 0 0 0.1875rem color-mix(in oklab, var(--t-accent, #2f6fde) 22%, transparent);
+}
 
+button {
+  flex: none;
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: var(--t-radius, 0.375rem);
+  background: var(--t-accent, #2f6fde);
+  color: var(--t-on-accent, #fff);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+button:hover {
+  filter: brightness(1.08);
+}
+
+button:active {
+  filter: brightness(0.94);
+}
+
+button:focus-visible {
+  outline: 0.125rem solid var(--t-accent, #2f6fde);
+  outline-offset: 0.125rem;
+}
+
+.note {
+  margin: 0 0 1.5rem;
+  color: var(--t-muted, #5b6472);
+  font-size: 0.9375em;
+}
+
+.found {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.found a {
+  color: var(--t-text, #1d2430);
+  font-size: 1.125em;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.found a:hover {
+  color: var(--t-accent, #2f6fde);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.found a:focus-visible {
+  outline: 0.125rem solid var(--t-accent, #2f6fde);
+  outline-offset: 0.2rem;
+  border-radius: 0.125rem;
+}
+
+.found p {
+  margin: 0.375rem 0 0;
+  color: var(--t-muted, #5b6472);
+  line-height: 1.55;
+}
+
+/* Отрывок приходит HTML-строкой: найденные слова отмечены <mark>. */
+.found p :global(mark) {
+  padding: 0 0.1em;
+  border-radius: 0.2em;
+  background: color-mix(in oklab, var(--t-accent, #2f6fde) 18%, transparent);
+  color: var(--t-text, #1d2430);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 30rem) {
   button {
-    flex: none;
-    height: 2.75rem;
-    padding: 0 1.25rem;
-    border: 0;
-    border-radius: var(--t-radius, 0.375rem);
-    background: var(--t-accent, #2f6fde);
-    color: var(--t-on-accent, #fff);
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-    transition: filter 0.15s;
+    padding: 0 1rem;
   }
-
-  button:hover {
-    filter: brightness(1.08);
-  }
-
-  button:active {
-    filter: brightness(0.94);
-  }
-
-  button:focus-visible {
-    outline: 0.125rem solid var(--t-accent, #2f6fde);
-    outline-offset: 0.125rem;
-  }
-
-  .note {
-    margin: 0 0 1.5rem;
-    color: var(--t-muted, #5b6472);
-    font-size: 0.9375em;
-  }
-
-  .found {
-    display: grid;
-    gap: 1.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .found a {
-    color: var(--t-text, #1d2430);
-    font-size: 1.125em;
-    font-weight: 600;
-    line-height: 1.3;
-    text-decoration: none;
-  }
-
-  .found a:hover {
-    color: var(--t-accent, #2f6fde);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  .found a:focus-visible {
-    outline: 0.125rem solid var(--t-accent, #2f6fde);
-    outline-offset: 0.2rem;
-    border-radius: 0.125rem;
-  }
-
-  .found p {
-    margin: 0.375rem 0 0;
-    color: var(--t-muted, #5b6472);
-    line-height: 1.55;
-  }
-
-  /* Отрывок приходит HTML-строкой: найденные слова отмечены <mark>. */
-  .found p :global(mark) {
-    padding: 0 0.1em;
-    border-radius: 0.2em;
-    background: color-mix(in oklab, var(--t-accent, #2f6fde) 18%, transparent);
-    color: var(--t-text, #1d2430);
-  }
-
-  .hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  @media (max-width: 30rem) {
-    button {
-      padding: 0 1rem;
-    }
-  }
+}
 </style>

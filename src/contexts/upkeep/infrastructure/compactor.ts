@@ -18,7 +18,8 @@ export var defineCompactor = ({
   space: () => databaseSpace(db),
   compact: () =>
     ((started) => (
-      compactDatabase(db), Math.round(performance.now() - started)
+      compactDatabase(db),
+      Math.round(performance.now() - started)
     ))(performance.now()),
   diskFree: () =>
     path === ':memory:'

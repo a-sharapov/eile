@@ -44,3 +44,24 @@ describe('кэш страниц в памяти', () => {
     ).toEqual([false, true, true]);
   });
 });
+
+it('слишком большой документ не вымывает из памяти остальные страницы', () => {
+  const cache = defineMemoryPageCache(() => 400);
+  cache.set('/a', page('one'));
+  cache.set('/huge', { ...page('huge'), content: { html: 'x'.repeat(1000) } });
+  expect(cache.get('/huge')).toBeUndefined();
+  expect(cache.get('/a')).toBeDefined();
+});
+
+it('резкое уменьшение бюджета после чтения тысяч страниц не переполняет стек', () => {
+  let budget = 4_000_000;
+  const cache = defineMemoryPageCache(() => budget);
+  const ready = page('t');
+  Array.from({ length: 20_000 }, (_, i) => String(i)).forEach((path) => {
+    cache.set(path, ready);
+    cache.get(path);
+  });
+  budget = 400;
+  cache.set('/next', ready);
+  expect(cache.size()).toEqual({ pages: 2, bytes: 400, budget });
+});

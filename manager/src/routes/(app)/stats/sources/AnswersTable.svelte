@@ -61,16 +61,26 @@ const answerGroup = $derived(`answer:${report?.question ?? question}`);
         <label>
           <span>{t('sources.question')}</span>
           <select bind:value={question}>
-            {#each questions as item (item)}<option value={item}>{dictionaryOf(setup, item)?.name ?? item}</option>{/each}
+            {#each questions as item (item)}<option value={item}
+                >{dictionaryOf(setup, item)?.name ?? item}</option
+              >{/each}
           </select>
         </label>
       {/if}
       {#if report && report.total.people > 0}
-        <CsvButton name={csvName('answers', report.from, report.to)} rows={() => (report ? answersCsv(report, setup) : [])} label={t('sources.answersTitle')} />
+        <CsvButton
+          name={csvName('answers', report.from, report.to)}
+          rows={() => (report ? answersCsv(report, setup) : [])}
+          label={t('sources.answersTitle')}
+        />
       {/if}
     </div>
   </header>
-  <p class="help">{t('sources.answersHint', { question: quoted(dictionaryOf(setup, report?.question ?? question)?.name ?? question) })}</p>
+  <p class="help">
+    {t('sources.answersHint', {
+      question: quoted(dictionaryOf(setup, report?.question ?? question)?.name ?? question),
+    })}
+  </p>
   <LoadState load={loading}>
     {#if report}
       {#if report.total.people === 0}
@@ -82,7 +92,9 @@ const answerGroup = $derived(`answer:${report?.question ?? question}`);
               <tr>
                 <th scope="col" class="value">{groupName(setup, report.group)}</th>
                 {#each report.columns as column (column.value)}
-                  <th scope="col" class="num">{rowValueName(setup, answerGroup, column.value, column.name)}</th>
+                  <th scope="col" class="num"
+                    >{rowValueName(setup, answerGroup, column.value, column.name)}</th
+                  >
                 {/each}
                 <th scope="col" class="num">{t('sources.colPeople')}</th>
               </tr>
@@ -90,7 +102,11 @@ const answerGroup = $derived(`answer:${report?.question ?? question}`);
             <tbody>
               {#each [report.total, ...report.rows] as row, index (index === 0 ? '' : row.value)}
                 <tr class:total={index === 0}>
-                  <th scope="row" class="value">{index === 0 ? t('sources.total') : rowValueName(setup, report.group, row.value, row.name)}</th>
+                  <th scope="row" class="value"
+                    >{index === 0
+                      ? t('sources.total')
+                      : rowValueName(setup, report.group, row.value, row.name)}</th
+                  >
                   {#each report.columns as column (column.value)}
                     {@const cell = row.cells[column.value] ?? 0}
                     <td class="num" class:zero={cell === 0}>{number(cell)}</td>
@@ -107,123 +123,123 @@ const answerGroup = $derived(`answer:${report?.question ?? question}`);
 </section>
 
 <style>
-  .card {
-    display: grid;
-    gap: 0.75rem;
-    align-content: start;
-    min-width: 0;
-    padding: 1rem 1.1rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--surface);
-  }
+.card {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  min-width: 0;
+  padding: 1rem 1.1rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
 
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-    align-items: end;
-    justify-content: space-between;
-  }
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: end;
+  justify-content: space-between;
+}
 
-  h2 {
-    margin: 0;
-    font-size: 1rem;
-  }
+h2 {
+  margin: 0;
+  font-size: 1rem;
+}
 
-  .tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 0.75rem;
-    align-items: end;
-  }
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: end;
+}
 
-  header label {
-    display: grid;
-    gap: 0.25rem;
-    font-size: 0.8125rem;
-  }
+header label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+}
 
-  .help,
-  .none {
-    margin: 0;
-  }
+.help,
+.none {
+  margin: 0;
+}
 
-  .none {
-    font-size: 0.875rem;
-  }
+.none {
+  font-size: 0.875rem;
+}
 
-  .scroll {
-    position: relative;
-    overflow-x: auto;
-    transition: opacity 150ms var(--ease);
-  }
+.scroll {
+  position: relative;
+  overflow-x: auto;
+  transition: opacity 150ms var(--ease);
+}
 
-  .scroll.busy {
-    opacity: 0.6;
-  }
+.scroll.busy {
+  opacity: 0.6;
+}
 
-  table {
-    min-width: 32rem;
-  }
+table {
+  min-width: 32rem;
+}
 
-  th,
-  td {
-    padding: 0.5rem 0.75rem;
-    font-size: 0.875rem;
-    vertical-align: top;
-  }
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  vertical-align: top;
+}
 
-  thead th {
-    min-width: 6rem;
-    font-size: 0.75rem;
-    vertical-align: bottom;
-    overflow-wrap: break-word;
-  }
+thead th {
+  min-width: 6rem;
+  font-size: 0.75rem;
+  vertical-align: bottom;
+  overflow-wrap: break-word;
+}
 
+.value {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 11rem;
+  max-width: 18rem;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+
+tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+tbody .value {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 400;
+}
+
+.total th,
+.total td {
+  border-bottom: 0.125rem solid color-mix(in oklch, var(--line), var(--text) 12%);
+  font-weight: 600;
+}
+
+@media (max-width: 34rem) {
   .value {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-    min-width: 11rem;
-    max-width: 18rem;
-    text-align: left;
-    overflow-wrap: break-word;
+    min-width: 8.5rem;
+    max-width: 10rem;
   }
+}
 
-  tbody tr:last-child th {
-    border-bottom: 0;
-  }
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 
-  tbody .value {
-    background: var(--surface);
-    color: var(--text);
-    font-weight: 400;
-  }
+.strong {
+  font-weight: 600;
+}
 
-  .total th,
-  .total td {
-    border-bottom: 0.125rem solid color-mix(in oklch, var(--line), var(--text) 12%);
-    font-weight: 600;
-  }
-
-  @media (max-width: 34rem) {
-    .value {
-      min-width: 8.5rem;
-      max-width: 10rem;
-    }
-  }
-
-  .num {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .strong {
-    font-weight: 600;
-  }
-
-  .zero {
-    color: var(--muted);
-  }
+.zero {
+  color: var(--muted);
+}
 </style>

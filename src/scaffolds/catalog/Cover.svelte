@@ -26,9 +26,7 @@ let {
 } = $props();
 
 const picture = $derived(typeof src === 'string' && src ? image(src) : null);
-const tone = $derived(
-  [...title].reduce((sum, _) => sum + (_.codePointAt(0) ?? 0), 0) % 6
-);
+const tone = $derived([...title].reduce((sum, _) => sum + (_.codePointAt(0) ?? 0), 0) % 6);
 </script>
 
 {#if picture}
@@ -48,7 +46,8 @@ const tone = $derived(
   <div
     class="cover plate"
     style:aspect-ratio={ratio}
-    style:--bg="var(--plate-{tone}, color-mix(in oklab, var(--t-accent, #888) {12 + tone * 4}%, var(--t-surface, #fff)))"
+    style:--bg="var(--plate-{tone}, color-mix(in oklab, var(--t-accent, #888) {12 + tone * 4}%,
+    var(--t-surface, #fff)))"
     style:--ink="var(--plate-ink-{tone}, color-mix(in oklab, var(--t-accent, #444) 75%, #000))"
     role="img"
     aria-label={title}
@@ -58,35 +57,35 @@ const tone = $derived(
 {/if}
 
 <style>
-  .cover {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: var(--cover-radius, var(--t-radius, 0.375rem));
-    object-fit: cover;
-  }
+.cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--cover-radius, var(--t-radius, 0.375rem));
+  object-fit: cover;
+}
 
-  /* Название растёт с плашкой: единицы контейнера, а не окна. */
-  .plate {
-    container-type: inline-size;
-    display: flex;
-    align-items: flex-end;
-    box-sizing: border-box;
-    padding: 9%;
-    overflow: hidden;
-    background: var(--bg);
-    color: var(--ink);
-  }
+/* Название растёт с плашкой: единицы контейнера, а не окна. */
+.plate {
+  container-type: inline-size;
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  padding: 9%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+}
 
-  .plate span {
-    max-width: 100%;
-    font-family: var(--plate-font, inherit);
-    font-size: clamp(1.125rem, 12cqi, 3.75rem);
-    font-weight: var(--plate-weight, 700);
-    line-height: 0.98;
-    letter-spacing: -0.03em;
-    overflow-wrap: anywhere;
-    hyphens: auto;
-    text-wrap: balance;
-  }
+.plate span {
+  max-width: 100%;
+  font-family: var(--plate-font, inherit);
+  font-size: clamp(1.125rem, 12cqi, 3.75rem);
+  font-weight: var(--plate-weight, 700);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  text-wrap: balance;
+}
 </style>

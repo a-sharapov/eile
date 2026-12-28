@@ -2,13 +2,13 @@ import type { Database } from '../../../platform/database.ts';
 import type { AddressNode } from '../domain/address.ts';
 import type { Alias } from '../domain/alias.ts';
 import type { FieldValue } from '../domain/field.ts';
+import type { PageRepository } from '../domain/page-repository.ts';
 import {
   type Page,
   type PageId,
   type PageKind,
   parsePageId,
 } from '../domain/page.ts';
-import type { PageRepository } from '../domain/page-repository.ts';
 
 export type PageRow = {
   id: number;
@@ -43,6 +43,21 @@ export type PageRow = {
 };
 
 export type FieldValueRow = { field: string; value: string };
+
+// У каждой страницы не больше одного родителя. Цикл не достижим ни из одного корня.
+export var pageTreeIntact = (db: Database): boolean =>
+  db
+    .query<{ ok: number }, []>(
+      `
+    WITH RECURSIVE tree(id) AS (
+      SELECT id FROM content_pages WHERE parent_id IS NULL
+      UNION ALL
+      SELECT p.id FROM content_pages p JOIN tree ON p.parent_id = tree.id
+    )
+    SELECT (SELECT count(*) FROM tree) = (SELECT count(*) FROM content_pages) AS ok
+  `
+    )
+    .get()?.ok === 1;
 
 const _COLUMNS = {
   id: 'id',

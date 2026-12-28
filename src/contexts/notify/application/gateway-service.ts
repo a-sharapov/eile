@@ -9,8 +9,8 @@ import {
   type GatewayToken,
   type GatewayTokenView,
   type Mail,
-  type MailProblem,
   mailOf,
+  type MailProblem,
   recordOf,
   removeToken,
   tokenLabel,
@@ -200,7 +200,8 @@ export var defineGatewayService = ({
       presented
         ? ((hash) =>
             ((found) => (
-              void (found && change(touchToken(found.id, iso()))), found
+              void (found && change(touchToken(found.id, iso()))),
+              found
             ))(
               settings
                 .get()

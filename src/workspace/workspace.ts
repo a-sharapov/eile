@@ -12,14 +12,14 @@ import {
 import {
   byOrder,
   entryOf,
+  fieldInput,
   FIELDS_FILE,
   type FileKind,
   type Files,
   type FormSettings,
-  fieldInput,
   json,
-  PATTERNS,
   pathOf,
+  PATTERNS,
   settingsPathOf,
 } from './layout.ts';
 
@@ -416,19 +416,17 @@ const _apply = (
         .filter((path) =>
           _CHANGED[entryOf(path)!.kind](path, folder, site, services)
         )
-        .map(
-          (path): _Done => ({
-            path,
-            problem: _tryAt(path, () =>
-              _SAVE[entryOf(path)!.kind](
-                services,
-                entryOf(path)!.name,
-                folder.get(path)!,
-                folder
-              )
-            ),
-          })
-        ),
+        .map((path): _Done => ({
+          path,
+          problem: _tryAt(path, () =>
+            _SAVE[entryOf(path)!.kind](
+              services,
+              entryOf(path)!.name,
+              folder.get(path)!,
+              folder
+            )
+          ),
+        })),
       _primary(site).filter((_) => _ !== FIELDS_FILE && !folder.has(_))
     ))(filesOf(services));
 

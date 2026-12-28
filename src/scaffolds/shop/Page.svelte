@@ -13,9 +13,9 @@ let { page } = $props();
 </Layout>
 
 <style>
-  h1 {
-    margin: 1rem 0 1.5rem;
-    font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
-    line-height: 1.1;
-  }
+h1 {
+  margin: 1rem 0 1.5rem;
+  font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+  line-height: 1.1;
+}
 </style>

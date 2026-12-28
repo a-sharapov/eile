@@ -201,7 +201,7 @@ export var defineDelivery = ({
   /** Просмотры страниц — статистике. */
   pageViews?: PageViews;
   /** Маячок целей статистики перед `</body>`. */
-  beacon?: () => string;
+  beacon?: (path: string) => string;
 }) => {
   const cache = defineMemoryPageCache(
     () => settings().pageCacheMb * 1024 * 1024
@@ -268,10 +268,12 @@ export var defineDelivery = ({
     editBar,
     pageViews,
     // Другие методы (POST, OPTIONS) страницы не обслуживают: их запрос — сразу плагинам.
-    hooks.handle
+    hooks.handle,
+    beacon
   );
   return {
     handle: site.handle,
+    replay: (path: string) => delivery.replay(_previewRequest(path)),
     /** Страница 404 сайта сразу, без поиска страницы и плагинов: для адресов папки-сайта без файла. */
     notFound: site.notFound,
     /** Кэш страниц в настройках: заполненность и ручной сброс — с ним и карта сайта. */

@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'bun:test';
-import { mkdirSync, mkdtempSync, rmSync, statSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type App, createApp } from '../src/app.ts';
@@ -332,7 +332,7 @@ describe('cms backup --server и cms restore --server', () => {
   it('короткий пароль, чужой пароль, копия сайта вместо файла настроек — понятные отказы', async () => {
     const { app, path } = await configured();
     app.close();
-    expect(
+    await expect(
       RUN.backup!(
         context(['backup', '--server', join(dir, 'weak.enc'), '--db', path], {
           CMS_SETTINGS_PASSPHRASE: 'short',
@@ -341,7 +341,7 @@ describe('cms backup --server и cms restore --server', () => {
     ).rejects.toThrow(
       expect.objectContaining({ code: 'settings.weak_passphrase' })
     );
-    expect(
+    await expect(
       RUN.backup!(
         context(['backup', '--server', join(dir, 'tty.enc'), '--db', path])
       )
@@ -352,7 +352,7 @@ describe('cms backup --server и cms restore --server', () => {
         CMS_SETTINGS_PASSPHRASE: PASSPHRASE,
       })
     );
-    expect(
+    await expect(
       RUN.restore!(
         context(['restore', '--server', file, '--db', path], {
           CMS_SETTINGS_PASSPHRASE: 'не тот пароль совсем',
@@ -363,7 +363,7 @@ describe('cms backup --server и cms restore --server', () => {
     );
     const copy = join(dir, 'copy.db');
     await RUN.backup!(context(['backup', copy, '--db', path]));
-    expect(
+    await expect(
       RUN.restore!(
         context(['restore', '--server', copy, '--db', path], {
           CMS_SETTINGS_PASSPHRASE: PASSPHRASE,
@@ -371,7 +371,7 @@ describe('cms backup --server и cms restore --server', () => {
       )
     ).rejects.toThrow(expect.objectContaining({ code: 'seal.not_sealed' }));
     // Файл настроек — не копия сайта: обычное восстановление его не примет.
-    expect(
+    await expect(
       RUN.restore!(context(['restore', file, '--db', path]))
     ).rejects.toThrow(expect.objectContaining({ code: 'backup.invalid' }));
   });

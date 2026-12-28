@@ -16,17 +16,17 @@ let { page } = $props();
 </Layout>
 
 <style>
-  .wrap {
-    width: var(--page);
-    margin: 3.5rem auto 0;
-  }
+.wrap {
+  width: var(--page);
+  margin: 3.5rem auto 0;
+}
 
-  .wrap > :global(*) {
-    max-width: 48rem;
-  }
+.wrap > :global(*) {
+  max-width: 48rem;
+}
 
-  .wrap :global(.posts h2) {
-    font-size: 1.375rem;
-    letter-spacing: -0.015em;
-  }
+.wrap :global(.posts h2) {
+  font-size: 1.375rem;
+  letter-spacing: -0.015em;
+}
 </style>

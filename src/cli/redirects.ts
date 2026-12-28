@@ -7,19 +7,20 @@ import {
   checkRedirects,
   type Hop,
   MAX_HOPS,
-  OUTCOMES,
   type Outcome,
+  OUTCOMES,
   type Probe,
+  readUrlSource,
   type RedirectReport,
   type RedirectResult,
-  readUrlSource,
   shownUrl,
 } from '../contexts/diagnostics/index.ts';
+import { REPLAY_TABLES } from '../contexts/stats/index.ts';
 import { backupDatabase } from '../platform/database.ts';
 import { PRODUCT } from '../product.ts';
-import { type Context, cliError } from './context.ts';
+import { cliError, type Context } from './context.ts';
 import type { Language } from './language.ts';
-import { type Paint, padEnd } from './paint.ts';
+import { padEnd, type Paint } from './paint.ts';
 import { named, PROGRAM } from './program.ts';
 import { readStdin } from './prompt.ts';
 import { VERSION } from './version.ts';
@@ -193,7 +194,7 @@ export var onSnapshot = <T>(
         const copy = join(dir, 'site.db');
         const source = new Database(db, { readwrite: true });
         try {
-          backupDatabase(source, copy);
+          backupDatabase(source, copy, REPLAY_TABLES);
         } finally {
           source.close();
         }
