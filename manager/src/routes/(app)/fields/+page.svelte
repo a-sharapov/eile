@@ -1,4 +1,7 @@
 <script lang="ts">
+import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
+import { page } from '$app/state';
 import { tick } from 'svelte';
 import { api, CREATE_ONLY, isApiError } from '#lib/api.ts';
 import { ask, modalOpen } from '#lib/dialog.svelte.ts';
@@ -12,9 +15,6 @@ import type { Field, FieldType } from '#lib/types.ts';
 import LoadState from '#lib/ui/LoadState.svelte';
 import PageHeader from '#lib/ui/PageHeader.svelte';
 import { freshForm, invalidField } from '#lib/validity.ts';
-import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
-import { page } from '$app/state';
 
 const _TYPES: Readonly<Record<FieldType, MessageKey>> = {
   text: 'fields.typeText',
@@ -64,10 +64,7 @@ let saved = $state(JSON.stringify(_blank()));
 const load = () => loadFields().then((_) => (fields = _));
 
 const loading = defineLoad(() =>
-  Promise.all([
-    load(),
-    api.get<string[]>('/templates').then((_) => (templates = _)),
-  ])
+  Promise.all([load(), api.get<string[]>('/templates').then((_) => (templates = _))])
 );
 
 $effect(() => void loading.retry());
@@ -77,7 +74,9 @@ const dirty = $derived(JSON.stringify(form) !== saved);
 guardUnsaved(() => dirty);
 
 const reset = (next: Form, name: string | null) => (
-  (form = next), (editing = name), (saved = JSON.stringify(next))
+  (form = next),
+  (editing = name),
+  (saved = JSON.stringify(next))
 );
 
 // Пустая строка — нет умолчания; для number и boolean приводим к типу поля.
@@ -90,9 +89,7 @@ const _DEFAULT = {
 const defaultValue = () =>
   form.defaultValue === ''
     ? null
-    : (_DEFAULT[form.type as keyof typeof _DEFAULT] ?? _DEFAULT._)(
-        form.defaultValue
-      );
+    : (_DEFAULT[form.type as keyof typeof _DEFAULT] ?? _DEFAULT._)(form.defaultValue);
 
 const options = $derived(
   form.options
@@ -126,9 +123,7 @@ $effect(() => {
     wanted !== null &&
     (field
       ? editing !== field.name && edit(field)
-      : wanted === '' &&
-        editing !== null &&
-        (reset(_blank(), null), void focusName()))
+      : wanted === '' && editing !== null && (reset(_blank(), null), void focusName()))
   );
 });
 
@@ -147,20 +142,14 @@ const showProblem = (error: unknown): void =>
   ((field) =>
     field
       ? ((problem = { field, text: describe(error) }),
-        void tick().then(() =>
-          document.querySelector<HTMLElement>(`#${field}`)?.focus()
-        ))
-      : failed(error))(
-    isApiError(error) ? _FIELD_ERRORS[error.code] : undefined
-  );
+        void tick().then(() => document.querySelector<HTMLElement>(`#${field}`)?.focus()))
+      : failed(error))(isApiError(error) ? _FIELD_ERRORS[error.code] : undefined);
 
 const invalid = (field: string): 'true' | undefined =>
   problem?.field === field ? 'true' : undefined;
 
 // Новое поле с занятым именем затёрло бы описание существующего: предлагаем открыть его.
-const taken = $derived(
-  editing === null && fields.some((_) => _.name === form.name.trim())
-);
+const taken = $derived(editing === null && fields.some((_) => _.name === form.name.trim()));
 
 // Проверка формы — своя: ошибка у поля текстом подсказки, а не «пузырём» браузера.
 const _INVALID: Readonly<Record<string, string>> = {
@@ -172,9 +161,7 @@ const valid = (): boolean =>
   ((bad) =>
     bad === null ||
     ((problem = bad),
-    void tick().then(() =>
-      document.querySelector<HTMLElement>(`#${bad.field}`)?.focus()
-    ),
+    void tick().then(() => document.querySelector<HTMLElement>(`#${bad.field}`)?.focus()),
     false))(formElement ? invalidField(formElement, _INVALID) : null);
 
 const save = (event: SubmitEvent) => (
@@ -207,9 +194,7 @@ const save = (event: SubmitEvent) => (
 );
 
 const focusName = () =>
-  tick().then(() =>
-    document.querySelector<HTMLElement>('#field-name')?.focus()
-  );
+  tick().then(() => document.querySelector<HTMLElement>('#field-name')?.focus());
 
 const startNew = () =>
   (formElement
@@ -265,162 +250,235 @@ const remove = (name: string) =>
 
 {#snippet actions()}
   {#if editing}
-    <button type="button" class="icon danger" aria-label={`${t('fields.remove')}: ${editing}`} title={t('fields.remove')} onclick={() => remove(editing!)}>{@html icons.trash}</button>
+    <button
+      type="button"
+      class="icon danger"
+      aria-label={`${t('fields.remove')}: ${editing}`}
+      title={t('fields.remove')}
+      onclick={() => remove(editing!)}>{@html icons.trash}</button
+    >
   {/if}
   <!-- Неактивная кнопка не отправляет форму: иначе браузер счёл бы поля «тронутыми» и окрасил их. -->
-  <button type="submit" form="field-form" class="primary" aria-disabled={!dirty || taken} onclick={(e) => void ((!dirty || taken) && e.preventDefault())} aria-keyshortcuts="Control+S" title={dirty ? `${t('common.unsaved')} · ${t('common.ctrl')}+S` : `${t('common.ctrl')}+S`}>
-    {#if dirty}<span class="dirty" aria-hidden="true"></span>{/if}{t('fields.save')}{#if dirty}<span class="sr-only">: {t('common.unsaved')}</span>{/if}
+  <button
+    type="submit"
+    form="field-form"
+    class="primary"
+    aria-disabled={!dirty || taken}
+    onclick={(e) => void ((!dirty || taken) && e.preventDefault())}
+    aria-keyshortcuts="Control+S"
+    title={dirty ? `${t('common.unsaved')} · ${t('common.ctrl')}+S` : `${t('common.ctrl')}+S`}
+  >
+    {#if dirty}<span class="dirty" aria-hidden="true"></span>{/if}{t('fields.save')}{#if dirty}<span
+        class="sr-only">: {t('common.unsaved')}</span
+      >{/if}
   </button>
 {/snippet}
 
-<PageHeader title={t('fields.title')} crumbs={[{ label: t('nav.elements'), href: resolve('/(app)/elements') }]} {actions} sticky />
+<PageHeader
+  title={t('fields.title')}
+  crumbs={[{ label: t('nav.elements'), href: resolve('/(app)/elements') }]}
+  {actions}
+  sticky
+/>
 <div class="page">
-<LoadState load={loading}>
-  <form class="panel editor" novalidate onsubmit={save} oninput={() => (problem = null)} id="field-form" bind:this={formElement}>
-    <div class="editor-head">
-      <h2>{editing ? `${t('fields.editing')} ${editing}` : t('fields.new')}</h2>
-      {#if editing}
-        <button type="button" onclick={startNew}>{@html icons.plus}{t('fields.new')}</button>
-      {/if}
-    </div>
-    <section class="form-section">
-      <header>
-        <h2>{t('fields.sectionWhat')}</h2>
-        <p>{t('fields.sectionWhatHint')}</p>
-      </header>
-      <div class="fields">
-        <div class="fields-2">
-          <label>
-            <span>{t('fields.name')}<span class="required" aria-hidden="true"> *</span></span>
-            <input
-              id="field-name"
-              class="code"
-              required
-              pattern="[a-z][A-Za-z0-9]*"
-              title={t('fields.nameHint')}
-              readonly={editing !== null}
-              aria-invalid={taken || invalid('field-name') ? 'true' : undefined}
-              aria-describedby="name-help"
-              bind:value={form.name}
-            />
-            {#if taken}
-              <small id="name-help" class="field-error">{t('fields.taken')} <a href={`${resolve('/(app)/fields')}?name=${form.name.trim()}`}>{t('elements.openExisting')}</a></small>
-            {:else if invalid('field-name')}
-              <small id="name-help" class="field-error">{problem?.text}</small>
-            {:else}
-              <small id="name-help">{editing ? t('fields.nameLocked') : t('fields.nameHint')}</small>
-            {/if}
-          </label>
-          <label>{t('fields.label')}<input bind:value={form.label} /><small>{t('fields.labelHint')}</small></label>
-        </div>
-        <div class="fields-2">
-          <label>
-            {t('fields.type')}
-            <select bind:value={form.type}>{#each Object.entries(_TYPES) as entry (entry[0])}<option value={entry[0]}>{t(entry[1])}</option>{/each}</select>
-          </label>
-          {#if form.type === 'select'}
+  <LoadState load={loading}>
+    <form
+      class="panel editor"
+      novalidate
+      onsubmit={save}
+      oninput={() => (problem = null)}
+      id="field-form"
+      bind:this={formElement}
+    >
+      <div class="editor-head">
+        <h2>{editing ? `${t('fields.editing')} ${editing}` : t('fields.new')}</h2>
+        {#if editing}
+          <button type="button" onclick={startNew}>{@html icons.plus}{t('fields.new')}</button>
+        {/if}
+      </div>
+      <section class="form-section">
+        <header>
+          <h2>{t('fields.sectionWhat')}</h2>
+          <p>{t('fields.sectionWhatHint')}</p>
+        </header>
+        <div class="fields">
+          <div class="fields-2">
             <label>
-              <span>{t('fields.options')}<span class="required" aria-hidden="true"> *</span></span>
-              <input id="field-options" required bind:value={form.options} aria-invalid={invalid('field-options')} aria-describedby="options-help" />
-              {#if invalid('field-options')}<small id="options-help" class="field-error">{problem?.text}</small>{:else}<small id="options-help">{t('fields.optionsHint')}</small>{/if}
+              <span>{t('fields.name')}<span class="required" aria-hidden="true"> *</span></span>
+              <input
+                id="field-name"
+                class="code"
+                required
+                pattern="[a-z][A-Za-z0-9]*"
+                title={t('fields.nameHint')}
+                readonly={editing !== null}
+                aria-invalid={taken || invalid('field-name') ? 'true' : undefined}
+                aria-describedby="name-help"
+                bind:value={form.name}
+              />
+              {#if taken}
+                <small id="name-help" class="field-error"
+                  >{t('fields.taken')}
+                  <a href={`${resolve('/(app)/fields')}?name=${form.name.trim()}`}
+                    >{t('elements.openExisting')}</a
+                  ></small
+                >
+              {:else if invalid('field-name')}
+                <small id="name-help" class="field-error">{problem?.text}</small>
+              {:else}
+                <small id="name-help"
+                  >{editing ? t('fields.nameLocked') : t('fields.nameHint')}</small
+                >
+              {/if}
             </label>
-          {/if}
+            <label
+              >{t('fields.label')}<input bind:value={form.label} /><small
+                >{t('fields.labelHint')}</small
+              ></label
+            >
+          </div>
+          <div class="fields-2">
+            <label>
+              {t('fields.type')}
+              <select bind:value={form.type}
+                >{#each Object.entries(_TYPES) as entry (entry[0])}<option value={entry[0]}
+                    >{t(entry[1])}</option
+                  >{/each}</select
+              >
+            </label>
+            {#if form.type === 'select'}
+              <label>
+                <span>{t('fields.options')}<span class="required" aria-hidden="true"> *</span></span
+                >
+                <input
+                  id="field-options"
+                  required
+                  bind:value={form.options}
+                  aria-invalid={invalid('field-options')}
+                  aria-describedby="options-help"
+                />
+                {#if invalid('field-options')}<small id="options-help" class="field-error"
+                    >{problem?.text}</small
+                  >{:else}<small id="options-help">{t('fields.optionsHint')}</small>{/if}
+              </label>
+            {/if}
+          </div>
         </div>
-      </div>
-    </section>
-    <section class="form-section">
-      <header>
-        <h2>{t('fields.sectionValue')}</h2>
-        <p>{t('fields.sectionValueHint')}</p>
-      </header>
-      <div class="fields">
-        <label class="narrow">
-          {t('fields.default')}
-          {#if form.type === 'boolean'}
-            <select id="field-default" bind:value={form.defaultValue} aria-invalid={invalid('field-default')}>
-              <option value="">—</option>
-              <option value="true">{t('common.yes')}</option>
-              <option value="false">{t('common.no')}</option>
-            </select>
-          {:else if form.type === 'select'}
-            <select id="field-default" bind:value={form.defaultValue} aria-invalid={invalid('field-default')}>
-              <option value="">—</option>
-              {#each options as option (option)}<option value={option}>{option}</option>{/each}
-            </select>
-          {:else}
-            <input id="field-default" type={form.type === 'number' ? 'number' : form.type === 'date' ? 'date' : 'text'} step="any" bind:value={form.defaultValue} aria-invalid={invalid('field-default')} />
-          {/if}
-          {#if invalid('field-default')}<small class="field-error">{problem?.text}</small>{/if}
-        </label>
-        <label class="option">
-          <input type="checkbox" bind:checked={form.inherit} />
-          <span><strong>{t('fields.inherit')}</strong><small class="help">{t('fields.inheritHint')}</small></span>
-        </label>
-      </div>
-    </section>
-    <section class="form-section">
-      <header>
-        <h2 id="templates-label">{t('fields.templates')}</h2>
-        <p>{t('fields.templatesHint')}</p>
-      </header>
-      <div class="fields templates" role="group" aria-labelledby="templates-label">
-        {#each templates as name (name)}
-          <label class="check"><input type="checkbox" value={name} bind:group={form.templates} /><code>{name}</code></label>
-        {/each}
-        {#if form.templates.length === 0}<small class="no-templates">{t('fields.noTemplates')}</small>{/if}
-      </div>
-    </section>
-  </form>
-</LoadState>
+      </section>
+      <section class="form-section">
+        <header>
+          <h2>{t('fields.sectionValue')}</h2>
+          <p>{t('fields.sectionValueHint')}</p>
+        </header>
+        <div class="fields">
+          <label class="narrow">
+            {t('fields.default')}
+            {#if form.type === 'boolean'}
+              <select
+                id="field-default"
+                bind:value={form.defaultValue}
+                aria-invalid={invalid('field-default')}
+              >
+                <option value="">—</option>
+                <option value="true">{t('common.yes')}</option>
+                <option value="false">{t('common.no')}</option>
+              </select>
+            {:else if form.type === 'select'}
+              <select
+                id="field-default"
+                bind:value={form.defaultValue}
+                aria-invalid={invalid('field-default')}
+              >
+                <option value="">—</option>
+                {#each options as option (option)}<option value={option}>{option}</option>{/each}
+              </select>
+            {:else}
+              <input
+                id="field-default"
+                type={form.type === 'number' ? 'number' : form.type === 'date' ? 'date' : 'text'}
+                step="any"
+                bind:value={form.defaultValue}
+                aria-invalid={invalid('field-default')}
+              />
+            {/if}
+            {#if invalid('field-default')}<small class="field-error">{problem?.text}</small>{/if}
+          </label>
+          <label class="option">
+            <input type="checkbox" bind:checked={form.inherit} />
+            <span
+              ><strong>{t('fields.inherit')}</strong><small class="help"
+                >{t('fields.inheritHint')}</small
+              ></span
+            >
+          </label>
+        </div>
+      </section>
+      <section class="form-section">
+        <header>
+          <h2 id="templates-label">{t('fields.templates')}</h2>
+          <p>{t('fields.templatesHint')}</p>
+        </header>
+        <div class="fields templates" role="group" aria-labelledby="templates-label">
+          {#each templates as name (name)}
+            <label class="check"
+              ><input type="checkbox" value={name} bind:group={form.templates} /><code>{name}</code
+              ></label
+            >
+          {/each}
+          {#if form.templates.length === 0}<small class="no-templates"
+              >{t('fields.noTemplates')}</small
+            >{/if}
+        </div>
+      </section>
+    </form>
+  </LoadState>
 </div>
 
 <style>
-  .page {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
-    max-width: 72rem;
-  }
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  max-width: 72rem;
+}
 
-  .dirty {
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 50%;
-    background: var(--mark);
-  }
+.dirty {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--mark);
+}
 
-  .editor-head {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 1rem;
-  }
+.editor-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
 
+.no-templates {
+  flex-basis: 100%;
+  color: var(--warn);
+}
 
-  .no-templates {
-    flex-basis: 100%;
-    color: var(--warn);
-  }
+.templates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-content: start;
+}
 
-  .templates {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.5rem;
-    align-content: start;
-  }
+.editor {
+  gap: 0;
+}
 
+.editor-head h2 {
+  font-size: 1.125rem;
+}
 
-  .editor {
-    gap: 0;
-  }
-
-  .editor-head h2 {
-    font-size: 1.125rem;
-  }
-
-  .narrow {
-    max-width: 18rem;
-  }
+.narrow {
+  max-width: 18rem;
+}
 </style>

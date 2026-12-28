@@ -7,7 +7,7 @@ import {
 import type { FeeEntry, MoneyEntry } from '../domain/person.ts';
 import type { MoneyStore } from '../domain/ports.ts';
 import type { Parts } from '../domain/setup.ts';
-import { type SpendRow, sortedParts } from '../domain/spend.ts';
+import { sortedParts, type SpendRow } from '../domain/spend.ts';
 import type { Statement, StatementFees } from '../domain/statements.ts';
 
 type RateRow = {

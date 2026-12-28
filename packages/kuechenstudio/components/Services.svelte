@@ -39,71 +39,71 @@ const list = $derived(
 {/if}
 
 <style>
-  .services {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
-    gap: 1.25rem;
-    max-width: none;
-    margin: 0 0 4rem;
-    padding: 0;
-    list-style: none;
-  }
+.services {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+  gap: 1.25rem;
+  max-width: none;
+  margin: 0 0 4rem;
+  padding: 0;
+  list-style: none;
+}
 
-  .services > li::before {
-    display: none;
-  }
+.services > li::before {
+  display: none;
+}
 
-  li {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.875rem;
-    align-items: flex-start;
-    margin: 0;
-    padding: 1.25rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius);
-    background: #ffffff;
-  }
+li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  align-items: flex-start;
+  margin: 0;
+  padding: 1.25rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius);
+  background: #ffffff;
+}
 
-  li:has(a:hover) {
-    border-color: var(--accent-line);
-  }
+li:has(a:hover) {
+  border-color: var(--accent-line);
+}
 
-  .circle {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 3.25rem;
-    height: 3.25rem;
-    border-radius: 50%;
-    background: var(--slate);
-    color: #ffffff;
-  }
+.circle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: var(--slate);
+  color: #ffffff;
+}
 
-  .circle :global(.icon) {
-    width: 2.125rem;
-    height: 2.125rem;
-    stroke-width: 1.6;
-  }
+.circle :global(.icon) {
+  width: 2.125rem;
+  height: 2.125rem;
+  stroke-width: 1.6;
+}
 
-  a {
-    font-family: var(--display);
-    font-size: 1.1875rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
+a {
+  font-family: var(--display);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
 
-  /* Die ganze Kachel ist klickbar; der Titel ist der Link. */
-  a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
+/* Die ganze Kachel ist klickbar; der Titel ist der Link. */
+a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
 
-  p {
-    margin: 0.25rem 0 0;
-    color: var(--ink-2);
-    font-size: 0.9375rem;
-  }
+p {
+  margin: 0.25rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
 </style>

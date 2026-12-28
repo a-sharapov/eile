@@ -53,20 +53,20 @@ import {
   changesOf,
   findItem,
   type ItemChange,
-  type ItemRef,
   itemLog,
+  type ItemRef,
   parseRef,
   readSet,
   removeItem,
+  saveItem,
   type Sender,
+  setLog,
   type Setup,
   type SetupAuthor,
   type SetupGroup,
   type SetupHolds,
   type SetupItem,
   type SetupLogDraft,
-  saveItem,
-  setLog,
 } from '../domain/setup.ts';
 import {
   type IntakeDay,
@@ -86,7 +86,7 @@ import {
   REPORT_PEOPLE_FIELDS,
 } from './people.ts';
 import { defineQuality } from './quality.ts';
-import { queryCursor, type UtcQuery, utcPeriod } from './query.ts';
+import { queryCursor, utcPeriod, type UtcQuery } from './query.ts';
 import { defineReports } from './reports.ts';
 import { defineSets } from './sets.ts';
 import { defineSummaries } from './summaries.ts';
@@ -316,7 +316,10 @@ export var defineAnalyticsService = ({
         }),
       // Удалённый отправитель уносит свои ключи: их список перечитывается.
       (_) => (
-        (cached = null), (ring = null), _.events.forEach(bus.publish), _.changes
+        (cached = null),
+        (ring = null),
+        _.events.forEach(bus.publish),
+        _.changes
       )
     )();
 
@@ -550,7 +553,9 @@ export var defineAnalyticsService = ({
     siteName,
     // Набор записан: снимок настройки и ключи — заново (отправители могли появиться), события — в шину.
     applied: (events) => (
-      (cached = null), (ring = null), events.forEach(bus.publish)
+      (cached = null),
+      (ring = null),
+      events.forEach(bus.publish)
     ),
   });
 

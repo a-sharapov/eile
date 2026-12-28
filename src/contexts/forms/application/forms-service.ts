@@ -41,9 +41,9 @@ import type {
 import {
   challengeText,
   NO_SCRIPT_FIELD,
+  parseSolution,
   PROOF_FIELD,
   type ProofCheck,
-  parseSolution,
 } from '../domain/proof.ts';
 import {
   assertLabels,
@@ -65,8 +65,8 @@ import {
   fromVisitor,
   parseUtm,
   resolveSource,
-  SOURCES,
   type SourceContext,
+  SOURCES,
   utmOf,
   utmText,
 } from '../domain/sources.ts';
@@ -327,7 +327,8 @@ export var defineFormsService = ({
       cached && cached.revision === form.revision
         ? cached.fields
         : ((fields) => (
-            parsed.set(form.name, { revision: form.revision, fields }), fields
+            parsed.set(form.name, { revision: form.revision, fields }),
+            fields
           ))(markup.fields(form.source)))(parsed.get(form.name));
 
   const find = (name: string): Form | null =>
@@ -1070,7 +1071,9 @@ export var defineFormsService = ({
       const all = forms.list();
       // Файлы и доставки вебхука уходят вместе со своими заявками.
       return ((removed) => (
-        files.removeOrphans(), webhooks.removeOrphans(), removed
+        files.removeOrphans(),
+        webhooks.removeOrphans(),
+        removed
       ))(
         all.reduce(
           (sum, form) =>

@@ -1,7 +1,7 @@
 import type { Brand } from '../../../shared/kernel/brand.ts';
 import {
-  type Changed,
   chain,
+  type Changed,
   changed,
 } from '../../../shared/kernel/changed.ts';
 import { fail } from '../../../shared/kernel/errors.ts';

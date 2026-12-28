@@ -38,7 +38,50 @@ export var statsMigrations: readonly Migration[] = [
       ) WITHOUT ROWID;
     `,
   },
+  {
+    id: 'stats/002_replay',
+    sql: `
+      CREATE TABLE stats_replay_pages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        visit TEXT NOT NULL,
+        position INTEGER NOT NULL,
+        day TEXT NOT NULL,
+        started INTEGER NOT NULL,
+        path TEXT NOT NULL,
+        layout TEXT NOT NULL,
+        width INTEGER NOT NULL,
+        height INTEGER NOT NULL,
+        duration INTEGER NOT NULL DEFAULT 0,
+        clicks INTEGER NOT NULL DEFAULT 0,
+        depth INTEGER NOT NULL DEFAULT 0,
+        points INTEGER NOT NULL DEFAULT 0,
+        UNIQUE (visit, position)
+      );
+      CREATE INDEX stats_replay_days ON stats_replay_pages(day DESC, started DESC, visit DESC);
+      CREATE INDEX stats_replay_map ON stats_replay_pages(path, layout, id DESC, day, clicks);
+      CREATE TABLE stats_replay_parts (
+        id INTEGER PRIMARY KEY,
+        page INTEGER NOT NULL REFERENCES stats_replay_pages(id) ON DELETE CASCADE,
+        batch INTEGER NOT NULL,
+        width INTEGER NOT NULL,
+        height INTEGER NOT NULL,
+        full_width INTEGER NOT NULL,
+        full_height INTEGER NOT NULL,
+        duration INTEGER NOT NULL,
+        data BLOB NOT NULL,
+        UNIQUE(page, batch)
+      );
+    `,
+  },
 ];
 
-/** Посетители дня — этого сервера: без соли из его памяти их хэши ничего не значат. */
-export var STATS_SERVER_TABLES: readonly string[] = ['stats_visitors'];
+export var REPLAY_TABLES = [
+  'stats_replay_parts',
+  'stats_replay_pages',
+] as const;
+
+/** На сервере остаются посетители дня и записи действий. В копии уходят только сводки и настройки. */
+export var STATS_SERVER_TABLES: readonly string[] = [
+  'stats_visitors',
+  ...REPLAY_TABLES,
+];

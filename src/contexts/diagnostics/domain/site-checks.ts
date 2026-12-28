@@ -1,5 +1,5 @@
 import { attempt } from '../../../shared/kernel/errors.ts';
-import { type Finding, type FindingItem, finding } from './diagnostics.ts';
+import { type Finding, finding, type FindingItem } from './diagnostics.ts';
 import { type CheckTexts, type SiteFindingId, TITLE_LIMIT } from './texts.ts';
 
 /** Страница глазами диагностики: черновики и корзина тоже — на них ведут ссылки. */
@@ -141,19 +141,19 @@ const _canonical = (path: string): string =>
       : `/${segments.join('/')}`)(path.split('/').filter(Boolean));
 
 export var linksOf = (text: string): LinkRef[] => [
-  ...[...text.matchAll(_ID)].map(
-    (_): LinkRef => ({ kind: 'id', id: Number(_[1]), raw: _[0] })
-  ),
+  ...[...text.matchAll(_ID)].map((_): LinkRef => ({
+    kind: 'id',
+    id: Number(_[1]),
+    raw: _[0],
+  })),
   ...[...text.matchAll(_HREF)]
     .map((_) => (_[1] ?? _[2] ?? '').trim())
     .filter((_) => _.startsWith('/') && !_SKIP.test(_))
-    .map(
-      (raw): LinkRef => ({
-        kind: 'path',
-        path: _canonical(_decoded(raw.replace(/[?#].*$/, ''))),
-        raw,
-      })
-    ),
+    .map((raw): LinkRef => ({
+      kind: 'path',
+      path: _canonical(_decoded(raw.replace(/[?#].*$/, ''))),
+      raw,
+    })),
 ];
 
 /** Что стоит за адресом: страница, файл, переадресация или ничего. */

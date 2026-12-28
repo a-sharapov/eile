@@ -8,10 +8,7 @@ let {
   prevLabel = 'Назад',
   nextLabel = 'Вперёд',
 }: {
-  items?: (
-    | { kind: 'page'; number: number; url: string; current: boolean }
-    | { kind: 'gap' }
-  )[];
+  items?: ({ kind: 'page'; number: number; url: string; current: boolean } | { kind: 'gap' })[];
   prev?: string | null;
   next?: string | null;
   label?: string;
@@ -41,54 +38,54 @@ let {
 {/if}
 
 <style>
-  .pager {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-block: 2rem;
-  }
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-block: 2rem;
+}
 
-  ul {
-    display: flex;
-    gap: 0.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
+ul {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-  .number,
-  .step {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 2.5rem;
-    min-height: 2.5rem;
-    padding: 0 0.75rem;
-    border-radius: var(--t-radius, 0.375rem);
-    color: var(--t-text, #1d2430);
-    text-decoration: none;
-  }
+.number,
+.step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  border-radius: var(--t-radius, 0.375rem);
+  color: var(--t-text, #1d2430);
+  text-decoration: none;
+}
 
-  a:hover {
-    background: var(--t-hover, #f1f4f8);
-  }
+a:hover {
+  background: var(--t-hover, #f1f4f8);
+}
 
-  a:focus-visible {
-    outline: 0.125rem solid var(--t-accent, #2f6fde);
-    outline-offset: 0.125rem;
-  }
+a:focus-visible {
+  outline: 0.125rem solid var(--t-accent, #2f6fde);
+  outline-offset: 0.125rem;
+}
 
-  [aria-current] {
-    background: var(--t-accent, #2f6fde);
-    color: var(--t-on-accent, #fff);
-    font-weight: 600;
-  }
+[aria-current] {
+  background: var(--t-accent, #2f6fde);
+  color: var(--t-on-accent, #fff);
+  font-weight: 600;
+}
 
-  .gap {
-    min-width: 1.5rem;
-    color: var(--t-muted, #5b6472);
-    text-align: center;
-  }
+.gap {
+  min-width: 1.5rem;
+  color: var(--t-muted, #5b6472);
+  text-align: center;
+}
 </style>

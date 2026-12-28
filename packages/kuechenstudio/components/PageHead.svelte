@@ -31,23 +31,23 @@ let {
 </div>
 
 <style>
-  .head {
-    padding: clamp(3rem, 2rem + 3.5vw, 5.5rem) 0 clamp(2.75rem, 2rem + 2.5vw, 4.5rem);
-    background: var(--mist);
-  }
+.head {
+  padding: clamp(3rem, 2rem + 3.5vw, 5.5rem) 0 clamp(2.75rem, 2rem + 2.5vw, 4.5rem);
+  background: var(--mist);
+}
 
-  h1 {
-    max-width: 22ch;
-    margin: 0;
-    font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem);
-    line-height: 1.06;
-  }
+h1 {
+  max-width: 22ch;
+  margin: 0;
+  font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem);
+  line-height: 1.06;
+}
 
-  .lead {
-    max-width: 40rem;
-    margin: 0;
-    color: var(--ink-2);
-    font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
-    line-height: 1.55;
-  }
+.lead {
+  max-width: 40rem;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
+  line-height: 1.55;
+}
 </style>

@@ -9,9 +9,9 @@ import {
 import { importWordPress, type WpReport } from '../wp-import/import.ts';
 import { parseMediaSource } from '../wp-import/media.ts';
 import { siteFromDump, siteFromWxr, type WpSite } from '../wp-import/source.ts';
-import { type Context, cliError } from './context.ts';
+import { cliError, type Context } from './context.ts';
 import type { Language } from './language.ts';
-import { type Paint, padEnd } from './paint.ts';
+import { padEnd, type Paint } from './paint.ts';
 import { PROGRAM } from './program.ts';
 import { onSnapshot } from './redirects.ts';
 

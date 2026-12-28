@@ -76,16 +76,11 @@ const rotate = () =>
   }).then(
     (yes): unknown =>
       yes &&
-      api
-        .send<OffsiteStatus>('POST', '/upkeep/offsite/key')
-        .then(accept)
-        .then(undefined, failed)
+      api.send<OffsiteStatus>('POST', '/upkeep/offsite/key').then(accept).then(undefined, failed)
   );
 
 const copy = (text: string) =>
-  navigator.clipboard
-    .writeText(text)
-    .then(() => notify(t('offsite.recoveryCopied')), failed);
+  navigator.clipboard.writeText(text).then(() => notify(t('offsite.recoveryCopied')), failed);
 </script>
 
 <form novalidate onsubmit={save}>
@@ -101,49 +96,113 @@ const copy = (text: string) =>
           <p class="help">{t('offsite.recoveryBody')}</p>
           <div class="secret">
             <code>{recovery}</code>
-            <button type="button" class="icon" aria-label={t('offsite.recoveryCopy')} title={t('offsite.recoveryCopy')} onclick={() => copy(recovery!)}>{@html icons.copy}</button>
+            <button
+              type="button"
+              class="icon"
+              aria-label={t('offsite.recoveryCopy')}
+              title={t('offsite.recoveryCopy')}
+              onclick={() => copy(recovery!)}>{@html icons.copy}</button
+            >
           </div>
           <p class="help">{t('offsite.recoveryUse')}</p>
           <div class="row">
-            <button type="button" class="button primary" onclick={() => (recovery = null)}>{t('offsite.recoveryDone')}</button>
+            <button type="button" class="button primary" onclick={() => (recovery = null)}
+              >{t('offsite.recoveryDone')}</button
+            >
           </div>
         </div>
       {/if}
       <label class="option">
         <input type="checkbox" bind:checked={form.enabled} />
-        <span><strong>{t('offsite.enabled')}</strong><small class="help">{t(scheduled ? 'offsite.enabledHint' : 'offsite.noSchedule')}</small></span>
+        <span
+          ><strong>{t('offsite.enabled')}</strong><small class="help"
+            >{t(scheduled ? 'offsite.enabledHint' : 'offsite.noSchedule')}</small
+          ></span
+        >
       </label>
       <label>
         {t('offsite.endpoint')}
-        <input class="code" bind:value={form.endpoint} placeholder="https://fra1.digitaloceanspaces.com" spellcheck="false" autocomplete="off" />
+        <input
+          class="code"
+          bind:value={form.endpoint}
+          placeholder="https://fra1.digitaloceanspaces.com"
+          spellcheck="false"
+          autocomplete="off"
+        />
         <small>{t('offsite.endpointHint')}</small>
       </label>
       <div class="fields-2">
         <label>
-          <span>{t('offsite.bucket')}{#if form.enabled}<span class="required" aria-hidden="true"> *</span>{/if}</span>
-          <input class="code" bind:value={form.bucket} required={form.enabled} spellcheck="false" autocomplete="off" />
+          <span
+            >{t('offsite.bucket')}{#if form.enabled}<span class="required" aria-hidden="true">
+                *</span
+              >{/if}</span
+          >
+          <input
+            class="code"
+            bind:value={form.bucket}
+            required={form.enabled}
+            spellcheck="false"
+            autocomplete="off"
+          />
         </label>
         <label>
           {t('offsite.region')}
-          <input class="code" bind:value={form.region} placeholder="fra1" spellcheck="false" autocomplete="off" />
+          <input
+            class="code"
+            bind:value={form.region}
+            placeholder="fra1"
+            spellcheck="false"
+            autocomplete="off"
+          />
           <small>{t('offsite.regionHint')}</small>
         </label>
       </div>
       <div class="fields-2">
         <label>
-          <span>{t('offsite.accessKey')}{#if form.enabled}<span class="required" aria-hidden="true"> *</span>{/if}</span>
-          <input class="code" bind:value={form.accessKey} required={form.enabled} spellcheck="false" autocomplete="off" />
+          <span
+            >{t('offsite.accessKey')}{#if form.enabled}<span class="required" aria-hidden="true">
+                *</span
+              >{/if}</span
+          >
+          <input
+            class="code"
+            bind:value={form.accessKey}
+            required={form.enabled}
+            spellcheck="false"
+            autocomplete="off"
+          />
         </label>
         <label>
-          <span id="offsite-secret-label">{t('offsite.secret')}{#if form.enabled && !status.hasSecret}<span class="required" aria-hidden="true"> *</span>{/if}</span>
-          <PasswordInput id="offsite-secret" labelledby="offsite-secret-label" class="code" autocomplete="new-password" bind:value={secret} placeholder={status.hasSecret ? t('offsite.secretSaved') : ''} />
+          <span id="offsite-secret-label"
+            >{t('offsite.secret')}{#if form.enabled && !status.hasSecret}<span
+                class="required"
+                aria-hidden="true"
+              >
+                *</span
+              >{/if}</span
+          >
+          <PasswordInput
+            id="offsite-secret"
+            labelledby="offsite-secret-label"
+            class="code"
+            autocomplete="new-password"
+            bind:value={secret}
+            placeholder={status.hasSecret ? t('offsite.secretSaved') : ''}
+          />
         </label>
       </div>
       <small class="help">{t('offsite.secretHint')}</small>
       <div class="fields-2">
         <label>
           {t('offsite.prefix')}
-          <input class="code" bind:value={form.prefix} placeholder="my-site" spellcheck="false" autocomplete="off" />
+          <input
+            class="code"
+            bind:value={form.prefix}
+            placeholder="my-site"
+            spellcheck="false"
+            autocomplete="off"
+          />
           <small>{t('offsite.prefixHint')}</small>
         </label>
         <label>
@@ -154,16 +213,25 @@ const copy = (text: string) =>
       </div>
       <label class="option">
         <input type="checkbox" bind:checked={form.virtualHosted} />
-        <span><strong>{t('offsite.virtualHosted')}</strong><small class="help">{t('offsite.virtualHostedHint')}</small></span>
+        <span
+          ><strong>{t('offsite.virtualHosted')}</strong><small class="help"
+            >{t('offsite.virtualHostedHint')}</small
+          ></span
+        >
       </label>
       <div class="row">
         <button class="button primary" aria-disabled={busy}>{t('offsite.save')}</button>
-        <button type="button" class="button" aria-disabled={checking} onclick={test}>{t(checking ? 'offsite.checking' : 'offsite.check')}</button>
+        <button type="button" class="button" aria-disabled={checking} onclick={test}
+          >{t(checking ? 'offsite.checking' : 'offsite.check')}</button
+        >
       </div>
       {#if check}<p class={check.ok ? 'ok' : 'field-error'} role="status">{check.text}</p>{/if}
       {#if status.failure}
         <p class="failure" role="status">
-          <strong>{t('offsite.failed')}</strong> · <time datetime={status.failure.at} title={moment(status.failure.at)}>{ago(status.failure.at)}</time><br />
+          <strong>{t('offsite.failed')}</strong> ·
+          <time datetime={status.failure.at} title={moment(status.failure.at)}
+            >{ago(status.failure.at)}</time
+          ><br />
           <span class="code">{status.failure.message}</span>
         </p>
       {/if}
@@ -171,7 +239,9 @@ const copy = (text: string) =>
         <dt>{t('offsite.last')}</dt>
         <dd>
           {#if status.last}
-            <time datetime={status.last.at} title={moment(status.last.at)}>{ago(status.last.at)}</time>
+            <time datetime={status.last.at} title={moment(status.last.at)}
+              >{ago(status.last.at)}</time
+            >
             · <span class="code">{status.last.name}</span> · {fileSize(status.last.size)}
           {:else}
             <span class="muted">{t('offsite.never')}</span>
@@ -180,7 +250,10 @@ const copy = (text: string) =>
         <dt>{t('offsite.key')}</dt>
         <dd>
           {#if status.keyId}
-            <span class="code">{status.keyId}</span>{#if status.keyCreatedAt}{' · '}{t('offsite.keyCreated', { when: moment(status.keyCreatedAt) })}{/if}
+            <span class="code">{status.keyId}</span>{#if status.keyCreatedAt}{' · '}{t(
+                'offsite.keyCreated',
+                { when: moment(status.keyCreatedAt) }
+              )}{/if}
             <button type="button" class="link" onclick={rotate}>{t('offsite.rotate')}</button>
           {:else}
             <span class="muted">{t('offsite.keyNone')}</span>
@@ -192,97 +265,97 @@ const copy = (text: string) =>
 </form>
 
 <style>
-  form {
-    display: contents;
-  }
+form {
+  display: contents;
+}
 
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
 
-  .recovery {
-    display: grid;
-    gap: 0.5rem;
-    padding: 0.875rem 1rem;
-    border: 0.0625rem solid color-mix(in oklab, var(--accent) 45%, var(--line));
-    border-radius: var(--radius-l);
-    background: var(--sunken);
-  }
+.recovery {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem;
+  border: 0.0625rem solid color-mix(in oklab, var(--accent) 45%, var(--line));
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+}
 
-  .recovery p {
-    margin: 0;
-  }
+.recovery p {
+  margin: 0;
+}
 
-  .secret {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    min-width: 0;
-  }
+.secret {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+}
 
-  .secret code {
-    flex: 1;
-    min-width: 0;
-    font-size: 0.9375rem;
-    letter-spacing: 0.02em;
-    overflow-wrap: anywhere;
-    user-select: all;
-  }
+.secret code {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9375rem;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
 
+.facts {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) 1fr;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0.875rem 1rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  font-size: 0.875rem;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  min-width: 0;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.facts .link {
+  margin-left: 0.5rem;
+}
+
+.ok {
+  margin: 0;
+  color: var(--ok);
+  font-size: 0.875rem;
+}
+
+.failure {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border: 0.0625rem solid color-mix(in oklab, var(--danger) 45%, var(--line));
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+@media (width < 40rem) {
   .facts {
-    display: grid;
-    grid-template-columns: minmax(8rem, max-content) 1fr;
-    gap: 0.5rem 1.25rem;
-    margin: 0;
-    padding: 0.875rem 1rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--surface);
-    font-size: 0.875rem;
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
   }
 
-  .facts dt {
-    color: var(--muted);
+  .facts dd + dt {
+    margin-top: 0.5rem;
   }
-
-  .facts dd {
-    min-width: 0;
-    margin: 0;
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
-  }
-
-  .facts .link {
-    margin-left: 0.5rem;
-  }
-
-  .ok {
-    margin: 0;
-    color: var(--ok);
-    font-size: 0.875rem;
-  }
-
-  .failure {
-    margin: 0;
-    padding: 0.6rem 0.8rem;
-    border: 0.0625rem solid color-mix(in oklab, var(--danger) 45%, var(--line));
-    border-radius: var(--radius);
-    background: var(--danger-soft);
-    color: var(--danger);
-    font-size: 0.875rem;
-    overflow-wrap: anywhere;
-  }
-
-  @media (width < 40rem) {
-    .facts {
-      grid-template-columns: 1fr;
-      gap: 0.15rem;
-    }
-
-    .facts dd + dt {
-      margin-top: 0.5rem;
-    }
-  }
+}
 </style>

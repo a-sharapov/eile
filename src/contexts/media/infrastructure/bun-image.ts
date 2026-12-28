@@ -1,7 +1,7 @@
 import { fail } from '../../../shared/kernel/errors.ts';
 import type { ImageSize } from '../domain/image-size.ts';
 import type { ImageResizer } from '../domain/ports.ts';
-import { VARIANT_QUALITY, type Variant } from '../domain/variants.ts';
+import { type Variant, VARIANT_QUALITY } from '../domain/variants.ts';
 
 // Поворот EXIF Bun.Image применяет сам (autoOrient), до уменьшения: размеры в плане — уже повёрнутые.
 const _check = (data: Uint8Array, source: ImageSize): Promise<Uint8Array> =>

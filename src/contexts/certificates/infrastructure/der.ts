@@ -4,7 +4,8 @@
 const _concat = (parts: readonly Uint8Array[]): Uint8Array =>
   parts.reduce<{ bytes: Uint8Array; at: number }>(
     (acc, part) => (
-      acc.bytes.set(part, acc.at), { ...acc, at: acc.at + part.length }
+      acc.bytes.set(part, acc.at),
+      { ...acc, at: acc.at + part.length }
     ),
     {
       bytes: new Uint8Array(parts.reduce((sum, _) => sum + _.length, 0)),

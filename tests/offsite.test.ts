@@ -1,6 +1,6 @@
 import { Database } from 'bun:sqlite';
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { type App, createApp } from '../src/app.ts';
@@ -398,8 +398,9 @@ describe('восстановление из хранилища', () => {
   beforeAll(async () => {
     clear();
     source = siteWith();
-    recovery = source.app.upkeep.offsite.configure(storage({ prefix: 'g' }))
-      .recoveryKey!;
+    recovery = source.app.upkeep.offsite.configure(
+      storage({ prefix: 'g' })
+    ).recoveryKey!;
     await source.app.content.pages.create({
       title: 'Только в копии',
       template: 'Minimal',
@@ -439,12 +440,12 @@ describe('восстановление из хранилища', () => {
 
   it('без ключа восстановления и терминала — понятный отказ; чужой ключ — с обоими отпечатками', async () => {
     const target = join(dir, 'nokey.db');
-    expect(
+    await expect(
       RUN.restore!(context(['--remote', 'latest', '--db', target], env()))
     ).rejects.toThrow('ключ восстановления');
     const other = newBackupKey();
     const { recoveryKeyOf } = await import('../src/platform/seal.ts');
-    expect(
+    await expect(
       RUN.restore!(
         context(['--remote', 'latest', '--db', target], {
           ...env(),

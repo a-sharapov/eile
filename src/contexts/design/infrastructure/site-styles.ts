@@ -1,11 +1,11 @@
 import { attempt } from '../../../shared/kernel/errors.ts';
 import { pipe } from '../../../shared/kernel/pipe.ts';
+import type { ElementRepository } from '../domain/element-repository.ts';
 import {
   COMPONENT_IMPORT_PREFIX,
   type ElementKind,
   type ElementName,
 } from '../domain/element.ts';
-import type { ElementRepository } from '../domain/element-repository.ts';
 import { ASSETS_PREFIX } from './client-runtime.ts';
 import type { CompiledView, ServerCompiler } from './svelte-compiler.ts';
 import { isScoped, type ViewStyle } from './svelte-styles.ts';

@@ -1,7 +1,7 @@
 import {
   type Check,
-  type FindingItem,
   finding,
+  type FindingItem,
 } from './contexts/diagnostics/index.ts';
 import type { MediaService } from './contexts/media/index.ts';
 import type { ManagerLanguage } from './shared/kernel/manager-language.ts';

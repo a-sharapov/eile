@@ -7,8 +7,8 @@ import {
   spoolBody,
 } from '../../../platform/body.ts';
 import {
-  type FormPart,
   fieldText,
+  type FormPart,
   parseMultipart,
 } from '../../../platform/multipart.ts';
 import {
@@ -16,7 +16,6 @@ import {
   domainError,
   fail,
   isDomainError,
-  type SourcePoint,
 } from '../../../shared/kernel/errors.ts';
 import {
   type ManagerLanguage,
@@ -76,7 +75,7 @@ import {
 import type { RedirectsService } from '../../redirects/index.ts';
 import type { Review } from '../../review/index.ts';
 import type { SiteService, SiteSettings } from '../../site/index.ts';
-import type { StatsService } from '../../stats/index.ts';
+import type { Stats } from '../../stats/index.ts';
 import type { UpkeepService } from '../../upkeep/index.ts';
 import type { ActivityLog, PageAction } from '../domain/activity.ts';
 import {
@@ -88,6 +87,7 @@ import { inertType, isHtmlType } from '../domain/content-policy.ts';
 import { sanitizeHtml } from '../infrastructure/html-sanitizer.ts';
 import type { ToolRequest } from './agent-tools.ts';
 import { type AnalyticsApi, analyticsApi } from './analytics-api.ts';
+import { replayApi } from './replay-api.ts';
 import { API_HEADERS, apiError, json } from './responses.ts';
 import { type Operations, reviewApi } from './review-api.ts';
 import {
@@ -148,7 +148,8 @@ export type ManagerServices = {
   /** Правила переадресации сайта. */
   readonly redirects: RedirectsService;
   /** Статистика посещений: отчёт и настройки счёта. */
-  readonly stats: Pick<StatsService, 'report' | 'settings'>;
+  readonly stats: Pick<Stats, 'report' | 'settings' | 'replays'>;
+  readonly replayFrame: (path: string) => Promise<string | null>;
   /** Ссылки предпросмотра и проверка правок агентов. */
   readonly review: Review;
   /** Аналитика клиентского пути: настройка, отправители, люди, журнал событий, загрузка файла. */
@@ -191,6 +192,7 @@ export type Context = {
   readonly client: string;
   readonly params: Readonly<Record<string, string>>;
   readonly user: UserView | null;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- У каждого маршрута свой формат и проверка входного JSON.
   readonly body: () => Promise<any>;
   /** Тело одним буфером в пределах потолка маршрута; у маршрутов с файлами — единственная копия тела. */
   readonly bytes: () => Promise<Uint8Array>;
@@ -564,11 +566,15 @@ const _HUMAN_SETTINGS: readonly (keyof SiteSettings)[] = [
 ];
 
 export var sessionToken = (request: Request): string | null =>
-  (request.headers.get('cookie') ?? '')
-    .split(';')
-    .map((_) => _.trim())
-    .find((_) => _.startsWith(`${_cookieName(request)}=`))
-    ?.slice(_cookieName(request).length + 1) ?? null;
+  ((cookies) =>
+    cookies?.includes(SESSION_COOKIE)
+      ? ((prefix) =>
+          cookies
+            .split(';')
+            .map((_) => _.trim())
+            .find((_) => _.startsWith(prefix))
+            ?.slice(prefix.length) ?? null)(`${_cookieName(request)}=`)
+      : null)(request.headers.get('cookie'));
 
 // Битая %-последовательность в пути — ошибка запроса, а не сбой сервера.
 const _decoded = (part: string): string =>
@@ -585,9 +591,7 @@ const _match = (
   const actual = path.split('/');
   const rest = expected.at(-1)?.startsWith('*') ?? false;
   return (
-    rest
-      ? actual.length < expected.length
-      : expected.length !== actual.length
+    rest ? actual.length < expected.length : expected.length !== actual.length
   )
     ? null
     : expected.reduce<Record<string, string> | null>(
@@ -663,6 +667,7 @@ const _routes = (
     redirects,
     diagnostics,
     stats,
+    replayFrame,
     review,
     analytics,
     version,
@@ -682,8 +687,7 @@ const _routes = (
     ((params) => ({
       form: params.get('form') || undefined,
       status: (params.get('status') || undefined) as
-        | SubmissionStatus
-        | undefined,
+        SubmissionStatus | undefined,
       unread: params.get('unread') === '1',
       text: params.get('q')?.trim() || undefined,
       before: Number(params.get('before')) || undefined,
@@ -1801,7 +1805,8 @@ const _routes = (
       // Повторный вызов вебхука — тоже администратору, не всякому, кто читает заявки.
       'inbox.delete',
       ({ params }) => (
-        forms.webhooks.retry(Number(params.id)), _json(200, { resent: 1 })
+        forms.webhooks.retry(Number(params.id)),
+        _json(200, { resent: 1 })
       ),
     ],
     ['GET', '/forms', 'inbox.read', () => _json(200, forms.forms.list())],
@@ -1947,7 +1952,8 @@ const _routes = (
               .then(
                 () => backup.restoreFile(temp),
                 (error) => (
-                  rmSync(temp, { force: true }), Promise.reject(error)
+                  rmSync(temp, { force: true }),
+                  Promise.reject(error)
                 )
               )
               .then((report) => _json(200, report)))(tempPath())
@@ -2018,9 +2024,23 @@ const _routes = (
       'PUT',
       '/stats/settings',
       'site.edit',
-      ({ body }) =>
-        body().then((_) => _json(200, stats.settings.save(_ ?? {}))),
+      ({ body, agent }) =>
+        body().then((_) =>
+          agent &&
+          Object.keys(_ ?? {}).some(
+            (key) =>
+              key.startsWith('replay') ||
+              (key === 'enabled' && stats.settings.get().replay)
+          )
+            ? _error(
+                403,
+                'identity.session_required',
+                'Sign in to change recording settings'
+              )
+            : _json(200, stats.settings.save(_ ?? {}))
+        ),
     ],
+    ...replayApi(stats.replays, replayFrame),
     [
       'GET',
       '/diagnostics',
@@ -2085,7 +2105,8 @@ const _routes = (
       ({ body }) =>
         body().then(
           (_) => (
-            content.pages.forgetOldPath(String(_?.path ?? '')), _json(200, {})
+            content.pages.forgetOldPath(String(_?.path ?? '')),
+            _json(200, {})
           )
         ),
     ],
@@ -2103,7 +2124,8 @@ const _routes = (
       '/redirects/:id',
       'site.edit',
       ({ params }) => (
-        redirects.rules.remove(Number(params.id)), _json(200, {})
+        redirects.rules.remove(Number(params.id)),
+        _json(200, {})
       ),
     ],
     ['DELETE', '/cache', 'site.edit', () => _json(200, pageCache.clear())],
@@ -2206,7 +2228,8 @@ const _routes = (
       '/notify/outbox/:id/retry',
       'site.edit',
       ({ params }) => (
-        notify.outbox.retry(Number(params.id)), _json(200, { ok: true })
+        notify.outbox.retry(Number(params.id)),
+        _json(200, { ok: true })
       ),
     ],
     [
@@ -2588,7 +2611,8 @@ const _routes = (
       '/tokens/:id',
       'user',
       ({ user, params }) => (
-        identity.apiTokens.revoke(user!.id, Number(params.id)), _json(200, {})
+        identity.apiTokens.revoke(user!.id, Number(params.id)),
+        _json(200, {})
       ),
     ],
     [
@@ -2646,7 +2670,8 @@ const _routes = (
       '/users/:id',
       'users.manage',
       ({ params }) => (
-        identity.users.remove(Number(params.id)), _json(200, {})
+        identity.users.remove(Number(params.id)),
+        _json(200, {})
       ),
     ],
     ...reviewing.routes(() => site.settings.get().siteUrl),
@@ -2794,7 +2819,8 @@ export var defineManagerApi = (services: ApiServices) => {
               : _error(403, 'identity.forbidden', 'Not allowed for your role')
           )
         : session === null &&
-            _SESSION_ONLY.has(`${found.route[0]} ${found.route[1]}`)
+            (found.route[1].startsWith('/stats/replay') ||
+              _SESSION_ONLY.has(`${found.route[0]} ${found.route[1]}`))
           ? Promise.resolve(
               _error(
                 403,

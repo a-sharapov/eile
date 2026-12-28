@@ -10,10 +10,10 @@ import { REPOSITORY } from '../product.ts';
 import {
   applyScaffold,
   clearWelcome,
-  SCAFFOLDS,
-  SCAFFOLDS_EN,
   type Scaffold,
   type ScaffoldReport,
+  SCAFFOLDS,
+  SCAFFOLDS_EN,
   scaffoldsFor,
   untouched,
   WELCOME,
@@ -27,15 +27,15 @@ import {
   type PackageCheck,
   type PackageOrigin,
   packageSource,
-  type SourceDeps,
   scaffoldPackage,
+  type SourceDeps,
 } from '../scaffolds/package/index.ts';
 import { attempt, isDomainError } from '../shared/kernel/errors.ts';
 import type { Problem } from '../workspace/index.ts';
 import type { Options } from './args.ts';
-import { type Context, cliError } from './context.ts';
+import { cliError, type Context } from './context.ts';
 import type { Language } from './language.ts';
-import { type Paint, padEnd } from './paint.ts';
+import { padEnd, type Paint } from './paint.ts';
 import { named, PROGRAM } from './program.ts';
 import { VERSION } from './version.ts';
 

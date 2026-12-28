@@ -1,4 +1,5 @@
 <script lang="ts">
+import { page } from '$app/state';
 import { untrack } from 'svelte';
 import { api } from '#lib/api.ts';
 import { moment } from '#lib/format.ts';
@@ -16,7 +17,6 @@ import type {
   SetupView,
 } from '#lib/types.ts';
 import LoadState from '#lib/ui/LoadState.svelte';
-import { page } from '$app/state';
 import Mark from '../Mark.svelte';
 import { conditionText, partName, partsText, stepName } from '../names.ts';
 import { checkName } from '../quality/quality.ts';
@@ -28,9 +28,7 @@ let { setup }: { setup: SetupView } = $props();
 
 // Журнал настройки (кто, когда, что было и что стало) и журнал удалений (когда, чем, сколько — без
 // псевдонимов). Вид и страница — в адресе: ?tab=log&kind=erasures&before=…
-const kind = $derived(
-  page.url.searchParams.get('kind') === 'erasures' ? 'erasures' : 'setup'
-);
+const kind = $derived(page.url.searchParams.get('kind') === 'erasures' ? 'erasures' : 'setup');
 const before = $derived(page.url.searchParams.get('before') ?? '');
 
 let setupPage = $state<LogPage<SetupLogEntry> | null>(null);
@@ -76,11 +74,7 @@ const _ACTIONS: Readonly<Record<SetupLogEntry['action'], MessageKey>> = {
 
 const actionOf = (entry: SetupLogEntry): string =>
   entry.item === 'key'
-    ? t(
-        entry.action === 'created'
-          ? 'setupLog.keyIssued'
-          : 'setupLog.keyRevoked'
-      )
+    ? t(entry.action === 'created' ? 'setupLog.keyIssued' : 'setupLog.keyRevoked')
     : t(_ACTIONS[entry.action] ?? 'setupLog.changed');
 
 type Json = Readonly<Record<string, unknown>> | null;
@@ -114,8 +108,7 @@ const _READABLE: Readonly<Record<string, (value: unknown) => string | null>> = {
 };
 
 const shownField = (field: string, value: unknown): string =>
-  (value === null || value === undefined ? null : _READABLE[field]?.(value)) ??
-  shown(value);
+  (value === null || value === undefined ? null : _READABLE[field]?.(value)) ?? shown(value);
 
 const _QUIET = new Set(['archivedAt', 'createdAt', 'updatedAt', 'usedAt']);
 
@@ -123,11 +116,7 @@ const _QUIET = new Set(['archivedAt', 'createdAt', 'updatedAt', 'usedAt']);
 const diffOf = (entry: SetupLogEntry) =>
   ((was, now) =>
     [...new Set([...Object.keys(was ?? {}), ...Object.keys(now ?? {})])]
-      .filter(
-        (_) =>
-          !_QUIET.has(_) &&
-          JSON.stringify(was?.[_]) !== JSON.stringify(now?.[_])
-      )
+      .filter((_) => !_QUIET.has(_) && JSON.stringify(was?.[_]) !== JSON.stringify(now?.[_]))
       .map((_) => ({
         field: _,
         from: shownField(_, was?.[_]),
@@ -137,16 +126,14 @@ const diffOf = (entry: SetupLogEntry) =>
 
 // Курс и строка расхода — словами: «Курс PLN с 1 июн. 2026 г.: 0,2300 EUR», «Расход за октябрь 2026 г. ·
 // Источник: Instagram: 0,00 €»; правка — «было → стало».
-const _MONEY: Readonly<
-  Record<string, (record: Readonly<Record<string, unknown>>) => string>
-> = {
+const _MONEY: Readonly<Record<string, (record: Readonly<Record<string, unknown>>) => string>> = {
   rate: (_) =>
     t('setupLog.rateSummary', {
       currency: String(_.currency),
-      day: new Date(`${String(_.day)}T00:00:00Z`).toLocaleDateString(
-        currentLanguage(),
-        { timeZone: 'UTC', dateStyle: 'medium' }
-      ),
+      day: new Date(`${String(_.day)}T00:00:00Z`).toLocaleDateString(currentLanguage(), {
+        timeZone: 'UTC',
+        dateStyle: 'medium',
+      }),
       rate: rateText(String(_.rate), currentLanguage()),
       base: String(_.base),
     }),
@@ -166,11 +153,7 @@ const moneyOf = (entry: SetupLogEntry): string | null =>
       : [was, now]
           .filter((_): _ is Readonly<Record<string, unknown>> => _ !== null)
           .map(summary)
-          .join(' → '))(
-    _MONEY[entry.item],
-    entry.before as Json,
-    entry.after as Json
-  );
+          .join(' → '))(_MONEY[entry.item], entry.before as Json, entry.after as Json);
 
 // Кратко о строке, где «было — стало» не нужно: название элемента, подпись ключа, что изменил набор, снятие.
 const summaryOf = (entry: SetupLogEntry): string =>
@@ -206,8 +189,17 @@ const _ORIGINS: Readonly<Record<ErasureEntry['origin'], MessageKey>> = {
 <div class="list">
   <header class="intro">
     <div class="segmented" role="group" aria-label={t('setupLog.kind')}>
-      <button type="button" aria-pressed={kind === 'setup'} onclick={() => setQuery({ kind: null, before: null })}>{t('setupLog.kindSetup')}</button>
-      <button type="button" aria-pressed={kind === 'erasures'} onclick={() => setQuery({ kind: 'erasures', before: null })}>{t('setupLog.kindErasures')}</button>
+      <button
+        type="button"
+        aria-pressed={kind === 'setup'}
+        onclick={() => setQuery({ kind: null, before: null })}>{t('setupLog.kindSetup')}</button
+      >
+      <button
+        type="button"
+        aria-pressed={kind === 'erasures'}
+        onclick={() => setQuery({ kind: 'erasures', before: null })}
+        >{t('setupLog.kindErasures')}</button
+      >
     </div>
     <p>{t(kind === 'erasures' ? 'setupLog.erasuresHint' : 'setupLog.setupHint')}</p>
   </header>
@@ -216,28 +208,55 @@ const _ORIGINS: Readonly<Record<ErasureEntry['origin'], MessageKey>> = {
     {#if current}
       {#if current.entries.length === 0}
         <div class="none">
-          <p>{before ? t('setupLog.noOlder') : t(kind === 'erasures' ? 'setupLog.noErasures' : 'setupLog.empty')}</p>
-          {#if before}<button type="button" onclick={() => setQuery({ before: null })}>{t('eventLog.newest')}</button>{/if}
+          <p>
+            {before
+              ? t('setupLog.noOlder')
+              : t(kind === 'erasures' ? 'setupLog.noErasures' : 'setupLog.empty')}
+          </p>
+          {#if before}<button type="button" onclick={() => setQuery({ before: null })}
+              >{t('eventLog.newest')}</button
+            >{/if}
         </div>
       {:else if kind === 'setup' && setupPage}
         <div class="scroll frame">
           <table>
-            <thead><tr><th scope="col">{t('intake.at')}</th><th scope="col">{t('setupLog.who')}</th><th scope="col">{t('setupLog.what')}</th><th scope="col">{t('setupLog.action')}</th><th scope="col">{t('setupLog.details')}</th></tr></thead>
+            <thead
+              ><tr
+                ><th scope="col">{t('intake.at')}</th><th scope="col">{t('setupLog.who')}</th><th
+                  scope="col">{t('setupLog.what')}</th
+                ><th scope="col">{t('setupLog.action')}</th><th scope="col"
+                  >{t('setupLog.details')}</th
+                ></tr
+              ></thead
+            >
             <tbody>
               {#each setupPage.entries as entry (entry.id)}
                 {@const words = moneyOf(entry)}
                 {@const diff = entry.action === 'changed' && words === null ? diffOf(entry) : []}
                 <tr>
                   <td class="at">{moment(entry.at)}</td>
-                  <td>{#if entry.author}{entry.author.name} {#if entry.author.agent}<Mark tone="accent">{t('setupLog.agent')}</Mark>{/if}{:else}<span class="muted">{t('setupLog.nobody')}</span>{/if}</td>
-                  <td class="what">{t(_ITEMS[entry.item] ?? 'setupLog.itemSet')} {#if entry.key && entry.item !== 'settings'}<code class="muted">{entry.key}</code>{/if}</td>
+                  <td
+                    >{#if entry.author}{entry.author.name}
+                      {#if entry.author.agent}<Mark tone="accent">{t('setupLog.agent')}</Mark
+                        >{/if}{:else}<span class="muted">{t('setupLog.nobody')}</span>{/if}</td
+                  >
+                  <td class="what"
+                    >{t(_ITEMS[entry.item] ?? 'setupLog.itemSet')}
+                    {#if entry.key && entry.item !== 'settings'}<code class="muted"
+                        >{entry.key}</code
+                      >{/if}</td
+                  >
                   <td>{actionOf(entry)}</td>
                   <td class="details">
                     {#if diff.length > 0}
                       <ul>
                         {#each diff as change (change.field)}
                           {#if change.list}
-                            <li class="list"><code>{change.field}</code><span>{t('setupLog.was', { value: change.from })}</span><span>{t('setupLog.became', { value: change.to })}</span></li>
+                            <li class="list">
+                              <code>{change.field}</code><span
+                                >{t('setupLog.was', { value: change.from })}</span
+                              ><span>{t('setupLog.became', { value: change.to })}</span>
+                            </li>
                           {:else}
                             <li><code>{change.field}</code>: {change.from} → {change.to}</li>
                           {/if}
@@ -255,12 +274,24 @@ const _ORIGINS: Readonly<Record<ErasureEntry['origin'], MessageKey>> = {
       {:else if erasurePage}
         <div class="scroll frame">
           <table>
-            <thead><tr><th scope="col">{t('intake.at')}</th><th scope="col">{t('setupLog.origin')}</th><th scope="col">{t('setupLog.moment')}</th><th scope="col" class="num">{t('setupLog.events')}</th><th scope="col" class="num">{t('setupLog.people')}</th><th scope="col">{t('setupLog.mark')}</th></tr></thead>
+            <thead
+              ><tr
+                ><th scope="col">{t('intake.at')}</th><th scope="col">{t('setupLog.origin')}</th><th
+                  scope="col">{t('setupLog.moment')}</th
+                ><th scope="col" class="num">{t('setupLog.events')}</th><th scope="col" class="num"
+                  >{t('setupLog.people')}</th
+                ><th scope="col">{t('setupLog.mark')}</th></tr
+              ></thead
+            >
             <tbody>
               {#each erasurePage.entries as entry (entry.id)}
                 <tr>
                   <td class="at">{moment(entry.at)}</td>
-                  <td class="what">{t(_ORIGINS[entry.origin])} {#if entry.sender}<code class="muted">{entry.sender}</code>{/if} {#if entry.userName}<span class="muted">{entry.userName}</span>{/if}</td>
+                  <td class="what"
+                    >{t(_ORIGINS[entry.origin])}
+                    {#if entry.sender}<code class="muted">{entry.sender}</code>{/if}
+                    {#if entry.userName}<span class="muted">{entry.userName}</span>{/if}</td
+                  >
                   <td class="at">{moment(entry.before)}</td>
                   <td class="num">{number(entry.events)}</td>
                   <td class="num">{number(entry.people)}</td>
@@ -273,8 +304,14 @@ const _ORIGINS: Readonly<Record<ErasureEntry['origin'], MessageKey>> = {
       {/if}
       {#if before || current.next !== null}
         <nav class="steps" aria-label={t('eventLog.pages')}>
-          {#if before}<button type="button" onclick={() => setQuery({ before: null })}>{t('eventLog.newest')}</button>{/if}
-          {#if current.next !== null}<button type="button" onclick={() => setQuery({ before: String(current!.next) }, true)}>{t('eventLog.older')}{@html icons.chevron}</button>{/if}
+          {#if before}<button type="button" onclick={() => setQuery({ before: null })}
+              >{t('eventLog.newest')}</button
+            >{/if}
+          {#if current.next !== null}<button
+              type="button"
+              onclick={() => setQuery({ before: String(current!.next) }, true)}
+              >{t('eventLog.older')}{@html icons.chevron}</button
+            >{/if}
         </nav>
       {/if}
     {/if}
@@ -282,130 +319,132 @@ const _ORIGINS: Readonly<Record<ErasureEntry['origin'], MessageKey>> = {
 </div>
 
 <style>
-  .list {
-    display: grid;
-    gap: 1rem;
-    min-width: 0;
-  }
+.list {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
 
-  .intro {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.5rem;
-    align-items: center;
-  }
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+}
 
-  .intro p {
-    flex: 1 1 20rem;
-    max-width: 46rem;
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.875rem;
-    text-wrap: pretty;
-  }
+.intro p {
+  flex: 1 1 20rem;
+  max-width: 46rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
 
-  .segmented {
-    display: inline-flex;
-    gap: 0.125rem;
-    padding: 0.1875rem;
-    border-radius: calc(var(--radius) + 0.1875rem);
-    background: var(--hover);
-  }
+.segmented {
+  display: inline-flex;
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  border-radius: calc(var(--radius) + 0.1875rem);
+  background: var(--hover);
+}
 
-  .segmented button {
-    min-height: 2rem;
-    padding: 0 0.75rem;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    color: var(--muted);
-    font-size: 0.875rem;
-    font-weight: 550;
-  }
+.segmented button {
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 550;
+}
 
-  .segmented button:hover:not([aria-pressed='true']) {
-    background: var(--hover);
-    color: var(--text);
-  }
+.segmented button:hover:not([aria-pressed='true']) {
+  background: var(--hover);
+  color: var(--text);
+}
 
-  .segmented [aria-pressed='true'] {
-    background: var(--selected);
-    box-shadow: var(--shadow-s), 0 0 0 0.0625rem var(--line);
-    color: var(--text);
-    font-weight: 600;
-  }
+.segmented [aria-pressed='true'] {
+  background: var(--selected);
+  box-shadow:
+    var(--shadow-s),
+    0 0 0 0.0625rem var(--line);
+  color: var(--text);
+  font-weight: 600;
+}
 
-  .scroll {
-    overflow-x: auto;
-    /* Свой блок отсчёта: подписи только для читалки (.sr-only) в шапке таблицы прокручиваются вместе с ней, а не
+.scroll {
+  overflow-x: auto;
+  /* Свой блок отсчёта: подписи только для читалки (.sr-only) в шапке таблицы прокручиваются вместе с ней, а не
        расширяют страницу на узком экране. */
-    position: relative;
-  }
+  position: relative;
+}
 
-  table {
-    min-width: 52rem;
-  }
+table {
+  min-width: 52rem;
+}
 
-  th,
-  td {
-    padding: 0.5rem 0.8rem;
-    font-size: 0.875rem;
-    vertical-align: top;
-  }
+th,
+td {
+  padding: 0.5rem 0.8rem;
+  font-size: 0.875rem;
+  vertical-align: top;
+}
 
-  .at {
-    white-space: nowrap;
-  }
+.at {
+  white-space: nowrap;
+}
 
-  .num {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 
-  .what {
-    min-width: 12rem;
-  }
+.what {
+  min-width: 12rem;
+}
 
-  .details {
-    min-width: 14rem;
-    max-width: 28rem;
-    overflow-wrap: break-word;
-  }
+.details {
+  min-width: 14rem;
+  max-width: 28rem;
+  overflow-wrap: break-word;
+}
 
-  .details ul {
-    display: grid;
-    gap: 0.2rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
+.details ul {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-  .details .list {
-    display: grid;
-    gap: 0.1rem;
-  }
+.details .list {
+  display: grid;
+  gap: 0.1rem;
+}
 
-  .steps {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    justify-content: flex-end;
-  }
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
 
-  .steps :global(svg) {
-    width: 1rem;
-    height: 1rem;
-  }
+.steps :global(svg) {
+  width: 1rem;
+  height: 1rem;
+}
 
-  .none {
-    display: grid;
-    gap: 0.75rem;
-    justify-items: start;
-    padding: 1rem 0;
-  }
+.none {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  padding: 1rem 0;
+}
 
-  .none p {
-    margin: 0;
-    color: var(--muted);
-  }
+.none p {
+  margin: 0;
+  color: var(--muted);
+}
 </style>

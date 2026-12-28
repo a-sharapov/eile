@@ -1,7 +1,7 @@
 import type { Brand } from '../../../shared/kernel/brand.ts';
 import { type Changed, changed } from '../../../shared/kernel/changed.ts';
 import { fail } from '../../../shared/kernel/errors.ts';
-import { PROOF_DEFAULTS, type ProofLevel, parseProofLevel } from './proof.ts';
+import { parseProofLevel, PROOF_DEFAULTS, type ProofLevel } from './proof.ts';
 import { parseWebhookUrl } from './webhook.ts';
 
 /** Имя формы латиницей: в теге `[#Form:callback]` и в адресе приёма. */

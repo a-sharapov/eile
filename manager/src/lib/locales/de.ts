@@ -1949,12 +1949,110 @@ export var messages: Dictionary['messages'] = {
   'stats.reached': 'Erreicht',
   'stats.base': 'Besucher',
   'settings.tabStats': 'Statistik',
+  'replay.title': 'Sitzungen',
+  'replay.settingsIntro':
+    'Zeigt Wege durch die Website, Klicks, Mausbewegungen und Scrolltiefe. Nur Administratoren haben Zugriff.',
+  'replay.guide': 'Einrichtung und Ausnahmen',
+  'replay.enable': 'Besuche aufzeichnen',
+  'replay.enableHint':
+    'Ein kleines Skript auf öffentlichen Seiten erfasst Positionen, Zeit und Fenstergröße. Texte, Eingaben und Tastenanschläge bleiben außen vor.',
+  'replay.needsStats': 'Aktivieren Sie zuerst die Besucherzählung oben.',
+  'replay.sample': 'Anteil der Besuche, %',
+  'replay.sampleHint': '1 bis 100. Die Auswahl gilt für den gesamten Besuch.',
+  'replay.retention': 'Speicherdauer in Tagen',
+  'replay.retentionHint':
+    '1 bis 30, heute mitgezählt. Beim Verkürzen werden ältere Aufnahmen sofort gelöscht.',
+  'replay.consent': 'Erst nach Einwilligung aufzeichnen',
+  'replay.consentHint':
+    'Ihr Banner muss die Einwilligung auf jeder Seite melden. Ein Codebeispiel steht in der Hilfe.',
+  'replay.privacy':
+    'Geben Sie Speicherdauer und Anteil der Besuche in der Datenschutzerklärung an. Im sessionStorage des Tabs stehen eine zufällige Besuchskennung, die Seitennummer und die Zeit. Der Server erhält Aktionen, Koordinaten, Zeiten sowie Fenster- und Dokumentgröße und ordnet sie dem Seitenpfad ohne Abfrageparameter zu. Wenn eine Einwilligung erforderlich ist, verbinden Sie vor der Aktivierung das Banner.',
+  'replay.open': 'Aufnahmen öffnen',
+  'replay.clear': 'Alle Aufnahmen löschen',
+  'replay.clearTitle': 'Alle Sitzungsaufnahmen löschen?',
+  'replay.clearBody':
+    'Die Heatmaps werden ebenfalls gelöscht. Die Besucherstatistik bleibt erhalten. Dies lässt sich nicht rückgängig machen.',
+  'replay.cleared': 'Aufnahmen und Heatmaps gelöscht',
+  'replay.visits': 'Besuche',
+  'replay.map': 'Heatmap',
+  'replay.mode': 'Berichtsansicht',
+  'replay.today': 'Heute',
+  'replay.allPages': 'Alle Seiten',
+  'replay.allLayouts': 'Alle Breiten',
+  'replay.layout': 'Bildschirm',
+  'replay.start': 'Beginn',
+  'replay.entry': 'Einstiegsseite',
+  'replay.duration': 'Dauer',
+  'replay.clicks': 'Klicks',
+  'replay.moves': 'Bewegung',
+  'replay.depth': 'Scrolltiefe',
+  'replay.pageCount': '{n} Seite|{n} Seiten',
+  'replay.clickCount': '{n} Klick|{n} Klicks',
+  'replay.moveCount': '{n} Mausposition|{n} Mauspositionen',
+  'replay.offTitle': 'Aufzeichnung ist aus',
+  'replay.offText':
+    'Aktivieren Sie Besucherzählung und Aufzeichnung, um Seitenwechsel, Klicks und Scrolltiefe zu sehen.',
+  'replay.paused': 'Neue Besuche werden nicht aufgezeichnet.',
+  'replay.empty': 'Keine Aufnahmen in diesem Zeitraum',
+  'replay.emptyHint':
+    'Wählen Sie einen anderen Zeitraum oder öffnen Sie die Website ohne Anmeldung im Manager. Die ersten Daten kommen nach 15 Sekunden oder beim Verlassen der Seite.',
+  'replay.waiting':
+    'Die Website startet die Aufzeichnung erst nach der Einwilligung.',
+  'replay.noMatch': 'Keine passenden Besuche',
+  'replay.noMatchHint':
+    'Ändern Sie Seite oder Bildschirmbreite. Die Liste enthält Besuche, in denen die Seite an beliebiger Stelle vorkam.',
+  'replay.reset': 'Filter zurücksetzen',
+  'replay.status':
+    'Stichprobe {sample} %. Speicherung bis zu {period}. Zeitzone {zone}.',
+  'replay.maximize': 'Vollbild anzeigen',
+  'replay.minimize': 'Vollbild verlassen',
+  'replay.back': 'Zur Besuchsliste',
+  'replay.recording': 'Sitzungsaufnahme',
+  'replay.play': 'Abspielen',
+  'replay.pause': 'Pause',
+  'replay.seek': 'Wiedergabeposition',
+  'replay.speed': 'Wiedergabegeschwindigkeit',
+  'replay.skipIdle': 'Pausen verkürzen',
+  'replay.route': 'Besuchsverlauf',
+  'replay.pageAt': 'Seite {current} von {total}',
+  'replay.viewMap': 'Heatmap der Seite',
+  'replay.currentVersion':
+    'Aktionen erscheinen auf der heutigen Seite. Das Layout kann sich geändert haben.',
+  'replay.frame': 'Seitenvorschau für {path}',
+  'replay.missing':
+    'Die Seite ist nicht verfügbar. Nur die Positionen sind sichtbar.',
+  'replay.delete': 'Aufnahme löschen',
+  'replay.deleteTitle': 'Diese Aufnahme löschen?',
+  'replay.deleteBody':
+    'Dieser Besuch wird aus den Heatmaps entfernt. Die Besucherstatistik bleibt erhalten.',
+  'replay.deleted': 'Aufnahme gelöscht',
+  'replay.activity': 'Seitenaktivität',
+  'replay.few': 'Wenig',
+  'replay.many': 'Viel',
+  'replay.reach': 'Lesetiefe',
+  'replay.step':
+    'Schritt {step}, {path}. Dauer {duration}. {clicks}. Scrolltiefe {depth} %.',
+  'replay.hotspots': 'Bereiche mit der höchsten Aktivität.',
+  'replay.region':
+    'Von {left} bis {right} % von links und von {top} bis {bottom} % von oben, {count}.',
+  'replay.reachHint':
+    'Anteil der Aufrufe, die diese Tiefe erreicht haben. Zeile wählen, um dorthin zu springen.',
+  'replay.reachAt':
+    'Bei {share} % der Aufrufe wurden {depth} % der Seite erreicht.',
+  'replay.limited':
+    'Die Heatmap zeigt die neuesten Aufrufe bis zur Stichprobengrenze.',
+  'replay.noClicks': 'Noch keine Klicks. Sehen Sie sich die Scrolltiefe an.',
+  'replay.noMoves': 'Keine Mausbewegungen. Touchscreens erfassen Berührungen.',
+  'replay.screenSize': 'Fensterbreite beim Seitenaufruf',
+  'replay.scrollMap': 'Heatmap durchblättern',
+  'replay.showVisits': 'Besuche mit dieser Seite',
+
   'statsSettings.title': 'Besucherstatistik',
   'statsSettings.intro':
     'Gezählt wird auf dem Server, ohne Cookies, localStorage oder Browser-Fingerprints. Adresse und Browser des Besuchers werden mit dem Salt des Tages zu einem kurzen Hash; das Salt liegt nur im Speicher des Servers und verschwindet um Mitternacht samt den Besuchern des Tages.',
   'statsSettings.enabled': 'Besucher zählen',
   'statsSettings.enabledHint':
-    'Auf dem Gerät des Besuchers wird nichts gespeichert oder ausgelesen. Erwähnen Sie die Zählung in der Datenschutzerklärung der Website: ein Muster steht unten.',
+    'Für die reine Zählung wird kein Browserspeicher genutzt. Aktivieren Sie die Aufzeichnung separat.',
   'statsSettings.timeZone': 'Zeitzone des Tages',
   'statsSettings.timeZoneHint':
     'Ein Statistiktag beginnt um Mitternacht in dieser Zeitzone. Leer — die Zeitzone des Servers.',
@@ -4389,6 +4487,8 @@ export var errors: Dictionary['errors'] = {
   'media.invalid_alt': 'Die Beschreibung darf höchstens 500 Zeichen lang sein.',
   'backup.invalid':
     'Das ist keine Sicherung der Website: Nötig ist eine .db- oder JSON-Datei, heruntergeladen unter „Sicherungen“.',
+  'backup.corrupt':
+    'Die Sicherung ist beschädigt oder unvollständig. Wählen Sie eine andere Sicherung.',
   'backup.foreign':
     'Das ist eine SQLite-Datenbank, aber keine Website dieses Systems.',
   'backup.newer':
@@ -4628,6 +4728,12 @@ export var errors: Dictionary['errors'] = {
     'Ein Ziel-Link ist der Anfang einer Adresse ohne Leerzeichen: https://…, /pfad, tel: oder mailto:.',
   'stats.too_many_links': 'Höchstens 20 Ziel-Links.',
   'stats.invalid_retention': 'Unbegrenzt oder 30 bis 3650 Tage aufbewahren.',
+  'stats.invalid_replay_days': 'Die Speicherdauer muss 1 bis 30 Tage betragen.',
+  'stats.invalid_replay_sample':
+    'Wählen Sie für den Anteil eine ganze Zahl von 1 bis 100 %.',
+  'stats.invalid_replay_filter': 'Prüfen Sie Seitenpfad und Bildschirmbreite.',
+  'stats.replay_not_found':
+    'Diese Aufnahme wurde gelöscht oder ist abgelaufen.',
   'stats.invalid_time_zone': 'Eine Zeitzone sieht so aus: Europe/Berlin.',
   'stats.invalid_period':
     'Ein Zeitraum hat bis zu 366 Tage und beginnt vor seinem Ende.',

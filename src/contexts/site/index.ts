@@ -7,11 +7,9 @@ import { defineSettingsRepository } from './infrastructure/sqlite-settings-repos
 export type { SiteService } from './application/site-service.ts';
 export type { CustomSetting, Translation } from './domain/dictionary.ts';
 export type { SiteEvent } from './domain/events.ts';
-export type {
-  PagingCanonical,
-  SiteSettings,
-} from './domain/site-settings.ts';
+export type { PagingCanonical, SiteSettings } from './domain/site-settings.ts';
 export { siteMigrations } from './infrastructure/migrations.ts';
+export { siteSettingsIntact } from './infrastructure/sqlite-settings-repository.ts';
 
 /** Контекст site: настройки, языки и переводы, свои настройки. */
 export var defineSite = ({ db, bus }: { db: Database; bus: EventBus }) =>

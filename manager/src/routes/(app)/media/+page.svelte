@@ -1,4 +1,6 @@
 <script lang="ts">
+import { resolve } from '$app/paths';
+import { page as route } from '$app/state';
 import { tick } from 'svelte';
 import { aiScope, facts } from '#lib/ai.svelte.ts';
 import { api } from '#lib/api.ts';
@@ -23,8 +25,6 @@ import {
   upload,
   uploadFolder,
 } from '#lib/upload.ts';
-import { resolve } from '$app/paths';
-import { page as route } from '$app/state';
 import AltBatch from './AltBatch.svelte';
 
 let files = $state<MediaFile[]>([]);
@@ -68,8 +68,7 @@ const shown = $derived(
   all.filter(
     (_) =>
       (shownFolder === '' || folderOf(_.path) === shownFolder) &&
-      (shownOrigin === '' ||
-        (shownOrigin === 'linked') === Boolean(_.linked)) &&
+      (shownOrigin === '' || (shownOrigin === 'linked') === Boolean(_.linked)) &&
       (shownState === '' ||
         (shownState === 'noAlt'
           ? _.contentType.startsWith('image/') && !_.alt
@@ -79,37 +78,27 @@ const shown = $derived(
 );
 
 const usedLoad = defineLoad(() =>
-  api
-    .get<{ used: string[] }>('/media-used')
-    .then((_) => void (used = new Set(_.used)))
+  api.get<{ used: string[] }>('/media-used').then((_) => void (used = new Set(_.used)))
 );
 
 // Список сменился (загрузка, удаление) — «не используется» считается заново.
 $effect(() => void (files && shownState === 'unused' && usedLoad.retry()));
 
 const described = (saved: readonly MediaFile[]) =>
-  void (files = files.map(
-    (file) => saved.find((_) => _.path === file.path) ?? file
-  ));
+  void (files = files.map((file) => saved.find((_) => _.path === file.path) ?? file));
 // В связанной папке тысячи файлов: плитки идут страницами. Новый поиск или фильтр — с первой страницы.
 const pager = definePager('media');
 const visible = $derived(pageOf(shown, pager));
 
 // Картинки этой страницы списка без описания — их ИИ может описать пачкой.
-const undescribed = $derived(
-  visible.filter((_) => _.contentType.startsWith('image/') && !_.alt)
-);
+const undescribed = $derived(visible.filter((_) => _.contentType.startsWith('image/') && !_.alt));
 const fromStart = () => void (pager.page = 1);
 
 let list = $state<HTMLElement>();
 
 // Сменили страницу внизу списка — его начало снова в кадре.
 const toTop = () =>
-  void (
-    list &&
-    list.getBoundingClientRect().top < 0 &&
-    list.scrollIntoView({ block: 'start' })
-  );
+  void (list && list.getBoundingClientRect().top < 0 && list.scrollIntoView({ block: 'start' }));
 
 // Превью плитки — вариант 480, если он есть: в связанной папке тысячи снимков по сотне КБ и больше.
 const thumbs = $derived(
@@ -135,10 +124,7 @@ const followVariants = (sent: readonly MediaFile[], left = 10): void =>
   void (
     left > 0 &&
     sent.some(
-      (_) =>
-        _RESIZABLE.test(_.contentType) &&
-        (_.width ?? 0) > 480 &&
-        family(_).length === 1
+      (_) => _RESIZABLE.test(_.contentType) && (_.width ?? 0) > 480 && family(_).length === 1
     ) &&
     (follow = setTimeout(
       () =>
@@ -158,9 +144,7 @@ const sendAll = (list: File[]) => (
       (done, file) =>
         done.then((sent) =>
           upload(folder, file).then(
-            (_) => (
-              (progress = { ...progress, done: sent.length + 1 }), [...sent, _]
-            )
+            (_) => ((progress = { ...progress, done: sent.length + 1 }), [...sent, _])
           )
         ),
       Promise.resolve([])
@@ -189,9 +173,7 @@ const drop = (event: DragEvent) => (
 );
 
 const copy = (file: MediaFile) =>
-  navigator.clipboard
-    .writeText(url(file))
-    .then(() => notify(t('media.copied')), failed);
+  navigator.clipboard.writeText(url(file)).then(() => notify(t('media.copied')), failed);
 
 // Файл и его варианты размеров — они есть только у JPEG, PNG и WebP: SVG с той же основой чужих не берёт.
 const family = (file: MediaFile): MediaFile[] =>
@@ -199,9 +181,7 @@ const family = (file: MediaFile): MediaFile[] =>
     ? files.filter(
         (_) =>
           _.path === file.path ||
-          _.path.startsWith(
-            `${file.path.slice(0, file.path.lastIndexOf('.'))}@`
-          )
+          _.path.startsWith(`${file.path.slice(0, file.path.lastIndexOf('.'))}@`)
       )
     : [file];
 
@@ -240,8 +220,7 @@ $effect(() =>
     area: t('aiFacts.media'),
     facts: facts([
       selected && t('aiFacts.file', { path: selected.path }),
-      selected?.width &&
-        t('aiFacts.size', { size: `${selected.width}×${selected.height}` }),
+      selected?.width && t('aiFacts.size', { size: `${selected.width}×${selected.height}` }),
       usage &&
         usage.pages.length > 0 &&
         t('aiFacts.usedOn', {
@@ -260,9 +239,7 @@ const closeDetails = () => {
   const path = selectedPath;
   selectedPath = null;
   void tick().then(() =>
-    document
-      .querySelector<HTMLElement>(`[data-file="${CSS.escape(path ?? '')}"]`)
-      ?.focus()
+    document.querySelector<HTMLElement>(`[data-file="${CSS.escape(path ?? '')}"]`)?.focus()
   );
 };
 
@@ -327,7 +304,12 @@ const remove = (file: MediaFile) =>
 <svelte:head><title>{t('media.title')} — {t('app.name')}</title></svelte:head>
 
 {#snippet actions()}
-  <button type="button" class="primary" aria-disabled={busy} onclick={() => busy || fileInput?.click()}>{@html icons.upload}{t('media.upload')}</button>
+  <button
+    type="button"
+    class="primary"
+    aria-disabled={busy}
+    onclick={() => busy || fileInput?.click()}>{@html icons.upload}{t('media.upload')}</button
+  >
 {/snippet}
 
 <PageHeader title={t('media.title')} crumbs={[{ label: t('nav.media') }]} {actions} />
@@ -336,497 +318,593 @@ const remove = (file: MediaFile) =>
 <div
   class="page"
   ondragover={(e) => (e.preventDefault(), (dragging = true))}
-  ondragleave={(e) => void (!e.currentTarget.contains(e.relatedTarget as Node | null) && (dragging = false))}
+  ondragleave={(e) =>
+    void (!e.currentTarget.contains(e.relatedTarget as Node | null) && (dragging = false))}
   ondrop={drop}
 >
   <div class="upload-bar">
-  <label class="drop" data-dragging={dragging || undefined}>
-    {@html icons.upload}
-    <span>{t('media.drop')}</span>
-    <input
-      bind:this={fileInput}
-      class="sr-only"
-      aria-label={t('media.upload')}
-      aria-describedby="drop-hint"
-      type="file"
-      multiple disabled={busy} onchange={(e) => (send(e.currentTarget.files), (e.currentTarget.value = ''))} />
-  </label>
+    <label class="drop" data-dragging={dragging || undefined}>
+      {@html icons.upload}
+      <span>{t('media.drop')}</span>
+      <input
+        bind:this={fileInput}
+        class="sr-only"
+        aria-label={t('media.upload')}
+        aria-describedby="drop-hint"
+        type="file"
+        multiple
+        disabled={busy}
+        onchange={(e) => (send(e.currentTarget.files), (e.currentTarget.value = ''))}
+      />
+    </label>
     <label class="folder">
       {t('media.folder')}
-      <input class="code" list="media-folders" bind:value={folder} onchange={() => ((folder = folderSlug(folder)), rememberUploadFolder(folder))} title={t('media.folderHint')} aria-describedby="folder-help" />
-      <datalist id="media-folders">{#each folders as name (name)}<option value={name}></option>{/each}</datalist>
+      <input
+        class="code"
+        list="media-folders"
+        bind:value={folder}
+        onchange={() => ((folder = folderSlug(folder)), rememberUploadFolder(folder))}
+        title={t('media.folderHint')}
+        aria-describedby="folder-help"
+      />
+      <datalist id="media-folders"
+        >{#each folders as name (name)}<option value={name}></option>{/each}</datalist
+      >
       <small id="folder-help" class="sr-only">{t('media.folderHint')}</small>
     </label>
   </div>
-    <p id="drop-hint" class="muted drop-hint" aria-live="polite">{busy ? t('media.uploadingOf', { n: Math.min(progress.done + 1, progress.total), total: progress.total }) : `${t('media.into', { folder: folderSlug(folder) || '/' })} ${t('media.variants')}`}</p>
+  <p id="drop-hint" class="muted drop-hint" aria-live="polite">
+    {busy
+      ? t('media.uploadingOf', {
+          n: Math.min(progress.done + 1, progress.total),
+          total: progress.total,
+        })
+      : `${t('media.into', { folder: folderSlug(folder) || '/' })} ${t('media.variants')}`}
+  </p>
 
   <LoadState load={loading}>
-  {#if all.length > 0}
-    <div class="filters">
-      <label class="search">
-        <span class="sr-only">{t('picker.search')}</span>
-        <input type="search" bind:value={query} placeholder={t('picker.search')} oninput={fromStart} />
-      </label>
-      {#if anyLinked}
-        <label class="show-folder">
-          <span class="sr-only">{t('media.origin')}</span>
-          <select bind:value={shownOrigin} onchange={fromStart}>
-            <option value="">{t('media.originAll')}</option>
-            <option value="uploaded">{t('media.originUploaded')}</option>
-            <option value="linked">{t('media.originLinked')}</option>
-          </select>
+    {#if all.length > 0}
+      <div class="filters">
+        <label class="search">
+          <span class="sr-only">{t('picker.search')}</span>
+          <input
+            type="search"
+            bind:value={query}
+            placeholder={t('picker.search')}
+            oninput={fromStart}
+          />
         </label>
-      {/if}
-      <label class="show-folder">
-        <span class="sr-only">{t('media.show')}</span>
-        <select bind:value={shownState} onchange={fromStart}>
-          <option value="">{t('media.showAll')}</option>
-          <option value="noAlt">{t('media.showNoAlt')}</option>
-          <option value="unused">{t('media.showUnused')}</option>
-        </select>
-      </label>
-      {#if folders.length > 1}
-        <label class="show-folder">
-          <span class="sr-only">{t('media.folder')}</span>
-          <select bind:value={shownFolder} onchange={fromStart}>
-            <option value="">{t('picker.allFolders')}</option>
-            {#each folders as name (name)}<option value={name}>{name || '/'}</option>{/each}
-          </select>
-        </label>
-      {/if}
-      <span class="muted count">{shown.length} / {all.length}</span>
-      {#if session.ai && undescribed.length > 0}
-        <button type="button" class="batch" aria-disabled={!session.aiVision} title={session.aiVision ? t('media.altBatchHint') : t('media.altNoVision')} onclick={() => session.aiVision && (batch = true)}>{@html icons.wand}{t('media.altBatchButton', { n: undescribed.length })}</button>
-      {/if}
-    </div>
-    {#if shownState === 'unused'}
-      <p class="muted unused-hint" aria-live="polite">{usedLoad.state.error ?? (used === null ? t('media.loadingUsage') : t('media.unusedHint'))}</p>
-    {/if}
-  {/if}
-
-  <div class="library" data-open={selected ? '' : undefined}>
-    <div class="files" bind:this={list}>
-    {#if all.length === 0}
-      <p class="muted">{t('media.empty')}</p>
-    {:else if shown.length === 0}
-      <p class="muted">{t('picker.nothing')}</p>
-    {:else}
-      <ul class="grid-files">
-        {#each visible as file (file.path)}
-          <li>
-            <button type="button" class="tile" data-file={file.path} aria-pressed={selectedPath === file.path} aria-controls="file-details" onclick={() => select(file)}>
-              <span class="thumb">
-                {#if file.contentType.startsWith('image/')}
-                  <img src={url(thumbOf(file))} alt="" loading="lazy" width={file.width} height={file.height} />
-                {:else}
-                  <span class="type">{@html icons.fileBlank}<span>{file.path.slice(file.path.lastIndexOf('.') + 1)}</span></span>
-                {/if}
-              </span>
-              <span class="path">{file.path}</span>
-              {#if file.linked}<span class="linked" title={t('media.linkedTitle')}>{t('media.linked')}</span>{/if}
-              <span class="muted meta">
-                {size(file.size)}{#if file.width}{' · '}{file.width}×{file.height}{/if}{#if file.contentType.startsWith('image/') && !file.alt}<span class="no-alt">{' · '}{t('media.noAlt')}</span>{/if}
-              </span>
-            </button>
-          </li>
-        {/each}
-      </ul>
-      <Pager {pager} total={shown.length} onpage={toTop} />
-    {/if}
-    </div>
-    {#if selected}
-      <!-- Карточка файла: что это, где стоит, как описан; удалить — отсюда же, зная последствия. -->
-      <aside id="file-details" class="details" aria-labelledby="file-title">
-        <header>
-          <h2 id="file-title">{selected.path.slice(selected.path.lastIndexOf('/') + 1)}</h2>
-          <button type="button" class="ghost icon" aria-label={t('media.closeDetails')} title={t('media.closeDetails')} onclick={closeDetails}>{@html icons.close}</button>
-        </header>
-        <div class="preview">
-          {#if selected.contentType.startsWith('image/')}
-            <img src={url(selected)} alt={selected.alt} width={selected.width} height={selected.height} />
-          {:else}
-            <span class="type">{@html icons.fileBlank}<span>{selected.path.slice(selected.path.lastIndexOf('.') + 1)}</span></span>
-          {/if}
-        </div>
-        <dl class="facts">
-          <dt>{t('media.folder')}</dt><dd class="code">{folderOf(selected.path) || '/'}</dd>
-          <dt>{t('media.size')}</dt><dd>{size(selected.size)}</dd>
-          {#if selected.width}<dt>{t('media.dimensions')}</dt><dd>{selected.width}×{selected.height} px</dd>{/if}
-          <dt>{t('media.type')}</dt><dd>{selected.contentType.split(';')[0]}</dd>
-          {#if variantWidths.length > 0}<dt>{t('media.variantsShort')}</dt><dd>{variantWidths.join(', ')} px, webp</dd>{/if}
-          {#if selected.linked?.file}<dt>{t('media.linkedFrom')}</dt><dd class="code">{selected.linked.prefix}/{selected.linked.file}</dd>{/if}
-        </dl>
-        {#if selected.linked}<p class="muted linked-hint">{t('media.linkedHint')}</p>{/if}
-        {#if selected.contentType.startsWith('image/')}
-          {#key selected.path}
-            <label>
-              {t('media.alt')}
-              <textarea rows="2" value={selected.alt} data-ai-image={selected.path} onchange={(e) => describeFile(selected!, e.currentTarget.value)}></textarea>
-              <small>{t('media.altHint')}</small>
-            </label>
-          {/key}
+        {#if anyLinked}
+          <label class="show-folder">
+            <span class="sr-only">{t('media.origin')}</span>
+            <select bind:value={shownOrigin} onchange={fromStart}>
+              <option value="">{t('media.originAll')}</option>
+              <option value="uploaded">{t('media.originUploaded')}</option>
+              <option value="linked">{t('media.originLinked')}</option>
+            </select>
+          </label>
         {/if}
-        <section class="usage" aria-labelledby="usage-title">
-          <h3 id="usage-title">{t('media.usage')}</h3>
-          {#if usage === null}
-            <p class="muted">{t('common.loading')}</p>
-          {:else if usage.pages.length === 0 && !usage.site}
-            <p class="muted">{t('media.unusedShort')}</p>
-          {:else}
-            <ul>
-              {#if usage.site}<li><a href={resolve('/(app)/settings')}>{t('media.usedBySite')}</a></li>{/if}
-              {#each usage.pages as ref (ref.id)}
-                <li><a href={resolve('/(app)/pages/[id]', { id: String(ref.id) })}>{ref.title}</a>{#if ref.trashed}<span class="muted"> · {t('pages.trashed')}</span>{/if}</li>
-              {/each}
-            </ul>
-          {/if}
-        </section>
-        <div class="details-actions">
-          <button type="button" onclick={() => copy(selected!)}>{@html icons.copy}{t('media.copy')}</button>
-          <a class="button" href={url(selected)} target="_blank" rel="noopener">{@html icons.external}{t('media.openFile')}</a>
-          {#if !selected.linked}
-            <button type="button" class="danger" onclick={() => remove(selected!)}>{@html icons.trash}{t('media.remove')}</button>
-          {/if}
-        </div>
-      </aside>
+        <label class="show-folder">
+          <span class="sr-only">{t('media.show')}</span>
+          <select bind:value={shownState} onchange={fromStart}>
+            <option value="">{t('media.showAll')}</option>
+            <option value="noAlt">{t('media.showNoAlt')}</option>
+            <option value="unused">{t('media.showUnused')}</option>
+          </select>
+        </label>
+        {#if folders.length > 1}
+          <label class="show-folder">
+            <span class="sr-only">{t('media.folder')}</span>
+            <select bind:value={shownFolder} onchange={fromStart}>
+              <option value="">{t('picker.allFolders')}</option>
+              {#each folders as name (name)}<option value={name}>{name || '/'}</option>{/each}
+            </select>
+          </label>
+        {/if}
+        <span class="muted count">{shown.length} / {all.length}</span>
+        {#if session.ai && undescribed.length > 0}
+          <button
+            type="button"
+            class="batch"
+            aria-disabled={!session.aiVision}
+            title={session.aiVision ? t('media.altBatchHint') : t('media.altNoVision')}
+            onclick={() => session.aiVision && (batch = true)}
+            >{@html icons.wand}{t('media.altBatchButton', { n: undescribed.length })}</button
+          >
+        {/if}
+      </div>
+      {#if shownState === 'unused'}
+        <p class="muted unused-hint" aria-live="polite">
+          {usedLoad.state.error ??
+            (used === null ? t('media.loadingUsage') : t('media.unusedHint'))}
+        </p>
+      {/if}
     {/if}
-  </div>
+
+    <div class="library" data-open={selected ? '' : undefined}>
+      <div class="files" bind:this={list}>
+        {#if all.length === 0}
+          <p class="muted">{t('media.empty')}</p>
+        {:else if shown.length === 0}
+          <p class="muted">{t('picker.nothing')}</p>
+        {:else}
+          <ul class="grid-files">
+            {#each visible as file (file.path)}
+              <li>
+                <button
+                  type="button"
+                  class="tile"
+                  data-file={file.path}
+                  aria-pressed={selectedPath === file.path}
+                  aria-controls="file-details"
+                  onclick={() => select(file)}
+                >
+                  <span class="thumb">
+                    {#if file.contentType.startsWith('image/')}
+                      <img
+                        src={url(thumbOf(file))}
+                        alt=""
+                        loading="lazy"
+                        width={file.width}
+                        height={file.height}
+                      />
+                    {:else}
+                      <span class="type"
+                        >{@html icons.fileBlank}<span
+                          >{file.path.slice(file.path.lastIndexOf('.') + 1)}</span
+                        ></span
+                      >
+                    {/if}
+                  </span>
+                  <span class="path">{file.path}</span>
+                  {#if file.linked}<span class="linked" title={t('media.linkedTitle')}
+                      >{t('media.linked')}</span
+                    >{/if}
+                  <span class="muted meta">
+                    {size(
+                      file.size
+                    )}{#if file.width}{' · '}{file.width}×{file.height}{/if}{#if file.contentType.startsWith('image/') && !file.alt}<span
+                        class="no-alt">{' · '}{t('media.noAlt')}</span
+                      >{/if}
+                  </span>
+                </button>
+              </li>
+            {/each}
+          </ul>
+          <Pager {pager} total={shown.length} onpage={toTop} />
+        {/if}
+      </div>
+      {#if selected}
+        <!-- Карточка файла: что это, где стоит, как описан; удалить — отсюда же, зная последствия. -->
+        <aside id="file-details" class="details" aria-labelledby="file-title">
+          <header>
+            <h2 id="file-title">{selected.path.slice(selected.path.lastIndexOf('/') + 1)}</h2>
+            <button
+              type="button"
+              class="ghost icon"
+              aria-label={t('media.closeDetails')}
+              title={t('media.closeDetails')}
+              onclick={closeDetails}>{@html icons.close}</button
+            >
+          </header>
+          <div class="preview">
+            {#if selected.contentType.startsWith('image/')}
+              <img
+                src={url(selected)}
+                alt={selected.alt}
+                width={selected.width}
+                height={selected.height}
+              />
+            {:else}
+              <span class="type"
+                >{@html icons.fileBlank}<span
+                  >{selected.path.slice(selected.path.lastIndexOf('.') + 1)}</span
+                ></span
+              >
+            {/if}
+          </div>
+          <dl class="facts">
+            <dt>{t('media.folder')}</dt>
+            <dd class="code">{folderOf(selected.path) || '/'}</dd>
+            <dt>{t('media.size')}</dt>
+            <dd>{size(selected.size)}</dd>
+            {#if selected.width}<dt>{t('media.dimensions')}</dt>
+              <dd>{selected.width}×{selected.height} px</dd>{/if}
+            <dt>{t('media.type')}</dt>
+            <dd>{selected.contentType.split(';')[0]}</dd>
+            {#if variantWidths.length > 0}<dt>{t('media.variantsShort')}</dt>
+              <dd>{variantWidths.join(', ')} px, webp</dd>{/if}
+            {#if selected.linked?.file}<dt>{t('media.linkedFrom')}</dt>
+              <dd class="code">{selected.linked.prefix}/{selected.linked.file}</dd>{/if}
+          </dl>
+          {#if selected.linked}<p class="muted linked-hint">{t('media.linkedHint')}</p>{/if}
+          {#if selected.contentType.startsWith('image/')}
+            {#key selected.path}
+              <label>
+                {t('media.alt')}
+                <textarea
+                  rows="2"
+                  value={selected.alt}
+                  data-ai-image={selected.path}
+                  onchange={(e) => describeFile(selected!, e.currentTarget.value)}></textarea>
+                <small>{t('media.altHint')}</small>
+              </label>
+            {/key}
+          {/if}
+          <section class="usage" aria-labelledby="usage-title">
+            <h3 id="usage-title">{t('media.usage')}</h3>
+            {#if usage === null}
+              <p class="muted">{t('common.loading')}</p>
+            {:else if usage.pages.length === 0 && !usage.site}
+              <p class="muted">{t('media.unusedShort')}</p>
+            {:else}
+              <ul>
+                {#if usage.site}<li>
+                    <a href={resolve('/(app)/settings')}>{t('media.usedBySite')}</a>
+                  </li>{/if}
+                {#each usage.pages as ref (ref.id)}
+                  <li>
+                    <a href={resolve('/(app)/pages/[id]', { id: String(ref.id) })}>{ref.title}</a
+                    >{#if ref.trashed}<span class="muted"> · {t('pages.trashed')}</span>{/if}
+                  </li>
+                {/each}
+              </ul>
+            {/if}
+          </section>
+          <div class="details-actions">
+            <button type="button" onclick={() => copy(selected!)}
+              >{@html icons.copy}{t('media.copy')}</button
+            >
+            <a class="button" href={url(selected)} target="_blank" rel="noopener"
+              >{@html icons.external}{t('media.openFile')}</a
+            >
+            {#if !selected.linked}
+              <button type="button" class="danger" onclick={() => remove(selected!)}
+                >{@html icons.trash}{t('media.remove')}</button
+              >
+            {/if}
+          </div>
+        </aside>
+      {/if}
+    </div>
   </LoadState>
 </div>
-<AltBatch bind:open={batch} files={undescribed} preview={(_) => url(thumbOf(_))} onsaved={described} />
+<AltBatch
+  bind:open={batch}
+  files={undescribed}
+  preview={(_) => url(thumbOf(_))}
+  onsaved={described}
+/>
 
 <style>
-  .page {
-    display: grid;
-    gap: 1.25rem;
-  }
+.page {
+  display: grid;
+  gap: 1.25rem;
+}
 
+/* Загрузка — одной строкой: библиотека начинается сразу под ней, а не под половиной экрана. */
+.upload-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
 
-  /* Загрузка — одной строкой: библиотека начинается сразу под ней, а не под половиной экрана. */
-  .upload-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    align-items: center;
-  }
+.drop {
+  display: flex;
+  flex: 1 1 20rem;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: 0.5rem 1rem;
+  border: 0.125rem dashed var(--field-line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 140ms var(--ease),
+    background-color 140ms var(--ease);
+}
 
-  .drop {
-    display: flex;
-    flex: 1 1 20rem;
-    gap: 0.6rem;
-    align-items: center;
-    justify-content: center;
-    min-height: 3.25rem;
-    padding: 0.5rem 1rem;
-    border: 0.125rem dashed var(--field-line);
-    border-radius: var(--radius-l);
-    background: var(--surface);
-    color: var(--muted);
-    font-size: 0.875rem;
-    font-weight: 400;
-    text-align: center;
-    cursor: pointer;
-    transition:
-      border-color 140ms var(--ease),
-      background-color 140ms var(--ease);
-  }
+.drop:hover {
+  border-color: color-mix(in oklch, var(--accent) 55%, var(--field-line));
+  color: var(--text);
+}
 
-  .drop:hover {
-    border-color: color-mix(in oklch, var(--accent) 55%, var(--field-line));
-    color: var(--text);
-  }
+.drop :global(svg) {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
 
-  .drop :global(svg) {
-    flex: none;
-    width: 1.125rem;
-    height: 1.125rem;
-  }
+.drop-hint {
+  margin: -0.75rem 0 0;
+  font-size: 0.8125rem;
+}
 
-  .drop-hint {
-    margin: -0.75rem 0 0;
-    font-size: 0.8125rem;
-  }
+.drop[data-dragging] {
+  border-color: var(--accent);
+  background: color-mix(in oklch, var(--accent) 6%, var(--surface));
+}
 
-  .drop[data-dragging] {
-    border-color: var(--accent);
-    background: color-mix(in oklch, var(--accent) 6%, var(--surface));
-  }
+.drop:focus-within {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: 0.125rem;
+}
 
-  .drop:focus-within {
-    outline: 0.125rem solid var(--accent);
-    outline-offset: 0.125rem;
-  }
+/* Вид кнопки — общий (.button в theme.css); вся зона — подпись к полю файла. */
 
-  /* Вид кнопки — общий (.button в theme.css); вся зона — подпись к полю файла. */
+.folder {
+  display: flex;
+  flex: 0 1 18rem;
+  gap: 0.5rem;
+  align-items: center;
+  white-space: nowrap;
+}
 
-  .folder {
-    display: flex;
-    flex: 0 1 18rem;
-    gap: 0.5rem;
-    align-items: center;
-    white-space: nowrap;
-  }
+.folder input {
+  min-width: 0;
+}
 
-  .folder input {
-    min-width: 0;
-  }
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
 
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    align-items: center;
-  }
+.search {
+  flex: 1 1 14rem;
+  max-width: 24rem;
+}
 
-  .search {
-    flex: 1 1 14rem;
-    max-width: 24rem;
-  }
+.count {
+  margin-left: auto;
+  font-size: 0.8125rem;
+}
 
-  .count {
-    margin-left: auto;
-    font-size: 0.8125rem;
-  }
+.grid-files {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-  .grid-files {
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  /* Плитка — кнопка: щелчок открывает карточку файла; выбранная — с рамкой акцента. */
-  /* Колонка не шире плитки и текст переносится: от общих кнопок плитка унаследовала бы запрет
+/* Плитка — кнопка: щелчок открывает карточку файла; выбранная — с рамкой акцента. */
+/* Колонка не шире плитки и текст переносится: от общих кнопок плитка унаследовала бы запрет
      переноса и центровку — длинная строка раздвинула бы колонку, и превью вылезло бы за рамку. */
-  .tile {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    justify-content: stretch;
-    gap: 0.35rem;
-    justify-items: stretch;
-    width: 100%;
-    white-space: normal;
-    min-height: 0;
-    padding: 0.5rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--surface);
-    box-shadow: none;
-    color: var(--text);
-    font-weight: 400;
-    text-align: left;
-  }
+.tile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-content: stretch;
+  gap: 0.35rem;
+  justify-items: stretch;
+  width: 100%;
+  white-space: normal;
+  min-height: 0;
+  padding: 0.5rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--text);
+  font-weight: 400;
+  text-align: left;
+}
 
-  .tile:hover:not(:disabled) {
-    border-color: var(--field-line);
-    background: var(--surface);
-  }
+.tile:hover:not(:disabled) {
+  border-color: var(--field-line);
+  background: var(--surface);
+}
 
-  /* Открытая в карточке — тонкая рамка акцента и мягкий ореол, а не толстая обводка. */
-  .tile[aria-pressed='true'] {
-    border-color: color-mix(in oklab, var(--accent) 60%, var(--line));
-    box-shadow: 0 0 0 0.1875rem var(--accent-soft);
-  }
+/* Открытая в карточке — тонкая рамка акцента и мягкий ореол, а не толстая обводка. */
+.tile[aria-pressed='true'] {
+  border-color: color-mix(in oklab, var(--accent) 60%, var(--line));
+  box-shadow: 0 0 0 0.1875rem var(--accent-soft);
+}
 
-  .no-alt {
-    color: var(--warn);
-  }
+.no-alt {
+  color: var(--warn);
+}
 
-  /* Метка файла из связанной папки: тихая, как подпись, но заметная в сетке. */
-  .linked {
-    justify-self: start;
-    padding: 0.05rem 0.45rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: 999rem;
-    color: var(--muted);
-    font-size: 0.6875rem;
-    line-height: 1.4;
-  }
+/* Метка файла из связанной папки: тихая, как подпись, но заметная в сетке. */
+.linked {
+  justify-self: start;
+  padding: 0.05rem 0.45rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: 999rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+}
 
-  .linked-hint {
-    font-size: 0.8125rem;
-    line-height: 1.45;
-  }
+.linked-hint {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
 
-  /* Карточка файла — справа от плиток; на узкой холстине — над ними. */
-  .library {
-    container: library / inline-size;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
-    align-items: start;
-  }
+/* Карточка файла — справа от плиток; на узкой холстине — над ними. */
+.library {
+  container: library / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
 
-  .library[data-open] {
-    grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
-  }
+.library[data-open] {
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+}
 
+/* Списки отбора — по содержимому, не во всю строку, когда фильтры переносятся. */
+.filters .show-folder select {
+  width: auto;
+  max-width: 18rem;
+}
 
-  /* Списки отбора — по содержимому, не во всю строку, когда фильтры переносятся. */
-  .filters .show-folder select {
-    width: auto;
-    max-width: 18rem;
-  }
+.unused-hint {
+  margin: -0.25rem 0 1rem;
+  font-size: 0.8125rem;
+}
 
-  .unused-hint {
-    margin: -0.25rem 0 1rem;
-    font-size: 0.8125rem;
-  }
+/* Под шапкой экрана: начало списка видно после перехода на другую страницу. */
+.files {
+  scroll-margin-top: calc(var(--topbar, 0) + 4.5rem);
+}
 
-  /* Под шапкой экрана: начало списка видно после перехода на другую страницу. */
-  .files {
-    scroll-margin-top: calc(var(--topbar, 0) + 4.5rem);
-  }
+.details {
+  position: sticky;
+  top: calc(var(--topbar, 0) + 4.5rem);
+  display: grid;
+  gap: 1rem;
+  padding-left: 1.5rem;
+  border-left: 0.0625rem solid var(--line);
+}
 
+@container library (width < 44rem) {
   .details {
-    position: sticky;
-    top: calc(var(--topbar, 0) + 4.5rem);
-    display: grid;
-    gap: 1rem;
-    padding-left: 1.5rem;
-    border-left: 0.0625rem solid var(--line);
+    position: static;
+    grid-row: 1;
+    padding: 0 0 1.5rem;
+    border-left: 0;
+    border-bottom: 0.0625rem solid var(--line);
   }
 
-  @container library (width < 44rem) {
-    .details {
-      position: static;
-      grid-row: 1;
-      padding: 0 0 1.5rem;
-      border-left: 0;
-      border-bottom: 0.0625rem solid var(--line);
-    }
-
-    .files {
-      grid-row: 2;
-    }
-
-    .library[data-open] > * {
-      grid-column: 1 / -1;
-    }
+  .files {
+    grid-row: 2;
   }
 
-  .details header {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    justify-content: space-between;
+  .library[data-open] > * {
+    grid-column: 1 / -1;
   }
+}
 
-  .details h2 {
-    min-width: 0;
-    overflow: hidden;
-    font-family: var(--mono);
-    font-size: 0.9375rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+.details header {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
 
-  .preview {
-    display: grid;
-    place-items: center;
-    max-height: 16rem;
-    overflow: hidden;
-    border-radius: var(--radius);
-    background: var(--sunken);
-  }
+.details h2 {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-  .preview img {
-    max-width: 100%;
-    max-height: 16rem;
-    object-fit: contain;
-  }
+.preview {
+  display: grid;
+  place-items: center;
+  max-height: 16rem;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
 
-  .facts {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.35rem 1rem;
-    margin: 0;
-    font-size: 0.8125rem;
-  }
+.preview img {
+  max-width: 100%;
+  max-height: 16rem;
+  object-fit: contain;
+}
 
-  .facts dt {
-    color: var(--muted);
-  }
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.35rem 1rem;
+  margin: 0;
+  font-size: 0.8125rem;
+}
 
-  .facts dd {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
+.facts dt {
+  color: var(--muted);
+}
 
-  .usage h3 {
-    margin-bottom: 0.4rem;
-    font-size: 0.875rem;
-  }
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 
-  .usage ul {
-    display: grid;
-    gap: 0.25rem;
-    margin: 0;
-    padding: 0;
-    font-size: 0.875rem;
-    list-style: none;
-  }
+.usage h3 {
+  margin-bottom: 0.4rem;
+  font-size: 0.875rem;
+}
 
-  .usage p {
-    margin: 0;
-    font-size: 0.875rem;
-  }
+.usage ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+  list-style: none;
+}
 
-  .details-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
+.usage p {
+  margin: 0;
+  font-size: 0.875rem;
+}
 
-  .thumb {
-    display: grid;
-    aspect-ratio: 4 / 3;
-    place-items: center;
-    overflow: hidden;
-    border-radius: var(--radius);
-    background: var(--sunken);
-  }
+.details-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
 
-  .thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
+.thumb {
+  display: grid;
+  aspect-ratio: 4 / 3;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
 
-  .type {
-    display: grid;
-    gap: 0.25rem;
-    justify-items: center;
-    color: var(--muted);
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-  }
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
-  .type :global(svg) {
-    width: 2rem;
-    height: 2rem;
-    stroke-width: 1.25;
-  }
+.type {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
 
-  p {
-    margin: 0;
-  }
+.type :global(svg) {
+  width: 2rem;
+  height: 2rem;
+  stroke-width: 1.25;
+}
 
-  .path {
-    overflow: hidden;
-    font-family: var(--mono);
-    font-size: 0.8125rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+p {
+  margin: 0;
+}
 
-  .meta {
-    font-size: 0.75rem;
-    line-height: 1.4;
-  }
+.path {
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
+.meta {
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
 </style>

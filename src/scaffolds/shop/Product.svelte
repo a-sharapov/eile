@@ -52,83 +52,83 @@ const cart = link(Number(custom.cart)) ?? '';
 </Layout>
 
 <style>
+.product {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 3.5rem;
+  align-items: start;
+  margin: 1.25rem 0 3.5rem;
+}
+
+.buy {
+  position: sticky;
+  top: 6.5rem;
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+
+.badge {
+  padding: 0.25rem 0.625rem;
+  border-radius: 999rem;
+  background: var(--badge);
+  color: var(--badge-ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.875rem, 1.4rem + 1.8vw, 2.625rem);
+  line-height: 1.08;
+}
+
+.lead {
+  margin: 0;
+  color: var(--t-muted);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.stock {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.stock::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #2f8a5b;
+}
+
+.stock.out::before {
+  background: #a3a9a5;
+}
+
+.sku {
+  margin: 0;
+  color: var(--t-muted);
+  font-size: 0.875rem;
+}
+
+.details {
+  padding-top: 2.5rem;
+  border-top: 0.0625rem solid var(--t-border);
+}
+
+@media (max-width: 56rem) {
   .product {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 3.5rem;
-    align-items: start;
-    margin: 1.25rem 0 3.5rem;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
   }
 
   .buy {
-    position: sticky;
-    top: 6.5rem;
-    display: grid;
-    justify-items: start;
-    gap: 1rem;
+    position: static;
   }
-
-  .badge {
-    padding: 0.25rem 0.625rem;
-    border-radius: 999rem;
-    background: var(--badge);
-    color: var(--badge-ink);
-    font-size: 0.8125rem;
-    font-weight: 700;
-  }
-
-  h1 {
-    margin: 0;
-    font-size: clamp(1.875rem, 1.4rem + 1.8vw, 2.625rem);
-    line-height: 1.08;
-  }
-
-  .lead {
-    margin: 0;
-    color: var(--t-muted);
-    font-size: 1.125rem;
-    line-height: 1.5;
-  }
-
-  .stock {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0;
-    font-size: 0.9375rem;
-  }
-
-  .stock::before {
-    content: '';
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: #2f8a5b;
-  }
-
-  .stock.out::before {
-    background: #a3a9a5;
-  }
-
-  .sku {
-    margin: 0;
-    color: var(--t-muted);
-    font-size: 0.875rem;
-  }
-
-  .details {
-    padding-top: 2.5rem;
-    border-top: 0.0625rem solid var(--t-border);
-  }
-
-  @media (max-width: 56rem) {
-    .product {
-      grid-template-columns: 1fr;
-      gap: 1.75rem;
-    }
-
-    .buy {
-      position: static;
-    }
-  }
+}
 </style>

@@ -15,6 +15,7 @@ import {
   refererKindOf,
   referrerHost,
   requestSourceOf,
+  sourceOf,
   sourceOfOrigin,
   sourceOfVisit,
   utmOf,
@@ -45,6 +46,11 @@ const browser =
         ...extra,
       }) as Record<string, string | null>
     )[name] ?? null;
+
+it('метка с именем свойства Object остаётся строкой', () => {
+  expect(sourceOf('constructor', '')).toBe('constructor');
+  expect(sourceOf('__proto__', '')).toBe('__proto__');
+});
 
 describe('что считается просмотром', () => {
   it('переход браузера — да; Safari без Sec-Fetch — тоже', () => {

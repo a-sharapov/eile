@@ -16,10 +16,7 @@ const close = (item: Element): void => {
     item.removeEventListener('focusout', leave)
   );
   const leave = (event: Event): void =>
-    void (
-      !item.contains((event as FocusEvent).relatedTarget as Node | null) &&
-      reopen()
-    );
+    void (!item.contains((event as FocusEvent).relatedTarget as Node | null) && reopen());
   item.setAttribute('data-closed', '');
   item.addEventListener('mouseleave', reopen);
   item.addEventListener('focusout', leave);
@@ -33,9 +30,7 @@ const escape = (event: KeyboardEvent): void =>
 
 // В выезжающей панели ссылка на ту же страницу (#якорь) иначе оставила бы её открытой.
 const hidePanel = (link: Element | null): void =>
-  void (
-    link?.closest('[data-menu] [popover]') as HTMLElement | null
-  )?.hidePopover?.();
+  void (link?.closest('[data-menu] [popover]') as HTMLElement | null)?.hidePopover?.();
 
 // Без наведения подменю не увидеть: первое касание раскрывает пункт, касание мимо — сворачивает.
 const touch = (event: MouseEvent, link: Element | null): void => {
@@ -46,9 +41,7 @@ const touch = (event: MouseEvent, link: Element | null): void => {
   const coarse = matchMedia('(hover: none) and (min-width: 48.0625rem)').matches;
   document
     .querySelectorAll('[data-menu] li[data-open]')
-    .forEach(
-      (_) => void (_.contains(event.target as Node) || _.removeAttribute('data-open'))
-    );
+    .forEach((_) => void (_.contains(event.target as Node) || _.removeAttribute('data-open')));
   void (
     coarse &&
     item &&
@@ -67,8 +60,7 @@ onMount(() => {
   installed = true;
   void (
     install &&
-    (document.addEventListener('keydown', escape),
-    document.addEventListener('click', follow))
+    (document.addEventListener('keydown', escape), document.addEventListener('click', follow))
   );
   return () =>
     void (

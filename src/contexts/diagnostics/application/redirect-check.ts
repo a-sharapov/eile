@@ -5,8 +5,8 @@ import {
   type RedirectResult,
   type RedirectSummary,
   summarize,
-  type UrlEntry,
   uniqueEntries,
+  type UrlEntry,
 } from '../domain/redirect-check.ts';
 
 /** Запрос без переадресаций: `app.fetch` на снимке базы или сеть до живого сайта. */

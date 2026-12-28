@@ -175,18 +175,16 @@ export var siteFacts =
         alt: _.alt,
       })),
       // Ссылка на файл связанной папки по исходному адресу или на страницу папки-сайта — не битая (ADR 0065, 0068).
-      fileAt: (
-        (serving) => (path: string) =>
-          path.startsWith('/media/')
-            ? media.files.resolve(path.slice('/media/'.length)) !== null
-            : (serving.some((_) => path.startsWith(`/${_}/`)) &&
-                media.links.serves(path.slice(1))) ||
-              ((answer) =>
-                answer?.kind === 'slash' ||
-                (answer?.kind === 'file' && answer.status === 200))(
-                media.statics.resolve(path)
-              )
-      )(media.links.serving()),
+      fileAt: ((serving) => (path: string) =>
+        path.startsWith('/media/')
+          ? media.files.resolve(path.slice('/media/'.length)) !== null
+          : (serving.some((_) => path.startsWith(`/${_}/`)) &&
+              media.links.serves(path.slice(1))) ||
+            ((answer) =>
+              answer?.kind === 'slash' ||
+              (answer?.kind === 'file' && answer.status === 200))(
+              media.statics.resolve(path)
+            ))(media.links.serving()),
       forms: forms.forms.list().flatMap((summary) =>
         ((form) =>
           form

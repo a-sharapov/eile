@@ -1,4 +1,4 @@
-import { aside, type Chapter, c, code, h2, list, p, ui } from '../markup.ts';
+import { aside, c, type Chapter, code, h2, list, p, ui } from '../markup.ts';
 
 const deploy: Chapter = {
   alias: 'go-live',

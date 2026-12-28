@@ -77,4 +77,5 @@ export type ApiTokenRepository = {
   readonly touch: (id: number, at: string) => void;
   /** Только свой: чужой токен по id не отозвать. */
   readonly remove: (id: number, userId: UserId) => boolean;
+  readonly removeOf: (userId: UserId) => void;
 };

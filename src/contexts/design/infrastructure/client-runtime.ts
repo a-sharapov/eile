@@ -37,8 +37,7 @@ export var buildClientRuntime = (): Promise<Record<string, string>> =>
 
 const _embedded = (): Record<string, string> | undefined =>
   (globalThis as Record<string, unknown>)[CLIENT_RUNTIME_KEY] as
-    | Record<string, string>
-    | undefined;
+    Record<string, string> | undefined;
 
 const _runtime = (files: Record<string, string>): ClientRuntime => {
   const version = Bun.hash(JSON.stringify(files)).toString(36);

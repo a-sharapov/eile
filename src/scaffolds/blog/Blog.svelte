@@ -13,15 +13,15 @@ let { page } = $props();
 </Layout>
 
 <style>
-  h1 {
-    margin: 0 0 1rem;
-    font-size: clamp(2rem, 1.4rem + 2.4vw, 2.75rem);
-    line-height: 1.12;
-    letter-spacing: -0.02em;
-  }
+h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 2.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
 
-  .intro {
-    margin-bottom: 3rem;
-    color: var(--t-muted);
-  }
+.intro {
+  margin-bottom: 3rem;
+  color: var(--t-muted);
+}
 </style>

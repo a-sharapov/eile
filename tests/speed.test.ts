@@ -221,3 +221,36 @@ describe('HTTP', () => {
     );
   });
 });
+
+describe('проверка готового документа', () => {
+  it('сверяет список ETag и слабый валидатор, забывает старую версию при правке', async () => {
+    const tag = (await get('/kontakty')).headers.get('etag');
+    const headers = { 'if-none-match': `"old", W/${tag}` };
+    expect((await get('/kontakty', headers)).status).toBe(304);
+    app.content.pages.edit(idOf('/kontakty'), { content: '<p>Обновили</p>' });
+    const next = await get('/kontakty', headers);
+    expect(next.status).toBe(200);
+    expect(next.headers.get('etag')).not.toBe(tag);
+    expect(await next.text()).toContain('Обновили');
+    expect((await get('/miss', { 'if-none-match': '*' })).status).toBe(404);
+  });
+
+  it('изменённый плагином HTML имеет собственный ETag и сжатие на каждый ответ', async () => {
+    const headers = { 'accept-encoding': 'br' };
+    await get('/kontakty', headers);
+    app.extensions.plugins.save(
+      'Stamp',
+      'let n = 0; export default { render: html => html + "<!--" + ++n + "-->" };'
+    );
+    const first = await get('/kontakty', headers);
+    const next = await get('/kontakty', {
+      ...headers,
+      'if-none-match': first.headers.get('etag')!,
+    });
+    expect(next.status).toBe(200);
+    expect(next.headers.get('etag')).not.toBe(first.headers.get('etag'));
+    expect(brotliDecompressSync(await next.bytes()).toString()).toEndWith(
+      '<!--2-->'
+    );
+  });
+});

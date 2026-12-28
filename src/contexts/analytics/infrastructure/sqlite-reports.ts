@@ -14,8 +14,8 @@ import type { Parts } from '../domain/setup.ts';
 import {
   factsOf,
   type PersonRow,
-  type ReturnRow,
   returnOf,
+  type ReturnRow,
   touchOf,
 } from './sqlite-people.ts';
 

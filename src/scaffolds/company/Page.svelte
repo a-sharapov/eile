@@ -12,8 +12,8 @@ let { page } = $props();
 </Layout>
 
 <style>
-  .wrap {
-    width: var(--page);
-    margin: 3.5rem auto 0;
-  }
+.wrap {
+  width: var(--page);
+  margin: 3.5rem auto 0;
+}
 </style>

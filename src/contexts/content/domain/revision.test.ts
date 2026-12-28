@@ -5,9 +5,9 @@ import {
   changesBetween,
   MERGE_MS,
   planRevision,
-  type Revision,
   restoreChanges,
   retained,
+  type Revision,
   snapshotOf,
 } from './revision.ts';
 

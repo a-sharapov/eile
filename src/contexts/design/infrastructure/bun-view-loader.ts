@@ -1,16 +1,16 @@
-import { type PluginBuilder, plugin } from 'bun';
+import { plugin, type PluginBuilder } from 'bun';
 import * as svelte from 'svelte';
 import * as svelteServer from 'svelte/internal/server';
 import { rewriteImports } from '../../../platform/module-imports.ts';
 import { attempt, fail } from '../../../shared/kernel/errors.ts';
 import { pipe } from '../../../shared/kernel/pipe.ts';
+import type { ElementRepository } from '../domain/element-repository.ts';
 import {
   COMPONENT_IMPORT_PREFIX,
   type Element,
   type ElementKind,
   parseElementName,
 } from '../domain/element.ts';
-import type { ElementRepository } from '../domain/element-repository.ts';
 import {
   BUILTIN_PREFIX,
   type CompiledView,

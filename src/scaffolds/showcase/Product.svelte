@@ -48,94 +48,94 @@ const request = Number(site().custom.request) || null;
 </Layout>
 
 <style>
+.product {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 4rem;
+  align-items: start;
+  margin: 1.5rem 0 4rem;
+}
+
+.buy {
+  position: sticky;
+  top: 2rem;
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+
+.badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999rem;
+  background: var(--t-tint, var(--t-hover));
+  color: var(--t-accent);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  line-height: 1.05;
+}
+
+.sku {
+  margin: -0.5rem 0 0;
+  color: var(--t-muted);
+  font-size: 0.875rem;
+}
+
+.stock {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.stock::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #3d7a4f;
+}
+
+.made::before {
+  background: #b07a1c;
+}
+
+.lead {
+  margin: 0.5rem 0;
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+.buy :global(.open) {
+  min-height: 3rem;
+  padding: 0 1.75rem;
+  border-radius: 999rem;
+}
+
+.note {
+  margin: 0;
+  color: var(--t-muted);
+  font-size: 0.875rem;
+}
+
+.details {
+  padding-top: 2.5rem;
+  border-top: 0.0625rem solid var(--t-border);
+}
+
+@media (max-width: 56rem) {
   .product {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: 4rem;
-    align-items: start;
-    margin: 1.5rem 0 4rem;
+    grid-template-columns: 1fr;
+    gap: 2rem;
   }
 
   .buy {
-    position: sticky;
-    top: 2rem;
-    display: grid;
-    justify-items: start;
-    gap: 1rem;
+    position: static;
   }
-
-  .badge {
-    padding: 0.25rem 0.75rem;
-    border-radius: 999rem;
-    background: var(--t-tint, var(--t-hover));
-    color: var(--t-accent);
-    font-size: 0.8125rem;
-    font-weight: 650;
-  }
-
-  h1 {
-    margin: 0;
-    font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
-    line-height: 1.05;
-  }
-
-  .sku {
-    margin: -0.5rem 0 0;
-    color: var(--t-muted);
-    font-size: 0.875rem;
-  }
-
-  .stock {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0;
-    font-size: 0.9375rem;
-  }
-
-  .stock::before {
-    content: '';
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: #3d7a4f;
-  }
-
-  .made::before {
-    background: #b07a1c;
-  }
-
-  .lead {
-    margin: 0.5rem 0;
-    font-size: 1.125rem;
-    line-height: 1.55;
-  }
-
-  .buy :global(.open) {
-    min-height: 3rem;
-    padding: 0 1.75rem;
-    border-radius: 999rem;
-  }
-
-  .note {
-    margin: 0;
-    color: var(--t-muted);
-    font-size: 0.875rem;
-  }
-
-  .details {
-    padding-top: 2.5rem;
-    border-top: 0.0625rem solid var(--t-border);
-  }
-
-  @media (max-width: 56rem) {
-    .product {
-      grid-template-columns: 1fr;
-      gap: 2rem;
-    }
-
-    .buy {
-      position: static;
-    }
-  }
+}
 </style>

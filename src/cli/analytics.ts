@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { type App, createApp } from '../app.ts';
 import {
   type SampleView,
+  sampleViews,
   SET_FORMAT,
   SET_VERSION,
   type SetItemNote,
@@ -9,7 +10,6 @@ import {
   type SetUntouched,
   type SetupGroup,
   type SetWarning,
-  sampleViews,
 } from '../contexts/analytics/index.ts';
 import { ANALYTICS_SAMPLES } from '../scaffolds/analytics/index.ts';
 import { attempt } from '../shared/kernel/errors.ts';
@@ -18,9 +18,9 @@ import {
   type ManagerLanguage,
 } from '../shared/kernel/manager-language.ts';
 import { pipe } from '../shared/kernel/pipe.ts';
-import { type Context, cliError } from './context.ts';
+import { cliError, type Context } from './context.ts';
 import type { Language } from './language.ts';
-import { type Paint, padEnd } from './paint.ts';
+import { padEnd, type Paint } from './paint.ts';
 
 // Набор предельного размера по числу элементов — 12 МБ, со 100-знаковыми названиями у каждого — 29 МБ (замер
 // ADR 0072); файл больше — не набор настройки, а память процесса на разбор JSON.

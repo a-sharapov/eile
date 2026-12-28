@@ -750,3 +750,30 @@ describe('менеджер и агент', () => {
     expect(session.tainted()).toBe(true);
   });
 });
+
+it('ручные, автоматические и страховочные копии получают ещё не сброшенные сводки', async () => {
+  const count = (file: string) => {
+    const db = new Database(file, { readonly: true });
+    const result = db
+      .query("SELECT views FROM stats_daily WHERE dimension = 'total'")
+      .get();
+    db.close();
+    return result;
+  };
+  await view('/');
+  const initial = join(dir, 'initial.db');
+  app.backup(initial);
+  expect(count(initial)).toEqual({ views: 1 });
+  await view('/');
+  expect(
+    app.archive().tables.stats_daily?.find((_) => _.dimension === 'total')
+      ?.views
+  ).toBe(2);
+  await view('/');
+  const run = await app.upkeep.backups.run(true);
+  expect(count(run.file)).toEqual({ views: 3 });
+  await view('/');
+  const { savedTo } = await app.restore(await Bun.file(initial).bytes());
+  expect(count(savedTo!)).toEqual({ views: 4 });
+  expect(report().totals.views).toBe(1);
+});

@@ -21,8 +21,8 @@ import { type TallyOutcome, utcDay } from '../domain/tally.ts';
 import { cleanText } from '../domain/text.ts';
 import {
   defineReceiver,
-  type IntakeOutcome,
   intakeOff,
+  type IntakeOutcome,
   type Receipt,
   refusedReceipt,
 } from './intake.ts';

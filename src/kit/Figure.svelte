@@ -26,9 +26,7 @@ let {
 
 const picture = $derived(src ? image(src) : null);
 // id страницы — её текущий адрес, куда бы её ни перенесли.
-const target = $derived(
-  typeof href === 'number' ? link(href) : href === '' ? null : href
-);
+const target = $derived(typeof href === 'number' ? link(href) : href === '' ? null : href);
 const sizes = $derived(
   size === 'small'
     ? '(min-width: 40rem) 20rem, 100vw'
@@ -38,7 +36,13 @@ const sizes = $derived(
 );
 </script>
 
-{#snippet photo(set: { src: string; srcset: string; width: number | null; height: number | null; alt: string })}
+{#snippet photo(set: {
+  src: string;
+  srcset: string;
+  width: number | null;
+  height: number | null;
+  alt: string;
+})}
   <img
     src={set.src}
     srcset={set.srcset || undefined}
@@ -63,28 +67,28 @@ const sizes = $derived(
 {/if}
 
 <style>
-  .figure {
-    margin: 1.5em 0;
-  }
+.figure {
+  margin: 1.5em 0;
+}
 
-  .small {
-    max-width: 20rem;
-  }
+.small {
+  max-width: 20rem;
+}
 
-  .wide {
-    margin-inline: clamp(-6rem, -8vw, 0rem);
-  }
+.wide {
+  margin-inline: clamp(-6rem, -8vw, 0rem);
+}
 
-  img {
-    display: block;
-    max-width: 100%;
-    height: auto;
-    border-radius: 0.25rem;
-  }
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.25rem;
+}
 
-  figcaption {
-    margin-top: 0.5em;
-    color: var(--t-muted, #5b6472);
-    font-size: 0.875em;
-  }
+figcaption {
+  margin-top: 0.5em;
+  color: var(--t-muted, #5b6472);
+  font-size: 0.875em;
+}
 </style>

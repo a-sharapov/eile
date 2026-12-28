@@ -24,9 +24,7 @@ let {
 
 let samples = $state<SetSampleView[]>([]);
 const loading = defineLoad(() =>
-  api
-    .get<SetSampleView[]>('/analytics/set/samples')
-    .then((_) => void (samples = _))
+  api.get<SetSampleView[]>('/analytics/set/samples').then((_) => void (samples = _))
 );
 $effect(() => void loading.retry());
 
@@ -63,10 +61,7 @@ const apply = () =>
         (_) => ((chosen = null), (report = null), onapplied(_, true)),
         (_) =>
           void ((error = describe(_)),
-          isApiError(_) &&
-            _.code === 'analytics.invalid_set' &&
-            chosen &&
-            plan(chosen))
+          isApiError(_) && _.code === 'analytics.invalid_set' && chosen && plan(chosen))
       )
       .finally(() => (busy = false)))
   );
@@ -80,14 +75,28 @@ const close = () => ((chosen = null), (report = null), (error = null));
       <li class="card frame">
         <h4>{sample.title}</h4>
         <p>{sample.description}</p>
-        <p class="muted inside">{SAMPLE_COUNTS.filter(({ 0: group }) => (sample.counts[group] ?? 0) > 0).map(({ 0: group, 1: key }) => tn(key, sample.counts[group] ?? 0)).join(' · ')}</p>
-        {#if editable}<button type="button" aria-label={t('transfer.samplePlanNamed', { name: quoted(sample.title) })} onclick={() => plan(sample)}>{@html icons.eye}{t('transfer.samplePlan')}</button>{/if}
+        <p class="muted inside">
+          {SAMPLE_COUNTS.filter(({ 0: group }) => (sample.counts[group] ?? 0) > 0)
+            .map(({ 0: group, 1: key }) => tn(key, sample.counts[group] ?? 0))
+            .join(' · ')}
+        </p>
+        {#if editable}<button
+            type="button"
+            aria-label={t('transfer.samplePlanNamed', { name: quoted(sample.title) })}
+            onclick={() => plan(sample)}>{@html icons.eye}{t('transfer.samplePlan')}</button
+          >{/if}
       </li>
     {/each}
   </ul>
 </LoadState>
 
-<Modal open={chosen !== null} wide full title={chosen ? t('transfer.sampleTitle', { name: quoted(chosen.title) }) : ''} onclose={close}>
+<Modal
+  open={chosen !== null}
+  wide
+  full
+  title={chosen ? t('transfer.sampleTitle', { name: quoted(chosen.title) }) : ''}
+  onclose={close}
+>
   {#if error}<p class="field-error" role="alert">{error}</p>{/if}
   {#if report}
     <SetPlan {report} {setup} file={null} />
@@ -96,40 +105,45 @@ const close = () => ((chosen = null), (report = null), (error = null));
   {/if}
   {#snippet footer()}
     <button type="button" onclick={close}>{t('common.cancel')}</button>
-    {#if report}<button type="button" class="primary" aria-disabled={busy || !canApply(report)} onclick={apply}>{t('transfer.create')}</button>{/if}
+    {#if report}<button
+        type="button"
+        class="primary"
+        aria-disabled={busy || !canApply(report)}
+        onclick={apply}>{t('transfer.create')}</button
+      >{/if}
   {/snippet}
 </Modal>
 
 <style>
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-    gap: 0.75rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-  .card {
-    display: grid;
-    gap: 0.5rem;
-    align-content: start;
-    justify-items: start;
-    padding: 1rem 1.1rem;
-  }
+.card {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  justify-items: start;
+  padding: 1rem 1.1rem;
+}
 
-  h4 {
-    margin: 0;
-    font-size: 1rem;
-  }
+h4 {
+  margin: 0;
+  font-size: 1rem;
+}
 
-  .card p {
-    margin: 0;
-    font-size: 0.875rem;
-    text-wrap: pretty;
-  }
+.card p {
+  margin: 0;
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
 
-  .inside {
-    font-size: 0.8125rem;
-  }
+.inside {
+  font-size: 0.8125rem;
+}
 </style>

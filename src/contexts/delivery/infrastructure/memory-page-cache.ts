@@ -24,18 +24,15 @@ export var defineMemoryPageCache = (budget: () => number): PageCache => {
   };
 
   // Старейшая запись с отметкой получает второй шанс в конце очереди, без отметки — уходит.
-  const evict = (): void => {
-    const oldest = slots.entries().next();
-    void (
-      used > budget() &&
-      !oldest.done &&
-      (oldest.value[1].used
-        ? ((oldest.value[1].used = false),
-          slots.delete(oldest.value[0]),
-          slots.set(oldest.value[0], oldest.value[1]))
-        : drop(oldest.value[0]),
-      evict())
-    );
+  const evict = (limit: number): void => {
+    // После уменьшения бюджета могут уйти тысячи записей за раз.
+    const queue = slots.entries();
+    while (used > limit && slots.size > 0) {
+      const { 0: path, 1: slot } = queue.next().value!;
+      void (slot.used
+        ? ((slot.used = false), slots.delete(path), slots.set(path, slot))
+        : drop(path));
+    }
   };
 
   return {
@@ -43,16 +40,22 @@ export var defineMemoryPageCache = (budget: () => number): PageCache => {
       const slot = slots.get(path);
       return slot && ((slot.used = true), slot.page);
     },
-    set: (path, page) => (
-      drop(path),
-      slots.set(path, { page, used: false }),
-      (used += _weight(page)),
-      evict()
-    ),
+    set: (path, page) =>
+      ((weight, limit) => (
+        drop(path),
+        weight > 0 &&
+          weight <= limit &&
+          (slots.set(path, { page, used: false }), (used += weight)),
+        evict(limit)
+      ))(_weight(page), budget()),
     invalidate: (tags) =>
-      [...slots]
-        .filter(({ 1: slot }) => tags.some((_) => slot.page.tags.has(_)))
-        .forEach(({ 0: path }) => void drop(path)),
+      void (
+        tags.length > 0 &&
+        slots.forEach(
+          (slot, path) =>
+            void (tags.some((_) => slot.page.tags.has(_)) && drop(path))
+        )
+      ),
     clear: () => (slots.clear(), (used = 0)),
     size: () => ({ pages: slots.size, bytes: used, budget: budget() }),
   };

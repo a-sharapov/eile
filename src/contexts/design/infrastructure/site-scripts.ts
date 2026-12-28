@@ -1,14 +1,14 @@
 import { attempt } from '../../../shared/kernel/errors.ts';
-import { type ElementName, parseElementName } from '../domain/element.ts';
 import type { ElementRepository } from '../domain/element-repository.ts';
+import { type ElementName, parseElementName } from '../domain/element.ts';
 import {
   reachableScripts,
   referencedNames,
-  type ScriptReference,
   scriptComponent,
+  type ScriptReference,
 } from '../domain/script-graph.ts';
 import { ASSETS_PREFIX } from './client-runtime.ts';
-import { linkScript, type ScriptModules, scriptHash } from './script-module.ts';
+import { linkScript, scriptHash, type ScriptModules } from './script-module.ts';
 
 /** Скрипты сайта: `/_cms/scripts/<имя>.<хэш>.js`. */
 export var SCRIPTS_PREFIX = `${ASSETS_PREFIX}/scripts/`;

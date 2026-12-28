@@ -157,7 +157,8 @@ export var defineAcmeClient = (options: AcmeOptions): Acme => {
     let current = signer;
 
     const keep = (response: Response): Response => (
-      (nonce = response.headers.get('replay-nonce') ?? nonce), response
+      (nonce = response.headers.get('replay-nonce') ?? nonce),
+      response
     );
 
     const fresh = (): Promise<string> =>

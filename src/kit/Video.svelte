@@ -24,9 +24,7 @@ const player = $derived(
     /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,20})/.exec(
       url
     ),
-    /^https?:\/\/(?:www\.|player\.)?vimeo\.com\/(?:video\/)?(\d{3,12})/.exec(
-      url
-    )
+    /^https?:\/\/(?:www\.|player\.)?vimeo\.com\/(?:video\/)?(\d{3,12})/.exec(url)
   )
 );
 </script>
@@ -47,15 +45,15 @@ const player = $derived(
 {/if}
 
 <style>
-  .video {
-    margin: 1.5em 0;
-    aspect-ratio: 16 / 9;
-  }
+.video {
+  margin: 1.5em 0;
+  aspect-ratio: 16 / 9;
+}
 
-  iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    border-radius: 0.25rem;
-  }
+iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0.25rem;
+}
 </style>

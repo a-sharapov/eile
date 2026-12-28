@@ -205,13 +205,7 @@ export type TranslationNode = {
 };
 
 export type FieldType =
-  | 'text'
-  | 'richtext'
-  | 'number'
-  | 'boolean'
-  | 'date'
-  | 'select'
-  | 'image';
+  'text' | 'richtext' | 'number' | 'boolean' | 'date' | 'select' | 'image';
 
 export type Field = {
   name: string;
@@ -562,6 +556,10 @@ export type PageCacheStats = {
 /** Настройки статистики посещений: счёт, маячок ссылок-целей, срок хранения сводок и пояс суток. */
 export type StatsSettings = {
   enabled: boolean;
+  replay: boolean;
+  replayConsent: boolean;
+  replaySample: number;
+  replayDays: number;
   beacon: boolean;
   goalLinks: string[];
   /** 0 — хранить всегда. */
@@ -657,11 +655,7 @@ export type RedirectsImport = {
 
 export type FindingSeverity = 'error' | 'warning' | 'info';
 export type DiagnosticsGroup =
-  | 'links'
-  | 'pages'
-  | 'media'
-  | 'settings'
-  | 'server';
+  'links' | 'pages' | 'media' | 'settings' | 'server';
 
 /** Находка диагностики: что не так, почему важно и где это править. */
 export type Finding = {
@@ -971,21 +965,13 @@ export type EventType = SetupBase & {
 };
 
 export type PropertyKind =
-  | 'string'
-  | 'number'
-  | 'money'
-  | 'date'
-  | 'boolean'
-  | 'choice';
+  'string' | 'number' | 'money' | 'date' | 'boolean' | 'choice';
 
 export type PropertyScope = 'event' | 'person';
 
 /** Отметка сверки свойства: что ядро считает само и с чем сверяет присланное отправителем. */
 export type ReconcileMark =
-  | 'payment_number'
-  | 'customer_since'
-  | 'after_trial'
-  | 'returning';
+  'payment_number' | 'customer_since' | 'after_trial' | 'returning';
 
 export type AnalyticsProperty = SetupBase & {
   scope: PropertyScope;
@@ -1001,11 +987,7 @@ export type AnalyticsProperty = SetupBase & {
 export type DictionaryPurpose = 'values' | 'answers' | 'parts';
 
 export type UtmParameter =
-  | 'utm_source'
-  | 'utm_medium'
-  | 'utm_campaign'
-  | 'utm_content'
-  | 'utm_term';
+  'utm_source' | 'utm_medium' | 'utm_campaign' | 'utm_content' | 'utm_term';
 
 export type DictionaryValue = SetupBase & {
   dictionary: string;
@@ -1689,13 +1671,7 @@ export type CheckZone = 'utc' | 'report' | 'month';
 
 /** Показатель своей пороговой проверки. */
 export type CheckMetric =
-  | 'events'
-  | 'role'
-  | 'people'
-  | 'customers'
-  | 'revenue'
-  | 'visitors'
-  | 'goal';
+  'events' | 'role' | 'people' | 'customers' | 'revenue' | 'visitors' | 'goal';
 
 /** Своя пороговая: показатель за 1, 7 или 30 суток пояса отчётов против порога. */
 export type ThresholdRule = {
@@ -1946,12 +1922,7 @@ export type SetupLogEntry = {
     | 'statement';
   key: string;
   action:
-    | 'created'
-    | 'changed'
-    | 'archived'
-    | 'restored'
-    | 'removed'
-    | 'applied';
+    'created' | 'changed' | 'archived' | 'restored' | 'removed' | 'applied';
   before: unknown;
   after: unknown;
 };

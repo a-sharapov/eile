@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 import {
-  type AccessSpan,
   accessAt,
   accessIn,
+  type AccessSpan,
   acquisitionOf,
   firstQuestion,
   foldPerson,

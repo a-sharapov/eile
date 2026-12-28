@@ -10,8 +10,8 @@ import { measured, streamed } from './api-body.ts';
 import {
   type Fault,
   type Letter,
-  PROVIDERS,
   type ProblemKind,
+  PROVIDERS,
 } from './mail-providers.ts';
 import {
   htmlOf,
@@ -316,7 +316,8 @@ export var defineApiSender = ({
         signal: AbortSignal.timeout(_PROBE_MS),
       }).then(
         (response): SmtpProbe => (
-          void response.body?.cancel(), { ok: true, latencyMs: elapsed() }
+          void response.body?.cancel(),
+          { ok: true, latencyMs: elapsed() }
         ),
         (error): SmtpProbe => ({
           ok: false,

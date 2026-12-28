@@ -24,18 +24,24 @@ const run = () =>
     .then(undefined, failed);
 </script>
 
-<button type="button" class="ghost csv" aria-label={t('csv.buttonFor', { name: label })} title={t('csv.buttonFor', { name: label })} onclick={run}>{@html icons.download}CSV</button>
+<button
+  type="button"
+  class="ghost csv"
+  aria-label={t('csv.buttonFor', { name: label })}
+  title={t('csv.buttonFor', { name: label })}
+  onclick={run}>{@html icons.download}CSV</button
+>
 
 <style>
-  .csv {
-    flex: none;
-    min-height: 2rem;
-    padding: 0 0.6rem;
-    font-size: 0.8125rem;
-  }
+.csv {
+  flex: none;
+  min-height: 2rem;
+  padding: 0 0.6rem;
+  font-size: 0.8125rem;
+}
 
-  .csv :global(svg) {
-    width: 0.9rem;
-    height: 0.9rem;
-  }
+.csv :global(svg) {
+  width: 0.9rem;
+  height: 0.9rem;
+}
 </style>

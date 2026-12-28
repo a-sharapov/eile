@@ -14,14 +14,7 @@ let {
   /** Ausschnitt: fit=ganze Zeichnung, fill=Rahmen füllen */
   crop = 'fit',
 }: {
-  motif?:
-    | 'zeile'
-    | 'grifflos'
-    | 'landhaus'
-    | 'insel'
-    | 'kompakt'
-    | 'laden'
-    | 'luecke';
+  motif?: 'zeile' | 'grifflos' | 'landhaus' | 'insel' | 'kompakt' | 'laden' | 'luecke';
   label?: string;
   plain?: boolean;
   crop?: 'fit' | 'fill';
@@ -130,14 +123,7 @@ const KITCHENS: Record<string, { fronts: Fronts; columns: Column[] }> = {
 const sy = (y: number): number => TOP - y;
 const n = (value: number): string => String(Math.round(value * 10) / 10);
 
-const edge = (
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  kind: string,
-  over = OVER
-): Line =>
+const edge = (x1: number, y1: number, x2: number, y2: number, kind: string, over = OVER): Line =>
   ((length) =>
     ((dx, dy) => ({
       d: `M${n(x1 - dx)} ${n(sy(y1) + dy)}L${n(x2 + dx)} ${n(sy(y2) - dy)}`,
@@ -146,27 +132,14 @@ const edge = (
     Math.hypot(x2 - x1, y2 - y1) || 1
   );
 
-const outline = (
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  kind: string,
-  over = OVER
-): Line[] => [
+const outline = (x: number, y: number, w: number, h: number, kind: string, over = OVER): Line[] => [
   edge(x, y, x + w, y, kind, over),
   edge(x + w, y, x + w, y + h, kind, over),
   edge(x + w, y + h, x, y + h, kind, over),
   edge(x, y + h, x, y, kind, over),
 ];
 
-const fill = (
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  kind: string
-): Box => ({
+const fill = (x: number, y: number, w: number, h: number, kind: string): Box => ({
   x,
   y: sy(y + h),
   w,
@@ -235,9 +208,7 @@ const front = (
   boxes: [fill(x + 4, y + 4, w - 8, h - 8, 'front')],
 });
 
-const merge = (
-  ...parts: { lines?: Line[]; boxes?: Box[]; labels?: Label[] }[]
-) => ({
+const merge = (...parts: { lines?: Line[]; boxes?: Box[]; labels?: Label[] }[]) => ({
   lines: parts.flatMap((_) => _.lines ?? []),
   boxes: parts.flatMap((_) => _.boxes ?? []),
   labels: parts.flatMap((_) => _.labels ?? []),
@@ -281,14 +252,7 @@ const base = (fronts: Fronts, kind: Base, x: number, w: number) => {
             d: `M${n(x + w / 2 - 40)} ${n(sy(WORKTOP))}L${n(x + w / 2 - 40)} ${n(sy(WORKTOP + 230))}q0 -90 90 -90q80 0 80 80`,
             kind: 'detail',
           },
-          edge(
-            x + w / 2 - 70,
-            WORKTOP + 2,
-            x + w / 2 - 10,
-            WORKTOP + 2,
-            'detail',
-            0
-          ),
+          edge(x + w / 2 - 70, WORKTOP + 2, x + w / 2 - 10, WORKTOP + 2, 'detail', 0),
         ],
         labels: [tag(x + w / 2, PLINTH + h / 2, 'SP')],
       }),
@@ -298,9 +262,7 @@ const base = (fronts: Fronts, kind: Base, x: number, w: number) => {
       }),
     hob: () =>
       merge(drawers, {
-        lines: [
-          edge(x + 90, WORKTOP + 8, x + w - 90, WORKTOP + 8, 'appliance', 0),
-        ],
+        lines: [edge(x + 90, WORKTOP + 8, x + w - 90, WORKTOP + 8, 'appliance', 0)],
         labels: [tag(x + w / 2, WORKTOP + 60, 'KF')],
       }),
     oven: () =>
@@ -316,17 +278,13 @@ const base = (fronts: Fronts, kind: Base, x: number, w: number) => {
           labels: [tag(x + w / 2, PLINTH + 440, 'BO')],
         },
         {
-          lines: [
-            edge(x + 90, WORKTOP + 8, x + w - 90, WORKTOP + 8, 'appliance', 0),
-          ],
+          lines: [edge(x + 90, WORKTOP + 8, x + w - 90, WORKTOP + 8, 'appliance', 0)],
         }
       ),
     gap: () => ({
       lines: outline(x + 30, PLINTH, w - 60, h, 'gap', 0),
       boxes: [],
-      labels: [
-        { x: x + w / 2, y: sy(PLINTH + h / 2 - 90), text: '?', kind: 'gap' },
-      ],
+      labels: [{ x: x + w / 2, y: sy(PLINTH + h / 2 - 90), text: '?', kind: 'gap' }],
     }),
   };
   return TABLE[kind]();
@@ -356,47 +314,19 @@ const wall = (fronts: Fronts, kind: Wall, x: number, w: number) => {
           d: `M${n(x + 60)} ${n(sy(WALL_LOW + 80))}L${n(x + w - 60)} ${n(sy(WALL_LOW + 80))}L${n(x + w / 2 + 170)} ${n(sy(WALL_LOW + 330))}L${n(x + w / 2 - 170)} ${n(sy(WALL_LOW + 330))}Z`,
           kind: 'appliance',
         },
-        ...outline(
-          x + w / 2 - 130,
-          WALL_LOW + 330,
-          260,
-          CEILING - WALL_LOW - 330,
-          'appliance',
-          0
-        ),
+        ...outline(x + w / 2 - 130, WALL_LOW + 330, 260, CEILING - WALL_LOW - 330, 'appliance', 0),
       ],
       boxes: [],
       labels: [tag(x + w / 2, WALL_LOW + 130, 'DA')],
     }),
     window: () => ({
       lines: [
-        ...outline(
-          x + 60,
-          WORKTOP + 160,
-          w - 120,
-          WALL_HIGH - WORKTOP - 160,
-          'carcass'
-        ),
-        ...outline(
-          x + 110,
-          WORKTOP + 210,
-          w - 220,
-          WALL_HIGH - WORKTOP - 260,
-          'detail',
-          8
-        ),
+        ...outline(x + 60, WORKTOP + 160, w - 120, WALL_HIGH - WORKTOP - 160, 'carcass'),
+        ...outline(x + 110, WORKTOP + 210, w - 220, WALL_HIGH - WORKTOP - 260, 'detail', 8),
         edge(x + w / 2, WORKTOP + 210, x + w / 2, WALL_HIGH - 50, 'detail', 0),
         edge(x + 40, WORKTOP + 160, x + w - 40, WORKTOP + 160, 'carcass', 0),
       ],
-      boxes: [
-        fill(
-          x + 110,
-          WORKTOP + 210,
-          w - 220,
-          WALL_HIGH - WORKTOP - 260,
-          'glass'
-        ),
-      ],
+      boxes: [fill(x + 110, WORKTOP + 210, w - 220, WALL_HIGH - WORKTOP - 260, 'glass')],
       labels: [],
     }),
     shelf: () => ({
@@ -439,14 +369,7 @@ const tall = (fronts: Fronts, kind: Tall, x: number, w: number) => {
           lines: [
             ...outline(x + 20, PLINTH + 720, w - 40, 590, 'appliance', 8),
             ...outline(x + 80, PLINTH + 790, w - 160, 400, 'detail', 6),
-            edge(
-              x + 100,
-              PLINTH + 1255,
-              x + w - 100,
-              PLINTH + 1255,
-              'appliance',
-              0
-            ),
+            edge(x + 100, PLINTH + 1255, x + w - 100, PLINTH + 1255, 'appliance', 0),
             ...outline(x + 20, PLINTH + 1330, w - 40, 400, 'appliance', 8),
             ...outline(x + 80, PLINTH + 1390, w - 200, 280, 'detail', 6),
           ],
@@ -454,10 +377,7 @@ const tall = (fronts: Fronts, kind: Tall, x: number, w: number) => {
             fill(x + 80, PLINTH + 790, w - 160, 400, 'glass'),
             fill(x + 80, PLINTH + 1390, w - 200, 280, 'glass'),
           ],
-          labels: [
-            tag(x + w / 2, PLINTH + 960, 'BO'),
-            tag(x + w / 2, PLINTH + 1500, 'MW'),
-          ],
+          labels: [tag(x + w / 2, PLINTH + 960, 'BO'), tag(x + w / 2, PLINTH + 1500, 'MW')],
         }
       ),
     pantry: () =>
@@ -470,11 +390,7 @@ const tall = (fronts: Fronts, kind: Tall, x: number, w: number) => {
 };
 
 // Maßkette unter der Zeichnung: Schrägstriche an den Teilungen, Zahlen in Millimetern.
-const chain = (
-  cuts: number[],
-  y: number,
-  kind: string
-): { lines: Line[]; labels: Label[] } => ({
+const chain = (cuts: number[], y: number, kind: string): { lines: Line[]; labels: Label[] } => ({
   lines: [
     edge(cuts[0]!, y, cuts.at(-1)!, y, kind, 60),
     ...cuts.flatMap((x) => [
@@ -493,10 +409,7 @@ const chain = (
   })),
 });
 
-const rise = (
-  heights: number[],
-  x: number
-): { lines: Line[]; labels: Label[] } => ({
+const rise = (heights: number[], x: number): { lines: Line[]; labels: Label[] } => ({
   lines: [
     edge(x, 0, x, heights.at(-1)!, 'dim', 60),
     ...heights.flatMap((y) => [
@@ -518,10 +431,7 @@ const rise = (
 
 const kitchen = (key: string): Drawing => {
   const { fronts, columns } = KITCHENS[key] ?? KITCHENS.zeile!;
-  const cuts = columns.reduce<number[]>(
-    (acc, _) => [...acc, acc.at(-1)! + _.w],
-    [0]
-  );
+  const cuts = columns.reduce<number[]>((acc, _) => [...acc, acc.at(-1)! + _.w], [0]);
   const total = cuts.at(-1)!;
   const units = merge(
     ...columns.map((column, index) => {
@@ -581,41 +491,14 @@ const kitchen = (key: string): Drawing => {
             lines: [
               ...outline(left, PLINTH, width, BASE - PLINTH, 'carcass'),
               ...outline(left - 30, BASE, width + 60, 40, 'carcass'),
-              ...outline(
-                left + width * 0.55,
-                1110,
-                width * 0.45 + 30,
-                40,
-                'carcass'
-              ),
-              edge(
-                left + width * 0.55 + 40,
-                910,
-                left + width * 0.55 + 40,
-                1110,
-                'carcass',
-                0
-              ),
-              edge(
-                left + width - 40,
-                910,
-                left + width - 40,
-                1110,
-                'carcass',
-                0
-              ),
+              ...outline(left + width * 0.55, 1110, width * 0.45 + 30, 40, 'carcass'),
+              edge(left + width * 0.55 + 40, 910, left + width * 0.55 + 40, 1110, 'carcass', 0),
+              edge(left + width - 40, 910, left + width - 40, 1110, 'carcass', 0),
               edge(left, PLINTH, left + width, PLINTH, 'plinth', 0),
             ],
           },
           ...[0, 1, 2, 3].map((index) =>
-            front(
-              fronts,
-              left + (width / 4) * index,
-              PLINTH,
-              width / 4,
-              BASE - PLINTH,
-              'top'
-            )
+            front(fronts, left + (width / 4) * index, PLINTH, width / 4, BASE - PLINTH, 'top')
           )
         )
       : fronts === 'landhaus' && sink >= 0
@@ -641,11 +524,7 @@ const kitchen = (key: string): Drawing => {
   const all = merge(room, units, worktop, grips, dims);
   // Beschriftungen hinter der Insel sind verdeckt.
   const hidden = (_: Label) =>
-    key === 'insel' &&
-    _.kind === 'tag' &&
-    _.x > left &&
-    _.x < left + width &&
-    _.y > sy(1150);
+    key === 'insel' && _.kind === 'tag' && _.x > left && _.x < left + width && _.y > sy(1150);
   return {
     ...all,
     labels: all.labels.filter((_) => !hidden(_)),
@@ -658,13 +537,9 @@ const kitchen = (key: string): Drawing => {
 const shop = (name: string): Drawing => {
   const W = 6200;
   const mini = (x: number, w: number): Line[] => [
-    ...[0, 1, 2, 3].flatMap((index) =>
-      outline(x + (w / 4) * index, 120, w / 4, 620, 'detail', 6)
-    ),
+    ...[0, 1, 2, 3].flatMap((index) => outline(x + (w / 4) * index, 120, w / 4, 620, 'detail', 6)),
     ...outline(x - 10, 740, w + 20, 40, 'detail', 6),
-    ...[0, 1, 2].flatMap((index) =>
-      outline(x + (w / 3) * index, 1250, w / 3, 520, 'detail', 6)
-    ),
+    ...[0, 1, 2].flatMap((index) => outline(x + (w / 3) * index, 1250, w / 3, 520, 'detail', 6)),
   ];
   return {
     lines: [
@@ -703,9 +578,7 @@ const shop = (name: string): Drawing => {
   };
 };
 
-const drawing = $derived(
-  motif === 'laden' ? shop(site().name) : kitchen(motif)
-);
+const drawing = $derived(motif === 'laden' ? shop(site().name) : kitchen(motif));
 const groups = (kinds: string[]) =>
   drawing.lines.filter((_) => kinds.some((kind) => _.kind.startsWith(kind)));
 </script>
@@ -744,128 +617,134 @@ const groups = (kinds: string[]) =>
   {#if !plain}
     <g class="labels">
       {#each drawing.labels as text, index (index)}
-        <text class={text.kind} x={text.x} y={text.y} text-anchor={text.anchor ?? 'middle'} style:font-size={text.size ? `${text.size}px` : undefined}>{text.text}</text>
+        <text
+          class={text.kind}
+          x={text.x}
+          y={text.y}
+          text-anchor={text.anchor ?? 'middle'}
+          style:font-size={text.size ? `${text.size}px` : undefined}>{text.text}</text
+        >
       {/each}
     </g>
   {/if}
 </svg>
 
 <style>
-  .sketch {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
-    color: currentColor;
-  }
+.sketch {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: currentColor;
+}
 
-  .sketch.fill {
-    height: 100%;
-    overflow: hidden;
-  }
+.sketch.fill {
+  height: 100%;
+  overflow: hidden;
+}
 
-  path {
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.2;
-    vector-effect: non-scaling-stroke;
-  }
+path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
 
-  .carcass,
-  .room {
-    stroke-width: 1.5;
-  }
+.carcass,
+.room {
+  stroke-width: 1.5;
+}
 
-  .front,
-  .appliance {
-    stroke-width: 1;
-  }
+.front,
+.appliance {
+  stroke-width: 1;
+}
 
-  .detail,
-  .plinth {
-    stroke-width: 0.8;
-    opacity: 0.85;
-  }
+.detail,
+.plinth {
+  stroke-width: 0.8;
+  opacity: 0.85;
+}
 
-  .ceiling {
-    stroke-width: 0.8;
-    stroke-dasharray: 0.012 0.008;
-    opacity: 0.5;
-  }
+.ceiling {
+  stroke-width: 0.8;
+  stroke-dasharray: 0.012 0.008;
+  opacity: 0.5;
+}
 
-  .dim {
-    stroke-width: 0.7;
-    opacity: 0.75;
-  }
+.dim {
+  stroke-width: 0.7;
+  opacity: 0.75;
+}
 
-  .tick {
-    stroke-width: 1.2;
-  }
+.tick {
+  stroke-width: 1.2;
+}
 
-  .gap {
-    stroke-dasharray: 0.02 0.015;
-  }
+.gap {
+  stroke-dasharray: 0.02 0.015;
+}
 
-  rect {
-    stroke: none;
-  }
+rect {
+  stroke: none;
+}
 
-  rect.front {
-    fill: color-mix(in oklab, currentColor 7%, transparent);
-  }
+rect.front {
+  fill: color-mix(in oklab, currentColor 7%, transparent);
+}
 
-  rect.worktop {
-    fill: color-mix(in oklab, currentColor 18%, transparent);
-  }
+rect.worktop {
+  fill: color-mix(in oklab, currentColor 18%, transparent);
+}
 
-  rect.glass {
-    fill: color-mix(in oklab, currentColor 6%, transparent);
-  }
+rect.glass {
+  fill: color-mix(in oklab, currentColor 6%, transparent);
+}
 
-  rect.paper {
-    fill: var(--paper, transparent);
-  }
+rect.paper {
+  fill: var(--paper, transparent);
+}
 
-  rect.signboard {
-    fill: color-mix(in oklab, currentColor 14%, transparent);
-  }
+rect.signboard {
+  fill: color-mix(in oklab, currentColor 14%, transparent);
+}
 
-  .plain rect {
-    fill: none;
-  }
+.plain rect {
+  fill: none;
+}
 
-  text {
-    fill: currentColor;
-    font-family: var(--display, system-ui, sans-serif);
-    font-size: 78px;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-  }
+text {
+  fill: currentColor;
+  font-family: var(--display, system-ui, sans-serif);
+  font-size: 78px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
 
-  .tag {
-    font-size: 70px;
-    opacity: 0.7;
-  }
+.tag {
+  font-size: 70px;
+  opacity: 0.7;
+}
 
-  .tag.small {
-    font-size: 54px;
-  }
+.tag.small {
+  font-size: 54px;
+}
 
-  .rise {
-    dominant-baseline: middle;
-  }
+.rise {
+  dominant-baseline: middle;
+}
 
-  text.gap {
-    font-size: 260px;
-    opacity: 0.6;
-  }
+text.gap {
+  font-size: 260px;
+  opacity: 0.6;
+}
 
-  .sign {
-    font-size: 300px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    dominant-baseline: middle;
-  }
+.sign {
+  font-size: 300px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  dominant-baseline: middle;
+}
 </style>

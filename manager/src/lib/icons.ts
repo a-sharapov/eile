@@ -6,8 +6,8 @@ import atSign from 'lucide-static/icons/at-sign.svg?raw';
 import badgeCheck from 'lucide-static/icons/badge-check.svg?raw';
 import blocks from 'lucide-static/icons/blocks.svg?raw';
 import bold from 'lucide-static/icons/bold.svg?raw';
-import calendar from 'lucide-static/icons/calendar.svg?raw';
 import calendarClock from 'lucide-static/icons/calendar-clock.svg?raw';
+import calendar from 'lucide-static/icons/calendar.svg?raw';
 import chartColumn from 'lucide-static/icons/chart-column.svg?raw';
 import check from 'lucide-static/icons/check.svg?raw';
 import chevronDown from 'lucide-static/icons/chevron-down.svg?raw';
@@ -29,9 +29,8 @@ import database from 'lucide-static/icons/database.svg?raw';
 import download from 'lucide-static/icons/download.svg?raw';
 import ellipsis from 'lucide-static/icons/ellipsis.svg?raw';
 import externalLink from 'lucide-static/icons/external-link.svg?raw';
-import eye from 'lucide-static/icons/eye.svg?raw';
 import eyeOff from 'lucide-static/icons/eye-off.svg?raw';
-import file from 'lucide-static/icons/file.svg?raw';
+import eye from 'lucide-static/icons/eye.svg?raw';
 import fileCode from 'lucide-static/icons/file-code.svg?raw';
 import fileImage from 'lucide-static/icons/file-image.svg?raw';
 import fileJson from 'lucide-static/icons/file-json.svg?raw';
@@ -41,9 +40,10 @@ import fileSpreadsheet from 'lucide-static/icons/file-spreadsheet.svg?raw';
 import fileTerminal from 'lucide-static/icons/file-terminal.svg?raw';
 import fileText from 'lucide-static/icons/file-text.svg?raw';
 import fileType from 'lucide-static/icons/file-type.svg?raw';
-import folder from 'lucide-static/icons/folder.svg?raw';
+import file from 'lucide-static/icons/file.svg?raw';
 import folderInput from 'lucide-static/icons/folder-input.svg?raw';
 import folderTree from 'lucide-static/icons/folder-tree.svg?raw';
+import folder from 'lucide-static/icons/folder.svg?raw';
 import funnel from 'lucide-static/icons/funnel.svg?raw';
 import gitPullRequest from 'lucide-static/icons/git-pull-request.svg?raw';
 import grid from 'lucide-static/icons/grid-3x3.svg?raw';
@@ -58,34 +58,44 @@ import languages from 'lucide-static/icons/languages.svg?raw';
 import layoutDashboard from 'lucide-static/icons/layout-dashboard.svg?raw';
 import layoutTemplate from 'lucide-static/icons/layout-template.svg?raw';
 import link from 'lucide-static/icons/link.svg?raw';
-import list from 'lucide-static/icons/list.svg?raw';
 import listChecks from 'lucide-static/icons/list-checks.svg?raw';
 import listOrdered from 'lucide-static/icons/list-ordered.svg?raw';
+import list from 'lucide-static/icons/list.svg?raw';
 import logOut from 'lucide-static/icons/log-out.svg?raw';
 import mail from 'lucide-static/icons/mail.svg?raw';
+import maximize from 'lucide-static/icons/maximize.svg?raw';
+import minimize from 'lucide-static/icons/minimize.svg?raw';
+import monitor from 'lucide-static/icons/monitor.svg?raw';
 import moon from 'lucide-static/icons/moon.svg?raw';
+import mousePointer2 from 'lucide-static/icons/mouse-pointer-2.svg?raw';
+import mousePointerClick from 'lucide-static/icons/mouse-pointer-click.svg?raw';
 import palette from 'lucide-static/icons/palette.svg?raw';
-import panelLeft from 'lucide-static/icons/panel-left.svg?raw';
 import panelLeftClose from 'lucide-static/icons/panel-left-close.svg?raw';
 import panelLeftOpen from 'lucide-static/icons/panel-left-open.svg?raw';
+import panelLeft from 'lucide-static/icons/panel-left.svg?raw';
 import paperclip from 'lucide-static/icons/paperclip.svg?raw';
+import pause from 'lucide-static/icons/pause.svg?raw';
 import pencil from 'lucide-static/icons/pencil.svg?raw';
 import phone from 'lucide-static/icons/phone.svg?raw';
+import play from 'lucide-static/icons/play.svg?raw';
 import plug from 'lucide-static/icons/plug.svg?raw';
 import plus from 'lucide-static/icons/plus.svg?raw';
 import quote from 'lucide-static/icons/quote.svg?raw';
 import refreshCw from 'lucide-static/icons/refresh-cw.svg?raw';
 import route from 'lucide-static/icons/route.svg?raw';
+import scanEye from 'lucide-static/icons/scan-eye.svg?raw';
 import search from 'lucide-static/icons/search.svg?raw';
 import send from 'lucide-static/icons/send.svg?raw';
 import settings from 'lucide-static/icons/settings.svg?raw';
 import share from 'lucide-static/icons/share-2.svg?raw';
 import shieldCheck from 'lucide-static/icons/shield-check.svg?raw';
+import smartphone from 'lucide-static/icons/smartphone.svg?raw';
 import squareChevronDown from 'lucide-static/icons/square-chevron-down.svg?raw';
 import sun from 'lucide-static/icons/sun.svg?raw';
+import tablet from 'lucide-static/icons/tablet.svg?raw';
 import tag from 'lucide-static/icons/tag.svg?raw';
-import textLines from 'lucide-static/icons/text.svg?raw';
 import textCursorInput from 'lucide-static/icons/text-cursor-input.svg?raw';
+import textLines from 'lucide-static/icons/text.svg?raw';
 import trash from 'lucide-static/icons/trash-2.svg?raw';
 import type from 'lucide-static/icons/type.svg?raw';
 import upload from 'lucide-static/icons/upload.svg?raw';
@@ -178,7 +188,9 @@ export var icons = {
   listOrdered: _icon(listOrdered),
   logout: _icon(logOut),
   mail: _icon(mail),
+  maximize: _icon(maximize),
   menu: _icon(panelLeft),
+  minimize: _icon(minimize),
   more: _icon(ellipsis),
   palette: _icon(palette),
   paperclip: _icon(paperclip),
@@ -188,6 +200,14 @@ export var icons = {
   pencil: _icon(pencil),
   proposals: _icon(gitPullRequest),
   phone: _icon(phone),
+  monitor: _icon(monitor),
+  pointer: _icon(mousePointer2),
+  click: _icon(mousePointerClick),
+  pause: _icon(pause),
+  play: _icon(play),
+  smartphone: _icon(smartphone),
+  tablet: _icon(tablet),
+  scanEye: _icon(scanEye),
   plug: _icon(plug),
   plus: _icon(plus),
   quote: _icon(quote),

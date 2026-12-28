@@ -1,6 +1,6 @@
 # Eile
 
-CMS в духе MODX Evo — просто, быстро, без лишнего: Bun 1.4 + SQLite + Svelte 5, поставка одним бинарником. Архитектура — DDD,
+CMS в духе MODX Evo — просто, быстро, без лишнего: Bun 1.5 + SQLite + Svelte 5, поставка одним бинарником. Архитектура — DDD,
 модульный монолит, код — в функциональном стиле. Лицензия GPL-3.0-or-later.
 
 ## Команды
@@ -8,8 +8,10 @@ CMS в духе MODX Evo — просто, быстро, без лишнего: 
 ```sh
 bun install
 bun run dev        # http://localhost:8080, база site.db; на пустой базе — приветствие и шаблон Minimal
-bun run check      # biome + tsc + все тесты (NODE_ENV=production)
-bun run format     # форматирование Biome
+bun run check      # формат, линт, tsc, svelte-check и все тесты (NODE_ENV=production)
+bun fmt            # форматирование и сортировка импортов по bunfig.toml
+bun lint           # JS и TS, скрипты компонентов отдельно через bun run lint:svelte
+bun run audit:deps # проверка зависимостей ядра и менеджера
 bun run dev:manager # SPA менеджера на Vite с прокси API на :8080
 bun run build      # SPA + dist/cms: один файл, запуск: dist/cms --port 8080 --db site.db
 bun run site       # промо-сайт Eile на самой Eile → eile.db (--force, --url); в бинарник не входит

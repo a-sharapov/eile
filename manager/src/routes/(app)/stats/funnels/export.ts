@@ -1,5 +1,5 @@
 import { rateOf } from '#lib/analytics-reports.ts';
-import { type CsvRow, csvMoney, csvPercent } from '#lib/csv.ts';
+import { csvMoney, csvPercent, type CsvRow } from '#lib/csv.ts';
 import { t } from '#lib/i18n.ts';
 import type { BaseSum, FunnelReport, SetupView } from '#lib/types.ts';
 import { stepName } from '../names.ts';

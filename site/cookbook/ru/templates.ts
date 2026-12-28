@@ -1,7 +1,7 @@
 import {
   aside,
-  type Chapter,
   c,
+  type Chapter,
   code,
   h2,
   kbd,

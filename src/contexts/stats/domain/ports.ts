@@ -46,7 +46,9 @@ export type Recorder = {
     userAgent: string,
     visit: () => Visit,
     page: ViewedPage
-  ) => void;
+  ) => string | null;
+  /** Только для сопоставления двух запросов в памяти текущих суток. */
+  readonly identify: (client: string, userAgent: string) => string | null;
   /** Цель посетителя дня; false — посетителя сегодня не было или повторов слишком много. */
   readonly goal: (client: string, userAgent: string, goal: string) => boolean;
   /**

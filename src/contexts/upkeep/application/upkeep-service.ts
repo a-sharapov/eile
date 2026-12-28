@@ -2,8 +2,8 @@ import { domainError, fail } from '../../../shared/kernel/errors.ts';
 import { pipe } from '../../../shared/kernel/pipe.ts';
 import type { Report } from '../../../shared/kernel/report.ts';
 import {
-  type CompactRun,
   compactNeeds,
+  type CompactRun,
   type DatabaseSpace,
   shouldCompact,
   worthCompacting,
@@ -11,9 +11,9 @@ import {
 import {
   DEFAULT_OFFSITE,
   type OffsiteRun,
+  offsiteSecret,
   type OffsiteSettings,
   type OffsiteState,
-  offsiteSecret,
   outdatedCopies,
   parseOffsite,
   type RemoteCopy,
@@ -543,7 +543,8 @@ export var defineUpkeepService = ({
     updates: {
       enabled: updatesEnabled,
       configure: (enabled: boolean): UpdateStatus => (
-        save({ checkUpdates: enabled }), updateStatus()
+        save({ checkUpdates: enabled }),
+        updateStatus()
       ),
       /** Спросить страницу релизов; найденное — в памяти до следующей проверки. */
       check: (): Promise<UpdateStatus> =>

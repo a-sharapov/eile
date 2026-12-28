@@ -1,15 +1,15 @@
 import type { Database } from '../../../platform/database.ts';
 import { parsePageId } from '../domain/page.ts';
 import type {
+  RevisionRepository,
+  RevisionSummary,
+} from '../domain/revision-repository.ts';
+import type {
   NewRevision,
   Revision,
   RevisionAction,
   Snapshot,
 } from '../domain/revision.ts';
-import type {
-  RevisionRepository,
-  RevisionSummary,
-} from '../domain/revision-repository.ts';
 
 type SummaryRow = {
   id: number;

@@ -9,6 +9,14 @@ export type HelpProps = {
   readonly analytics: boolean;
 };
 
+// Передать решение до запуска скрипта или изменить его в уже открытой вкладке.
+export var REPLAY_CONSENT = `function setReplayConsent(allowed) {
+  window.eileReplay = allowed === true;
+  window.dispatchEvent(new CustomEvent('eile:replay', {
+    detail: window.eileReplay
+  }));
+}`;
+
 // Примеры для разработчика отправителя — одни на всех языках: это код, а не текст. Ключ заведомо недействительный,
 // коды — образца «Подписка».
 export var EVENT_EXAMPLE = `POST /_cms/events

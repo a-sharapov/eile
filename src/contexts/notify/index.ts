@@ -21,24 +21,14 @@ export type {
   GatewayEntry,
   GatewayOutcome,
 } from './application/gateway-service.ts';
-export type {
-  NotifyService,
-  SiteFacts,
-} from './application/notify-service.ts';
+export type { NotifyService, SiteFacts } from './application/notify-service.ts';
 export type { Delivery } from './domain/delivery.ts';
 export type { Mail, MailAttachment } from './domain/gateway.ts';
 export type { Incident } from './domain/incident.ts';
-export type {
-  ChannelKind,
-  Message,
-  Severity,
-} from './domain/message.ts';
+export type { ChannelKind, Message, Severity } from './domain/message.ts';
 export { message } from './domain/message.ts';
 export type { EmailSender, SmtpProbe, Transports } from './domain/ports.ts';
-export {
-  type MailProvider,
-  PROVIDER_NAMES,
-} from './domain/providers.ts';
+export { type MailProvider, PROVIDER_NAMES } from './domain/providers.ts';
 export type {
   ApiEmailSettings,
   EmailSettings,
@@ -131,7 +121,9 @@ export var defineNotify = ({
         })
       );
       return () => (
-        background.stop(), runtime.stop(), (kick = () => undefined)
+        background.stop(),
+        runtime.stop(),
+        (kick = () => undefined)
       );
     },
   };

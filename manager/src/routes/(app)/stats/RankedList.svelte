@@ -33,14 +33,20 @@ const shown = $derived(all ? rows : rows.slice(0, _FIRST));
   <!-- Одна мера и один цвет: длина полоски — доля от первой строки, число — справа. -->
   <table>
     <thead>
-      <tr><th>{head}</th><th class="count">{t(measure === 'visitors' ? 'stats.visitors' : 'stats.views')}</th></tr>
+      <tr
+        ><th>{head}</th><th class="count"
+          >{t(measure === 'visitors' ? 'stats.visitors' : 'stats.views')}</th
+        ></tr
+      >
     </thead>
     <tbody>
       {#each shown as row (row.value)}
         <tr>
           <td>
             <span class="name" class:code title={label(row.value)}>{label(row.value)}</span>
-            <span class="share" aria-hidden="true"><span style:width={`${(row[measure] / max) * 100}%`}></span></span>
+            <span class="share" aria-hidden="true"
+              ><span style:width={`${(row[measure] / max) * 100}%`}></span></span
+            >
           </td>
           <td class="count">{number(row[measure])}</td>
         </tr>
@@ -48,62 +54,64 @@ const shown = $derived(all ? rows : rows.slice(0, _FIRST));
     </tbody>
   </table>
   {#if rows.length > _FIRST}
-    <button type="button" class="button ghost more" onclick={() => (all = !all)}>{all ? t('stats.less') : t('stats.more', { n: rows.length })}</button>
+    <button type="button" class="button ghost more" onclick={() => (all = !all)}
+      >{all ? t('stats.less') : t('stats.more', { n: rows.length })}</button
+    >
   {/if}
 {/if}
 
 <style>
-  table {
-    table-layout: fixed;
-  }
+table {
+  table-layout: fixed;
+}
 
-  th,
-  td {
-    padding: 0.5rem 0.75rem;
-  }
+th,
+td {
+  padding: 0.5rem 0.75rem;
+}
 
-  .count {
-    width: 6.5rem;
-    text-align: right;
-  }
+.count {
+  width: 6.5rem;
+  text-align: right;
+}
 
-  .name {
-    display: block;
-    overflow: hidden;
-    font-size: 0.875rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+.name {
+  display: block;
+  overflow: hidden;
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-  .name.code {
-    font-family: var(--mono);
-    font-size: 0.8125rem;
-  }
+.name.code {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}
 
-  .share {
-    display: block;
-    height: 0.25rem;
-    margin-top: 0.3rem;
-    border-radius: 0.125rem;
-    background: var(--sunken);
-  }
+.share {
+  display: block;
+  height: 0.25rem;
+  margin-top: 0.3rem;
+  border-radius: 0.125rem;
+  background: var(--sunken);
+}
 
-  .share span {
-    display: block;
-    min-width: 0.125rem;
-    height: 100%;
-    border-radius: 0 0.125rem 0.125rem 0;
-    background: color-mix(in oklch, var(--accent) 70%, var(--surface));
-  }
+.share span {
+  display: block;
+  min-width: 0.125rem;
+  height: 100%;
+  border-radius: 0 0.125rem 0.125rem 0;
+  background: color-mix(in oklch, var(--accent) 70%, var(--surface));
+}
 
-  .none {
-    margin: 0;
-    padding: 0.75rem 0;
-    font-size: 0.875rem;
-  }
+.none {
+  margin: 0;
+  padding: 0.75rem 0;
+  font-size: 0.875rem;
+}
 
-  .more {
-    justify-self: start;
-    margin-top: 0.25rem;
-  }
+.more {
+  justify-self: start;
+  margin-top: 0.25rem;
+}
 </style>

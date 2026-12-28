@@ -33,16 +33,16 @@ const title = manager ? t.winManager : t.winStudio;
 {/if}
 
 <style>
-  .cook-shot {
-    margin: 2rem 0;
-  }
+.cook-shot {
+  margin: 2rem 0;
+}
 
-  figcaption {
-    max-width: 60ch;
-    margin: 0.75rem auto 0;
-    color: var(--muted);
-    font-size: 0.875rem;
-    line-height: 1.45;
-    text-align: center;
-  }
+figcaption {
+  max-width: 60ch;
+  margin: 0.75rem auto 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-align: center;
+}
 </style>

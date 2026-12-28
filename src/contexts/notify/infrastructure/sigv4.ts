@@ -64,15 +64,14 @@ const _canonicalQuery = (url: URL): string =>
     .slice(1)
     .split('&')
     .filter(Boolean)
-    .map(
-      (pair): _Pair =>
-        ((at) =>
-          at < 0
-            ? [_encode(decodeURIComponent(pair)), '']
-            : [
-                _encode(decodeURIComponent(pair.slice(0, at))),
-                _encode(decodeURIComponent(pair.slice(at + 1))),
-              ])(pair.indexOf('='))
+    .map((pair): _Pair =>
+      ((at) =>
+        at < 0
+          ? [_encode(decodeURIComponent(pair)), '']
+          : [
+              _encode(decodeURIComponent(pair.slice(0, at))),
+              _encode(decodeURIComponent(pair.slice(at + 1))),
+            ])(pair.indexOf('='))
     )
     .toSorted(_byName)
     .map(({ 0: key, 1: value }) => `${key}=${value}`)
@@ -123,12 +122,10 @@ export var signV4 = (request: SigningRequest): SignedRequest => {
       : {}),
   };
   const canonical = Object.entries({ ...headers, host: url.host })
-    .map(
-      ({ 0: name, 1: value }): _Pair => [
-        name.toLowerCase(),
-        _headerValue(value),
-      ]
-    )
+    .map(({ 0: name, 1: value }): _Pair => [
+      name.toLowerCase(),
+      _headerValue(value),
+    ])
     .toSorted(_byName);
   const signedHeaders = canonical.map((_) => _[0]).join(';');
   const canonicalRequest = [

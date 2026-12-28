@@ -4,9 +4,9 @@ import {
   type ImportReport,
 } from '../contexts/analytics/index.ts';
 import { pipe } from '../shared/kernel/pipe.ts';
-import { type Context, cliError } from './context.ts';
+import { cliError, type Context } from './context.ts';
 import type { Language } from './language.ts';
-import { type Paint, padEnd } from './paint.ts';
+import { padEnd, type Paint } from './paint.ts';
 
 const _SAY = {
   ru: {

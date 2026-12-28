@@ -8,8 +8,8 @@ import {
   linkChecks,
   mediaChecks,
   pageChecks,
-  type SiteFacts,
   settingsChecks,
+  type SiteFacts,
 } from './domain/site-checks.ts';
 import { CHECK_TEXTS } from './domain/texts.ts';
 
@@ -46,11 +46,7 @@ export {
   type RecordType,
   zoneLine,
 } from './domain/dns.ts';
-export {
-  ACME_ISSUER,
-  localTarget,
-  planOf,
-} from './domain/domain-check.ts';
+export { ACME_ISSUER, localTarget, planOf } from './domain/domain-check.ts';
 export {
   type Addresses,
   DKIM_SELECTORS,

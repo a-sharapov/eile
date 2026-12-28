@@ -2,8 +2,8 @@ import { describe, expect, it } from 'bun:test';
 import {
   type Challenge,
   challengeText,
-  PROOF_LIMITS,
   parseSolution,
+  PROOF_LIMITS,
   type Solution,
 } from '../domain/proof.ts';
 import { PROOF_SOLVER, PROOF_WORKER_SCRIPT } from './enhance.ts';

@@ -1,4 +1,5 @@
 <script lang="ts">
+import { page } from '$app/state';
 import { api } from '#lib/api.ts';
 import { t } from '#lib/i18n.ts';
 import { icons } from '#lib/icons.ts';
@@ -8,7 +9,6 @@ import type { IntakeSummary, SetupView } from '#lib/types.ts';
 import LoadState from '#lib/ui/LoadState.svelte';
 import PageHeader from '#lib/ui/PageHeader.svelte';
 import Tabs from '#lib/ui/Tabs.svelte';
-import { page } from '$app/state';
 import { onlyQuery } from '../query.ts';
 import StatsTabs from '../StatsTabs.svelte';
 import EventJournal from './EventJournal.svelte';
@@ -40,9 +40,7 @@ const loading = defineLoad(() =>
   Promise.all([
     api.get<SetupView>('/analytics/setup'),
     api.get<IntakeSummary>('/analytics/intake'),
-  ]).then(
-    ({ 0: next, 1: summary }) => void ((setup = next), (intake = summary))
-  )
+  ]).then(({ 0: next, 1: summary }) => void ((setup = next), (intake = summary)))
 );
 $effect(() => void loading.retry());
 
@@ -51,13 +49,31 @@ const editable = $derived(can('analytics.edit'));
 const refresh = () => loading.retry().then(() => void (round += 1));
 </script>
 
-<svelte:head><title>{t(tab === 'events' ? 'eventLog.title' : tab === 'milestones' ? 'milestoneComparison.title' : 'people.title')} — {t('stats.title')} — {t('app.name')}</title></svelte:head>
+<svelte:head
+  ><title
+    >{t(
+      tab === 'events'
+        ? 'eventLog.title'
+        : tab === 'milestones'
+          ? 'milestoneComparison.title'
+          : 'people.title'
+    )} — {t('stats.title')} — {t('app.name')}</title
+  ></svelte:head
+>
 
 {#snippet actions()}
   {#if editable}
-    <button type="button" class="button" aria-disabled={setup === null} onclick={() => setup && (importing = true)}>{@html icons.upload}{t('eventImport.open')}</button>
+    <button
+      type="button"
+      class="button"
+      aria-disabled={setup === null}
+      onclick={() => setup && (importing = true)}
+      >{@html icons.upload}{t('eventImport.open')}</button
+    >
   {/if}
-  <button type="button" class="button ghost" onclick={refresh}>{@html icons.refresh}{t('stats.refresh')}</button>
+  <button type="button" class="button ghost" onclick={refresh}
+    >{@html icons.refresh}{t('stats.refresh')}</button
+  >
 {/snippet}
 
 {#snippet peopleTab()}
@@ -94,5 +110,11 @@ const refresh = () => loading.retry().then(() => void (round += 1));
 </LoadState>
 
 {#if setup}
-  <ImportDialog open={importing} {setup} enabled={intake?.enabled ?? false} onclose={() => (importing = false)} onimported={refresh} />
+  <ImportDialog
+    open={importing}
+    {setup}
+    enabled={intake?.enabled ?? false}
+    onclose={() => (importing = false)}
+    onimported={refresh}
+  />
 {/if}

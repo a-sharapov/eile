@@ -89,16 +89,29 @@ describe('/_cms/health', () => {
 
   it('не запускает расписание публикаций: на запрос мониторов сайт не работает', async () => {
     let asked = 0;
+    let now = new Date('2026-11-01T10:00:00Z');
     const app = createApp({
       scaffold: DEMO,
-      clock: () => (asked++, new Date()),
+      clock: () => (asked++, now),
     });
+    app.content.pages.create({
+      title: 'Акция',
+      template: 'Base',
+      publishAt: '2026-11-01T12:00:00Z',
+    });
+    now = new Date('2026-11-01T12:00:00Z');
     const before = asked;
     await Promise.all(Array.from({ length: 20 }, () => health(app)));
     expect(asked).toBe(before);
+    expect(app.content.published.byPath('/aktsiya')).toBeNull();
     // Страница — запускает: значит, проверка выше и правда идёт мимо.
     await app.fetch(new Request('http://localhost/'));
     expect(asked).toBeGreaterThan(before);
+    expect(app.content.published.byPath('/aktsiya')).not.toBeNull();
+    const after = asked;
+    // У пустого расписания нет причин читать часы на каждом запросе.
+    await app.fetch(new Request('http://localhost/'));
+    expect(asked).toBe(after);
     app.close();
   });
 

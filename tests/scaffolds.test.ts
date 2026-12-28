@@ -35,6 +35,9 @@ describe.each(SCAFFOLDS.map((_) => [_.name, _] as const))(
         const html = await response.text();
         expect([path, response.status]).toEqual([path, 200]);
         expect(html).toContain('<title>');
+        if (scaffold.name === 'blog') {
+          expect(html).toContain('rel="icon" href="data:image/svg+xml,');
+        }
         // Незнакомый компонент или модуль вывелся бы тегом как есть.
         expect(html).not.toMatch(/\[\[|\[#|@\{|\[~/);
         expect(app.content.drafts.page(page.id).content).not.toContain('@{');
@@ -131,7 +134,9 @@ describe('cms new', () => {
     const app = createApp({ databasePath: db });
     expect(app.design.elements.get('template', 'Post')).not.toBeNull();
     app.close();
-    expect(RUN.new!(context(['blog'], db))).rejects.toThrow('уже есть сайт');
+    await expect(RUN.new!(context(['blog'], db))).rejects.toThrow(
+      'уже есть сайт'
+    );
     // Имени нет среди встроенных — cms ищет официальный пакет в своём выпуске; лента здесь без сети.
     const feed = () =>
       Promise.resolve(
@@ -139,9 +144,9 @@ describe('cms new', () => {
           { tag_name: 'v0.0.1', html_url: '', draft: false, assets: [] },
         ])
       );
-    expect(RUN.new!({ ...context(['wiki'], db), fetch: feed })).rejects.toThrow(
-      'Нет каркаса'
-    );
+    await expect(
+      RUN.new!({ ...context(['wiki'], db), fetch: feed })
+    ).rejects.toThrow('Нет каркаса');
   });
 });
 

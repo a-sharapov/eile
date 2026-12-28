@@ -190,7 +190,8 @@ export var defineRuntimeMark = (db: Database) => {
     /** Ставит метку; возвращает момент прошлого запуска, если тот не снял свою. */
     start: (now: string): string | null =>
       ((previous) => (
-        set.run(1, now), previous?.running === 1 ? previous.started_at : null
+        set.run(1, now),
+        previous?.running === 1 ? previous.started_at : null
       ))(get.get()),
     stop: (): void =>
       void ((row) => row && set.run(0, row.started_at))(get.get()),

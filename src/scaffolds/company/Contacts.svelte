@@ -36,54 +36,54 @@ const phone = site.custom.phone;
 </Layout>
 
 <style>
+.wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  gap: 3rem 6rem;
+  width: var(--page);
+  margin: 3.5rem auto 0;
+}
+
+.details {
+  display: grid;
+  align-content: start;
+  gap: 1.75rem;
+  margin: 0;
+}
+
+dt {
+  color: var(--t-muted);
+  font-size: 0.875rem;
+}
+
+dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.0625rem;
+}
+
+dd a {
+  color: var(--t-text);
+  text-decoration: none;
+}
+
+dd a:hover {
+  color: var(--t-accent);
+}
+
+.big {
+  font-size: 1.625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose :global(h2:first-child) {
+  margin-top: 0;
+}
+
+@media (max-width: 52rem) {
   .wrap {
-    display: grid;
-    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
-    gap: 3rem 6rem;
-    width: var(--page);
-    margin: 3.5rem auto 0;
+    grid-template-columns: 1fr;
   }
-
-  .details {
-    display: grid;
-    align-content: start;
-    gap: 1.75rem;
-    margin: 0;
-  }
-
-  dt {
-    color: var(--t-muted);
-    font-size: 0.875rem;
-  }
-
-  dd {
-    margin: 0.25rem 0 0;
-    font-size: 1.0625rem;
-  }
-
-  dd a {
-    color: var(--t-text);
-    text-decoration: none;
-  }
-
-  dd a:hover {
-    color: var(--t-accent);
-  }
-
-  .big {
-    font-size: 1.625rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .prose :global(h2:first-child) {
-    margin-top: 0;
-  }
-
-  @media (max-width: 52rem) {
-    .wrap {
-      grid-template-columns: 1fr;
-    }
-  }
+}
 </style>

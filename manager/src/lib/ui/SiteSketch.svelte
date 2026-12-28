@@ -33,70 +33,70 @@ let {
 </svg>
 
 <style>
-  .sketch {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
-  }
+.sketch {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
 
-  .line {
-    fill: none;
-    stroke: var(--field-line);
-    stroke-linecap: round;
-    stroke-width: 1.5;
-  }
+.line {
+  fill: none;
+  stroke: var(--field-line);
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
 
-  .root {
-    fill: var(--accent);
-  }
+.root {
+  fill: var(--accent);
+}
 
-  .ok {
-    fill: var(--ok);
-  }
+.ok {
+  fill: var(--ok);
+}
 
-  .bar {
-    fill: var(--line);
-  }
+.bar {
+  fill: var(--line);
+}
 
-  .bar.soft {
-    fill: color-mix(in oklab, var(--line) 70%, transparent);
-  }
+.bar.soft {
+  fill: color-mix(in oklab, var(--line) 70%, transparent);
+}
 
-  /* Нет страницы: на её месте — пунктир, как у ещё не сохранённой. */
-  .gone {
-    fill: none;
-    stroke: var(--muted);
-    stroke-dasharray: 2.5 2.5;
-    stroke-width: 1.5;
-  }
+/* Нет страницы: на её месте — пунктир, как у ещё не сохранённой. */
+.gone {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 2.5 2.5;
+  stroke-width: 1.5;
+}
 
-  .bar.gone {
-    fill: none;
-    stroke: var(--field-line);
-    stroke-dasharray: 3 3;
-  }
+.bar.gone {
+  fill: none;
+  stroke: var(--field-line);
+  stroke-dasharray: 3 3;
+}
 
-  .lock-ring {
-    fill: var(--accent-soft);
-    stroke: color-mix(in oklab, var(--accent) 50%, var(--line));
-    stroke-width: 1.5;
-  }
+.lock-ring {
+  fill: var(--accent-soft);
+  stroke: color-mix(in oklab, var(--accent) 50%, var(--line));
+  stroke-width: 1.5;
+}
 
-  .lock {
-    fill: none;
-    stroke: var(--accent);
-    stroke-linecap: round;
-    stroke-width: 1.5;
-  }
+.lock {
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
 
-  .lock-body {
-    fill: var(--accent);
-  }
+.lock-body {
+  fill: var(--accent);
+}
 
-  .broken-ring {
-    fill: var(--canvas);
-    stroke: var(--danger);
-    stroke-width: 1.5;
-  }
+.broken-ring {
+  fill: var(--canvas);
+  stroke: var(--danger);
+  stroke-width: 1.5;
+}
 </style>

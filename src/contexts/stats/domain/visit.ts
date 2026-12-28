@@ -265,7 +265,9 @@ const _UTM_SERVICES: Readonly<Record<string, string>> = {
 /** Источник для разреза «Все»: имя известного сервиса, иначе utm_source, иначе хост реферера. */
 export var sourceOf = (utmSource: string, referrer: string): string =>
   utmSource
-    ? (_UTM_SERVICES[utmSource] ??
+    ? ((Object.hasOwn(_UTM_SERVICES, utmSource)
+        ? _UTM_SERVICES[utmSource]
+        : undefined) ??
       _SERVICES.find(({ 0: host }) => host.test(utmSource))?.[1] ??
       utmSource)
     : (_SERVICES.find(({ 0: host }) => host.test(referrer))?.[1] ?? referrer);

@@ -1,5 +1,5 @@
-# Проверка на каждый push в main и на каждый pull request: Biome, типы, менеджер, тесты, установщики; тесты —
-# ещё и на Windows.
+# При push в main и в pull request проверяем формат, линт, типы, менеджер и установщики.
+# Тесты запускаем на Linux и Windows.
 name: CI
 
 on:
@@ -18,10 +18,12 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          bun-version: 1.4.5
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
       - run: bun install --frozen-lockfile
       # SPA менеджера собирается: её встраивает бинарник. Тестам сборка не нужна (tests/fixtures/manager).
       - run: bun run build:manager
@@ -36,15 +38,16 @@ jobs:
           [System.Management.Automation.Language.Parser]::ParseFile("$PWD/install.ps1", [ref] $null, [ref] $errors) | Out-Null
           if ($errors) { $errors | ForEach-Object { Write-Host $_ }; throw 'install.ps1 does not parse' }
 
-  # Тесты на Windows (ADR 0049): пути, переименование работающего .exe, CRLF, install.ps1. Biome, типы и
-  # менеджер от системы не зависят — их проверяет job выше.
+  # Windows проверяет пути, переименование работающего .exe, CRLF и install.ps1 (ADR 0049).
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          bun-version: 1.4.5
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
       - run: bun install --frozen-lockfile
       # Отказ соединения с закрытым портом Windows сообщает не сразу, а через пару секунд повторов: запас
       # тестам, которые его ждут.

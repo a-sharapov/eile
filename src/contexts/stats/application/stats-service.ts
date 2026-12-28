@@ -219,23 +219,25 @@ export var defineStatsService = ({
       )
     ),
     /** Просмотр страницы, если счёт включён и запрос — переход браузера. */
-    view: (request: VisitRequest, client: string, page: ViewedPage): void =>
-      void (
-        current().enabled &&
-        countableView(request.header) &&
-        recorder.view(
-          client,
-          request.header('user-agent') ?? '',
-          () =>
-            visitOf(
-              request.header,
-              request.url.searchParams,
-              page.path,
-              own(request)
-            ),
-          page
-        )
-      ),
+    view: (
+      request: VisitRequest,
+      client: string,
+      page: ViewedPage
+    ): string | null =>
+      current().enabled && countableView(request.header)
+        ? recorder.view(
+            client,
+            request.header('user-agent') ?? '',
+            () =>
+              visitOf(
+                request.header,
+                request.url.searchParams,
+                page.path,
+                own(request)
+              ),
+            page
+          )
+        : null,
     /** Принятая заявка формы — цель посетителя дня, если он сегодня смотрел страницы. */
     submission: (form: string, client: string, userAgent: string): boolean =>
       current().enabled && recorder.goal(client, userAgent, formGoal(form)),
@@ -281,7 +283,8 @@ export var defineStatsService = ({
      * со страницей — вошедшие на ней. Буфер счётчика сначала уходит в базу, как у отчёта.
      */
     visits: (period: Period, filter: VisitFilter = {}): VisitSums => (
-      recorder.flush(), sumsOf(period, filter)
+      recorder.flush(),
+      sumsOf(period, filter)
     ),
     /** С какого дня есть сводки посещений и с какого — их `origin` (с обновления, которое его ввело). */
     since: (): {

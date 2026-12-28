@@ -41,33 +41,39 @@ const parts = $derived(
 );
 </script>
 
-{#each parts as part}{#if part.kind === 'code'}<code class="rich">{part.value}</code>{:else if part.kind === 'link'}<a href={part.href}>{part.value}</a>{:else if part.kind === 'ref'}<sup class="ref" id={`${anchor}-ref-${part.value}`}><a href={`#${anchor}-${part.value}`} aria-label={refLabel.replace('{n}', part.value)}>{part.value}</a></sup>{:else}{part.value}{/if}{/each}
+{#each parts as part}{#if part.kind === 'code'}<code class="rich">{part.value}</code
+    >{:else if part.kind === 'link'}<a href={part.href}>{part.value}</a
+    >{:else if part.kind === 'ref'}<sup class="ref" id={`${anchor}-ref-${part.value}`}
+      ><a href={`#${anchor}-${part.value}`} aria-label={refLabel.replace('{n}', part.value)}
+        >{part.value}</a
+      ></sup
+    >{:else}{part.value}{/if}{/each}
 
 <style>
-  .rich {
-    padding: 0.05em 0.2em;
-    border-radius: var(--radius-pill-code);
-    background: color-mix(in oklab, var(--line) 60%, transparent);
-    font-size: 0.875em;
-    font-weight: 500;
-    overflow-wrap: anywhere;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
+.rich {
+  padding: 0.05em 0.2em;
+  border-radius: var(--radius-pill-code);
+  background: color-mix(in oklab, var(--line) 60%, transparent);
+  font-size: 0.875em;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 
-  .ref {
-    line-height: 0;
-    scroll-margin-top: 6rem;
-  }
+.ref {
+  line-height: 0;
+  scroll-margin-top: 6rem;
+}
 
-  .ref a {
-    margin-left: 0.1em;
-    padding: 0 0.1em;
-    font: 600 0.75em/1 var(--mono);
-    text-decoration: none;
-  }
+.ref a {
+  margin-left: 0.1em;
+  padding: 0 0.1em;
+  font: 600 0.75em/1 var(--mono);
+  text-decoration: none;
+}
 
-  .ref a:hover {
-    text-decoration: underline;
-  }
+.ref a:hover {
+  text-decoration: underline;
+}
 </style>

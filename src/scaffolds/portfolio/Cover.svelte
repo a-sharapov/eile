@@ -29,9 +29,7 @@ const _TINTS = [
 ];
 
 const picture = $derived(
-  typeof work.fields.cover === 'string' && work.fields.cover
-    ? image(work.fields.cover)
-    : null
+  typeof work.fields.cover === 'string' && work.fields.cover ? image(work.fields.cover) : null
 );
 const tint = $derived(_TINTS[work.id % _TINTS.length] ?? _TINTS[0]);
 </script>
@@ -55,42 +53,42 @@ const tint = $derived(_TINTS[work.id % _TINTS.length] ?? _TINTS[0]);
 {/if}
 
 <style>
-  .cover {
-    display: block;
-    width: 100%;
-    height: auto;
-    object-fit: cover;
-  }
+.cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
 
-  .card {
-    aspect-ratio: 4 / 3;
-  }
+.card {
+  aspect-ratio: 4 / 3;
+}
 
-  .wide {
-    aspect-ratio: 16 / 9;
-  }
+.wide {
+  aspect-ratio: 16 / 9;
+}
 
-  .plate {
-    container-type: inline-size;
-    display: flex;
-    align-items: end;
-    box-sizing: border-box;
-    padding: clamp(1rem, 3%, 2rem);
-    overflow: hidden;
-    background: var(--bg);
-    color: var(--fg);
-  }
+.plate {
+  container-type: inline-size;
+  display: flex;
+  align-items: end;
+  box-sizing: border-box;
+  padding: clamp(1rem, 3%, 2rem);
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+}
 
-  span {
-    max-width: 14ch;
-    font-size: clamp(1.75rem, 8cqi, 5rem);
-    font-weight: 750;
-    line-height: 0.98;
-    letter-spacing: -0.035em;
-    text-wrap: balance;
-  }
+span {
+  max-width: 14ch;
+  font-size: clamp(1.75rem, 8cqi, 5rem);
+  font-weight: 750;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
 
-  .wide span {
-    font-size: clamp(2.5rem, 7cqi, 7rem);
-  }
+.wide span {
+  font-size: clamp(2.5rem, 7cqi, 7rem);
+}
 </style>

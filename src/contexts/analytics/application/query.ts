@@ -12,16 +12,16 @@ import {
   addDays,
   addMonths,
   type Day,
-  type DayPeriod,
   dayIn,
-  dayStart,
+  type DayPeriod,
   daysBetween,
+  dayStart,
   isDay,
   isMonth,
   type Month,
   monthOf,
-  monthStarts,
   monthsIn,
+  monthStarts,
   previousPeriod,
   yearBefore,
 } from '../domain/days.ts';
@@ -42,8 +42,8 @@ import {
 import {
   FEES_MODES,
   type FeesMode,
-  LIFETIMES,
   type Lifetime,
+  LIFETIMES,
 } from '../domain/revenue.ts';
 import type { Funnel, Setup } from '../domain/setup.ts';
 import { SPEND_LIMITS } from '../domain/spend.ts';

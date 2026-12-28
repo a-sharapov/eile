@@ -1,17 +1,12 @@
 <script lang="ts">
+import { resolve } from '$app/paths';
 import { api } from '#lib/api.ts';
 import { ago, moment } from '#lib/format.ts';
 import { type MessageKey, number, t } from '#lib/i18n.ts';
 import { defineLoad } from '#lib/loading.svelte.ts';
 import { can } from '#lib/session.svelte.ts';
-import type {
-  IntakeDaily,
-  IntakeRefusal,
-  IntakeSummary,
-  SetupView,
-} from '#lib/types.ts';
+import type { IntakeDaily, IntakeRefusal, IntakeSummary, SetupView } from '#lib/types.ts';
 import LoadState from '#lib/ui/LoadState.svelte';
-import { resolve } from '$app/paths';
 import Mark from '../Mark.svelte';
 import { senderName } from '../names.ts';
 import ScrollTable from '../ScrollTable.svelte';
@@ -55,8 +50,15 @@ const settingsHref = `${resolve('/(app)/settings')}?tab=stats`;
       <dl class="tiles">
         <div>
           <dt>{t('intake.state')}</dt>
-          <dd>{#if summary.enabled}<Mark tone="ok">{t('intake.on')}</Mark>{:else}<Mark tone="warn">{t('intake.off')}</Mark>{/if}</dd>
-          <dd class="help">{t(summary.enabled ? 'intake.onHint' : 'intake.offHint')} {#if can('analytics.edit')}<a href={settingsHref}>{t('intake.toSwitch')}</a>{/if}</dd>
+          <dd>
+            {#if summary.enabled}<Mark tone="ok">{t('intake.on')}</Mark>{:else}<Mark tone="warn"
+                >{t('intake.off')}</Mark
+              >{/if}
+          </dd>
+          <dd class="help">
+            {t(summary.enabled ? 'intake.onHint' : 'intake.offHint')}
+            {#if can('analytics.edit')}<a href={settingsHref}>{t('intake.toSwitch')}</a>{/if}
+          </dd>
         </div>
         <div>
           <dt>{t('intake.today')}</dt>
@@ -64,7 +66,10 @@ const settingsHref = `${resolve('/(app)/settings')}?tab=stats`;
         </div>
         <div>
           <dt>{t('intake.last')}</dt>
-          <dd class="big">{#if summary.lastAt}<span title={moment(summary.lastAt)}>{ago(summary.lastAt)}</span>{:else}—{/if}</dd>
+          <dd class="big">
+            {#if summary.lastAt}<span title={moment(summary.lastAt)}>{ago(summary.lastAt)}</span
+              >{:else}—{/if}
+          </dd>
         </div>
       </dl>
 
@@ -76,18 +81,32 @@ const settingsHref = `${resolve('/(app)/settings')}?tab=stats`;
         {:else}
           <ScrollTable label={t('intake.refusals')}>
             <table class="refusals">
-              <thead><tr><th scope="col">{t('intake.at')}</th><th scope="col">{t('intake.reason')}</th><th scope="col">{t('people.sender')}</th><th scope="col">id</th><th scope="col">{t('intake.errors')}</th></tr></thead>
+              <thead
+                ><tr
+                  ><th scope="col">{t('intake.at')}</th><th scope="col">{t('intake.reason')}</th><th
+                    scope="col">{t('people.sender')}</th
+                  ><th scope="col">id</th><th scope="col">{t('intake.errors')}</th></tr
+                ></thead
+              >
               <tbody>
                 {#each summary.refusals as refusal, index (index)}
                   <tr>
                     <td class="at"><span title={moment(refusal.at)}>{ago(refusal.at)}</span></td>
-                    <td><Mark tone={refusal.reason === 'invalid' ? 'danger' : 'warn'}>{t(_REASONS[refusal.reason])}</Mark></td>
-                    <td class="sender">{refusal.sender ? senderName(setup, refusal.sender) : '—'}</td>
+                    <td
+                      ><Mark tone={refusal.reason === 'invalid' ? 'danger' : 'warn'}
+                        >{t(_REASONS[refusal.reason])}</Mark
+                      ></td
+                    >
+                    <td class="sender"
+                      >{refusal.sender ? senderName(setup, refusal.sender) : '—'}</td
+                    >
                     <td class="code id">{refusal.id ?? '—'}</td>
                     <td class="problems">
                       {#if Object.keys(refusal.errors).length > 0}
                         <ul class="errors">
-                          {#each Object.entries(refusal.errors) as entry (entry[0])}<li><code>{entry[0]}</code> — {entry[1]}</li>{/each}
+                          {#each Object.entries(refusal.errors) as entry (entry[0])}<li>
+                              <code>{entry[0]}</code> — {entry[1]}
+                            </li>{/each}
                         </ul>
                       {:else}<span class="muted">—</span>{/if}
                     </td>
@@ -112,16 +131,22 @@ const settingsHref = `${resolve('/(app)/settings')}?tab=stats`;
                   <th scope="col" class="pin">{t('intake.dayUtc')}</th>
                   <th scope="col">{t('people.sender')}</th>
                   <th scope="col">{t('intake.origin')}</th>
-                  {#each columns as outcome (outcome)}<th scope="col" class="num">{outcomeText(outcome)}</th>{/each}
+                  {#each columns as outcome (outcome)}<th scope="col" class="num"
+                      >{outcomeText(outcome)}</th
+                    >{/each}
                 </tr>
               </thead>
               <tbody>
                 {#each rows as row (`${row.day}/${row.sender}/${row.origin}`)}
                   <tr>
                     <th scope="row" class="pin">{dayText(row.day)}</th>
-                    <td class="sender">{row.sender ? senderName(setup, row.sender) : t('intake.keyUnknown')}</td>
+                    <td class="sender"
+                      >{row.sender ? senderName(setup, row.sender) : t('intake.keyUnknown')}</td
+                    >
                     <td>{t(row.origin === 'http' ? 'intake.originHttp' : 'intake.originFile')}</td>
-                    {#each columns as outcome (outcome)}<td class="num">{row.counts[outcome] ? number(row.counts[outcome]!) : '—'}</td>{/each}
+                    {#each columns as outcome (outcome)}<td class="num"
+                        >{row.counts[outcome] ? number(row.counts[outcome]!) : '—'}</td
+                      >{/each}
                   </tr>
                 {/each}
               </tbody>
@@ -134,153 +159,153 @@ const settingsHref = `${resolve('/(app)/settings')}?tab=stats`;
 </LoadState>
 
 <style>
-  .list {
-    display: grid;
-    gap: 1.5rem;
-    min-width: 0;
-  }
+.list {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
 
-  .intro {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.5rem;
-    align-items: start;
-    justify-content: space-between;
-  }
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: start;
+  justify-content: space-between;
+}
 
-  .intro p {
-    flex: 1 1 24rem;
-    max-width: 46rem;
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.875rem;
-    text-wrap: pretty;
-  }
+.intro p {
+  flex: 1 1 24rem;
+  max-width: 46rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
 
-  .tiles {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    gap: 0.75rem;
-    margin: 0;
-  }
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
 
-  .tiles > div {
-    display: grid;
-    gap: 0.35rem;
-    align-content: start;
-    padding: 0.9rem 1rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--surface);
-  }
+.tiles > div {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  padding: 0.9rem 1rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
 
-  .tiles dt {
-    color: var(--muted);
-    font-size: 0.8125rem;
-  }
+.tiles dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
 
-  .tiles dd {
-    margin: 0;
-  }
+.tiles dd {
+  margin: 0;
+}
 
-  .tiles .big {
-    font-size: 1.5rem;
-    font-weight: 650;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-  }
+.tiles .big {
+  font-size: 1.5rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
 
-  section {
-    display: grid;
-    gap: 0.5rem;
-    min-width: 0;
-  }
+section {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
 
-  h3 {
-    font-size: 1rem;
-  }
+h3 {
+  font-size: 1rem;
+}
 
-  .help,
-  .none {
-    margin: 0;
-  }
+.help,
+.none {
+  margin: 0;
+}
 
-  .none {
-    font-size: 0.875rem;
-  }
+.none {
+  font-size: 0.875rem;
+}
 
-  .refusals {
-    min-width: 50rem;
-  }
+.refusals {
+  min-width: 50rem;
+}
 
-  th,
-  td {
-    padding: 0.5rem 0.8rem;
-    font-size: 0.875rem;
-    vertical-align: top;
-  }
+th,
+td {
+  padding: 0.5rem 0.8rem;
+  font-size: 0.875rem;
+  vertical-align: top;
+}
 
-  .at {
-    white-space: nowrap;
-  }
+.at {
+  white-space: nowrap;
+}
 
-  .id {
-    min-width: 7rem;
-    max-width: 12rem;
-    overflow-wrap: break-word;
-  }
+.id {
+  min-width: 7rem;
+  max-width: 12rem;
+  overflow-wrap: break-word;
+}
 
-  .sender {
-    min-width: 9rem;
-  }
+.sender {
+  min-width: 9rem;
+}
 
-  .problems {
-    min-width: 16rem;
-  }
+.problems {
+  min-width: 16rem;
+}
 
-  .daily {
-    min-width: 100%;
-  }
+.daily {
+  min-width: 100%;
+}
 
-  .daily th,
-  .daily td {
-    white-space: nowrap;
-  }
+.daily th,
+.daily td {
+  white-space: nowrap;
+}
 
-  .daily .num {
-    min-width: 5.5rem;
-    white-space: normal;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
+.daily .num {
+  min-width: 5.5rem;
+  white-space: normal;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 
-  .daily thead .num {
-    vertical-align: bottom;
-  }
+.daily thead .num {
+  vertical-align: bottom;
+}
 
-  .pin {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-    background: var(--surface);
-    box-shadow: var(--pinned-shadow, none);
-  }
+.pin {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: var(--pinned-shadow, none);
+}
 
-  thead .pin {
-    background: var(--sunken);
-  }
+thead .pin {
+  background: var(--sunken);
+}
 
-  tbody .pin {
-    font-weight: 500;
-    text-align: left;
-  }
+tbody .pin {
+  font-weight: 500;
+  text-align: left;
+}
 
-  .errors {
-    display: grid;
-    gap: 0.2rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    overflow-wrap: break-word;
-  }
+.errors {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: break-word;
+}
 </style>

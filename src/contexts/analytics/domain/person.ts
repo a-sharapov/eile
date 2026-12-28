@@ -590,15 +590,14 @@ const _priced = (fold: _Fold): readonly MoneyEntry[] =>
   fold.refunds.length === 0
     ? fold.money
     : ((paidAt, refunds) =>
-        fold.money.map(
-          (entry, index): MoneyEntry =>
-            ((id) =>
-              ((at) =>
-                at === undefined || at === entry[0]
-                  ? entry
-                  : [entry[0], entry[1], entry[2], at])(
-                id === undefined ? undefined : paidAt.get(id)
-              ))(refunds.get(index))
+        fold.money.map((entry, index): MoneyEntry =>
+          ((id) =>
+            ((at) =>
+              at === undefined || at === entry[0]
+                ? entry
+                : [entry[0], entry[1], entry[2], at])(
+              id === undefined ? undefined : paidAt.get(id)
+            ))(refunds.get(index))
         ))(
         // Оплаты идут по времени: из оплат с одним номером в словаре остаётся самая ранняя.
         new Map(

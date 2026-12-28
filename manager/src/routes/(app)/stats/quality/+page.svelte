@@ -1,4 +1,5 @@
 <script lang="ts">
+import { page } from '$app/state';
 import { untrack } from 'svelte';
 import { api } from '#lib/api.ts';
 import { type MessageKey, t } from '#lib/i18n.ts';
@@ -10,7 +11,6 @@ import type { IntakeSummary, QualityReport, SetupView } from '#lib/types.ts';
 import LoadState from '#lib/ui/LoadState.svelte';
 import PageHeader from '#lib/ui/PageHeader.svelte';
 import Tabs from '#lib/ui/Tabs.svelte';
-import { page } from '$app/state';
 import { onlyQuery } from '../query.ts';
 import StatsTabs from '../StatsTabs.svelte';
 import Checks from './Checks.svelte';
@@ -35,8 +35,7 @@ const _TABS: readonly { id: QualityTab; label: MessageKey; help: string }[] = [
 ];
 
 let tab = $derived(
-  ((wanted) =>
-    _TABS.some((_) => _.id === wanted) ? (wanted as QualityTab) : 'summary')(
+  ((wanted) => (_TABS.some((_) => _.id === wanted) ? (wanted as QualityTab) : 'summary'))(
     page.url.searchParams.get('tab')
   )
 );
@@ -69,10 +68,7 @@ const loading = defineLoad(() =>
     ])
       .then(
         ({ 0: next, 1: current, 2: summary }) =>
-          void (
-            wanted === request &&
-            ((report = next), (setup = current), (intake = summary))
-          )
+          void (wanted === request && ((report = next), (setup = current), (intake = summary)))
       )
       .finally(() => (busy = false))
   ))(request)
@@ -85,10 +81,16 @@ const refresh = () => reload().then(() => void (round += 1));
 const editable = $derived(can('analytics.edit'));
 </script>
 
-<svelte:head><title>{t(_TABS.find((_) => _.id === tab)!.label)} — {t('quality.title')} — {t('app.name')}</title></svelte:head>
+<svelte:head
+  ><title
+    >{t(_TABS.find((_) => _.id === tab)!.label)} — {t('quality.title')} — {t('app.name')}</title
+  ></svelte:head
+>
 
 {#snippet actions()}
-  <button type="button" class="button ghost" aria-disabled={busy} onclick={refresh}>{@html icons.refresh}{t('stats.refresh')}</button>
+  <button type="button" class="button ghost" aria-disabled={busy} onclick={refresh}
+    >{@html icons.refresh}{t('stats.refresh')}</button
+  >
 {/snippet}
 
 {#snippet summaryTab()}
@@ -108,7 +110,12 @@ const editable = $derived(can('analytics.edit'));
 {/snippet}
 {#snippet statementsTab()}
   {#if tab === 'statements' && report && setup}
-    {#key round}<Statements {report} {editable} onopen={() => pickTab('checks')} onchanged={reload} />{/key}
+    {#key round}<Statements
+        {report}
+        {editable}
+        onopen={() => pickTab('checks')}
+        onchanged={reload}
+      />{/key}
   {/if}
 {/snippet}
 
@@ -132,15 +139,15 @@ const editable = $derived(can('analytics.edit'));
 </LoadState>
 
 <style>
-  .page {
-    display: grid;
-    gap: 0.75rem;
-    min-width: 0;
-    max-width: 80rem;
-  }
+.page {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  max-width: 80rem;
+}
 
-  .title {
-    margin: 0;
-    font-size: 1.125rem;
-  }
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+}
 </style>

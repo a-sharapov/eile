@@ -52,7 +52,8 @@ const _KEYS: Readonly<Record<string, Step | 'cancel'>> = {
 
 /** Перенести узел в body: фиксированный слой не зависит от контейнеров с container-type. */
 export var toBody = (node: HTMLElement): (() => void) => (
-  document.body.append(node), () => node.remove()
+  document.body.append(node),
+  () => node.remove()
 );
 
 /**

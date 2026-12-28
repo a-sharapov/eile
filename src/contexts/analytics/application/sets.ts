@@ -22,17 +22,17 @@ import {
   parseSetName,
   readSetFile,
   SET_UNTOUCHED,
-  SETUP_LIMITS,
   type SetDraft,
   type SetErrors,
   type SetFacts,
+  setLog,
   type SetUntouched,
   type Setup,
+  SETUP_LIMITS,
   type SetupAuthor,
   type SetupGroup,
   type SetupHolds,
   type SetWarning,
-  setLog,
 } from '../domain/setup.ts';
 import { cleanText } from '../domain/text.ts';
 

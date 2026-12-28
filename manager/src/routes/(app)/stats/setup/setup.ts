@@ -321,7 +321,8 @@ const _confirmRemove = (
           )
           .then(
             () => (
-              notify(t('setupList.removed', { name: quoted(item.name) })), true
+              notify(t('setupList.removed', { name: quoted(item.name) })),
+              true
             ),
             (error) =>
               isApiError(error) && error.code === 'analytics.in_use'

@@ -8,8 +8,8 @@ import { CODE_LIMITS, isCode } from './codes.ts';
 import { isCurrency, isMoney } from './money.ts';
 import {
   type EventRole,
-  ROLES,
   type RoleFieldKind,
+  ROLES,
   type RoleSpec,
 } from './roles.ts';
 import type { EventType, Property, PropertyKind, Setup } from './setup.ts';

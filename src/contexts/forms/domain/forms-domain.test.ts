@@ -3,9 +3,9 @@ import { isDomainError } from '../../../shared/kernel/errors.ts';
 import { createForm, editForm, parseFormName } from './form.ts';
 import {
   challengeText,
-  PROOF_LIMITS,
   parseProofLevel,
   parseSolution,
+  PROOF_LIMITS,
 } from './proof.ts';
 import {
   assertLabels,
@@ -29,8 +29,8 @@ import {
   looksLikeSpam,
   markRead,
   noticeOf,
-  type Submission,
   subjectOf,
+  type Submission,
 } from './submission.ts';
 
 const codeOf = (run: () => unknown): string | null => {

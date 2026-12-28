@@ -6,7 +6,6 @@ import type {
   ApiToken,
   ApiTokenRepository,
   PasswordHasher,
-  PasswordReset,
   PasswordResetRepository,
   SessionRepository,
   Tokens,
@@ -22,8 +21,8 @@ import {
   type NewUser,
   parseEmail,
   parseUserId,
-  type Role,
   resetPassword,
+  type Role,
   type User,
   type UserChange,
   type UserId,
@@ -112,6 +111,12 @@ const _view = (user: User): UserView => ({
   role: user.role,
 });
 
+const _sameAccess = (previous: User | undefined, current: User): boolean =>
+  previous?.id === current.id &&
+  previous.email === current.email &&
+  previous.role === current.role &&
+  previous.passwordHash === current.passwordHash;
+
 export var defineIdentityService = ({
   users,
   sessions,
@@ -144,8 +149,22 @@ export var defineIdentityService = ({
   // Проверка хэша и для несуществующего адреса: время ответа не выдаёт, есть ли пользователь.
   const dummyHash = hasher.hash(tokens.issue());
 
+  const revokeAccess = (id: UserId): void => (
+    sessions.removeOf(id),
+    resets.removeOf(id),
+    apiTokens.removeOf(id)
+  );
   const store = (change: UserChange): User => (
-    users.save(change.state), change.events.forEach(bus.publish), change.state
+    change.events.some((_) => _.type === 'identity.role_changed') &&
+      revokeAccess(change.state.id),
+    change.events.some(
+      (_) =>
+        _.type === 'identity.password_changed' ||
+        _.type === 'identity.password_reset'
+    ) && resets.removeOf(change.state.id),
+    users.save(change.state),
+    change.events.forEach(bus.publish),
+    change.state
   );
 
   const load = (id: number): User =>
@@ -263,12 +282,10 @@ export var defineIdentityService = ({
     return { token, user: _view(user) };
   };
 
-  const resetOf = (token: string): PasswordReset | null =>
+  const resetOf = (token: string): User | null =>
     ((reset) =>
-      reset &&
-      reset.expiresAt > clock().toISOString() &&
-      users.get(reset.userId)
-        ? reset
+      reset && reset.expiresAt > clock().toISOString()
+        ? users.get(reset.userId)
         : null)(token ? resets.get(tokens.hash(token)) : null);
 
   const _invalidReset = (): never =>
@@ -276,6 +293,12 @@ export var defineIdentityService = ({
 
   const _wrong = (): never =>
     fail('identity.invalid_credentials', 'Wrong email or password');
+
+  // Пока считался хеш, права, пароль или сам сайт могли измениться.
+  const confirmed = (user: User, reject = _wrong): User =>
+    ((current) => (current && _sameAccess(user, current) ? current : reject()))(
+      users.get(user.id)
+    );
 
   // Слишком длинный пароль заведомо неверен: его не хешируем, но попытку он тратит.
   const verify =
@@ -364,7 +387,7 @@ export var defineIdentityService = ({
           parseEmail,
           (_) => reserve(_, client),
           verify(String(password), client),
-          openSession
+          (user) => openSession(confirmed(user))
         )
       ),
     logout: (token: string): void => sessions.remove(tokens.hash(token)),
@@ -389,12 +412,13 @@ export var defineIdentityService = ({
           pipe(
             checkPassword,
             (valid) =>
-              ((reset) => (resets.removeOf(reset.userId), { reset, valid }))(
+              ((user) => (resets.removeOf(user.id), { user, valid }))(
                 resetOf(token) ?? _invalidReset()
               ),
-            ({ reset, valid }) =>
-              hasher.hash(valid).then((hash) => ({ reset, hash })),
-            ({ reset, hash }) => store(resetPassword(hash)(load(reset.userId))),
+            ({ user, valid }) =>
+              hasher.hash(valid).then((hash) => ({ user, hash })),
+            ({ user, hash }) =>
+              store(resetPassword(hash)(confirmed(user, _invalidReset))),
             (user) => (sessions.removeOf(user.id), _view(user))
           )
         ),
@@ -417,7 +441,7 @@ export var defineIdentityService = ({
             (user) =>
               Promise.resolve(password).then(
                 pipe(checkPassword, hasher.hash, (hash) =>
-                  store(changePassword(hash)(user))
+                  store(changePassword(hash)(confirmed(user)))
                 )
               ),
             (user) => (sessions.removeOf(user.id), openSession(user))
@@ -485,20 +509,21 @@ export var defineIdentityService = ({
           : fail('identity.token_not_found', `There is no token ${id}`),
     },
     sessions: {
-      /**
-       * После восстановления копии сайта: сеанс остаётся, только если под тем же id тот же человек
-       * (та же почта); иначе вошедший оказался бы чужой учётной записью из копии.
-       */
-      closeChanged: (
-        before: readonly { readonly id: number; readonly email: string }[]
-      ): void =>
-        before
-          .filter((_) => users.get(_.id as UserId)?.email !== _.email)
-          .forEach(
-            (_) =>
-              void (sessions.removeOf(_.id as UserId),
-              resets.removeOf(_.id as UserId))
-          ),
+      // Обе половины проверки выполняются внутри транзакции восстановления.
+      // Хэши паролей не выходят за пределы контекста.
+      onRestore: (): (() => void) => {
+        const before = new Map(users.all().map((_) => [_.id, _]));
+        return () => {
+          users.all().forEach((current) => {
+            void (
+              !_sameAccess(before.get(current.id), current) &&
+              revokeAccess(current.id)
+            );
+            before.delete(current.id);
+          });
+          before.forEach((_) => void revokeAccess(_.id));
+        };
+      },
     },
     users: {
       list: (): UserView[] => users.all().map(_view),
@@ -516,8 +541,12 @@ export var defineIdentityService = ({
         Promise.resolve(password).then(
           pipe(
             checkPassword,
-            hasher.hash,
-            (hash) => store(changePassword(hash)(load(id))),
+            (valid) => {
+              const user = load(id);
+              return hasher
+                .hash(valid)
+                .then((hash) => store(changePassword(hash)(confirmed(user))));
+            },
             (_) => (sessions.removeOf(_.id), _view(_))
           )
         ),

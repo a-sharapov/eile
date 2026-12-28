@@ -11,11 +11,11 @@ import type {
   TranslationNode,
 } from '../application/published-content.ts';
 import {
-  type AddressNode,
-  type AddressStyle,
   addressEnding,
   addressKey,
+  type AddressNode,
   addressOf,
+  type AddressStyle,
   addressVariants,
   childTrail,
   PLAIN_ADDRESS,

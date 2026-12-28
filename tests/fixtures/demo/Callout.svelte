@@ -22,22 +22,22 @@ let {
 </aside>
 
 <style>
-  aside {
-    margin: 1.5rem 0;
-    padding: 1rem 1.25rem;
-    border-radius: 0.5rem;
-    background: #f1f4f8;
-  }
+aside {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border-radius: 0.5rem;
+  background: #f1f4f8;
+}
 
-  .success {
-    background: #eaf6ee;
-  }
+.success {
+  background: #eaf6ee;
+}
 
-  .warning {
-    background: #fbf3e4;
-  }
+.warning {
+  background: #fbf3e4;
+}
 
-  p {
-    margin: 0.25rem 0 0;
-  }
+p {
+  margin: 0.25rem 0 0;
+}
 </style>

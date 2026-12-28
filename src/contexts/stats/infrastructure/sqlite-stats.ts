@@ -1,7 +1,9 @@
 import type { Database } from '../../../platform/database.ts';
+import { storedSettings } from '../../../platform/stored-settings.ts';
 import type { StatsReader, StatsSettingsRepository } from '../domain/ports.ts';
 import type { DailyRow, GoalRow, Row, Totals } from '../domain/report.ts';
 import {
+  changeStatsSettings,
   DEFAULT_STATS_SETTINGS,
   type StatsSettings,
 } from '../domain/settings.ts';
@@ -15,26 +17,34 @@ import type {
 import type { Day } from '../domain/visit.ts';
 
 // Настройки читаются на каждом просмотре: в памяти, база — при сохранении и при сборке контекстов.
+const _settings = (db: Database): StatsSettings | null => {
+  const row = db
+    .query<{ value: string }, []>(
+      'SELECT value FROM stats_settings WHERE id = 1'
+    )
+    .get();
+  return row
+    ? storedSettings(
+        DEFAULT_STATS_SETTINGS,
+        () => JSON.parse(row.value),
+        changeStatsSettings
+      )
+    : DEFAULT_STATS_SETTINGS;
+};
+
+export var statsSettingsIntact = (db: Database): boolean =>
+  _settings(db) !== null;
+
 export var defineStatsSettingsRepository = (
   db: Database
 ): StatsSettingsRepository => {
-  const read = db.query<{ value: string }, []>(
-    'SELECT value FROM stats_settings WHERE id = 1'
-  );
   const write = db.query(`
     INSERT INTO stats_settings (id, value, updated_at) VALUES (1, ?, ?)
     ON CONFLICT (id) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`);
   let cached: StatsSettings | null = null;
   return {
-    get: () =>
-      cached ??
-      (cached = ((row) =>
-        row
-          ? {
-              ...DEFAULT_STATS_SETTINGS,
-              ...(JSON.parse(row.value) as Partial<StatsSettings>),
-            }
-          : DEFAULT_STATS_SETTINGS)(read.get())),
+    // Повреждённые настройки не должны включать сбор данных.
+    get: () => (cached ??= _settings(db) ?? DEFAULT_STATS_SETTINGS),
     save: (settings) => (
       write.run(JSON.stringify(settings), new Date().toISOString()),
       void (cached = settings)

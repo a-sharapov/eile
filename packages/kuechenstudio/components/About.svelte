@@ -33,8 +33,7 @@ let {
 
 const page = current();
 const photo = $derived(
-  image ||
-    (typeof page?.fields.aboutImage === 'string' ? page.fields.aboutImage : '')
+  image || (typeof page?.fields.aboutImage === 'string' ? page.fields.aboutImage : '')
 );
 const photoFocus = $derived(page?.fields.aboutFocus);
 const url = $derived(target ? link(target) : null);
@@ -49,7 +48,13 @@ const items = [
 <section class="about" aria-labelledby="about-title">
   <div class="container grid">
     <div class="picture">
-      <Picture path={photo} focus={photoFocus} motif="laden" shape="card" sizes="(min-width: 75rem) 38rem, (min-width: 56rem) 50vw, calc(100vw - 2.5rem)" />
+      <Picture
+        path={photo}
+        focus={photoFocus}
+        motif="laden"
+        shape="card"
+        sizes="(min-width: 75rem) 38rem, (min-width: 56rem) 50vw, calc(100vw - 2.5rem)"
+      />
     </div>
     <div class="copy">
       {#if eyebrow}<p class="eyebrow">{eyebrow}</p>{/if}
@@ -64,7 +69,11 @@ const items = [
           </li>
         {/each}
         {#if facts.reviews}
-          <li><a href={facts.reviews} target="_blank" rel="noopener">Bewertungen lesen<span class="sr-only"> (öffnet in neuem Fenster)</span></a></li>
+          <li>
+            <a href={facts.reviews} target="_blank" rel="noopener"
+              >Bewertungen lesen<span class="sr-only"> (öffnet in neuem Fenster)</span></a
+            >
+          </li>
         {:else}
           <li hidden data-owner><Studio value="[Link zu Ihren Bewertungen: reviewsLink]" /></li>
         {/if}
@@ -75,72 +84,72 @@ const items = [
 </section>
 
 <style>
-  .about {
-    padding: var(--section) 0;
-  }
+.about {
+  padding: var(--section) 0;
+}
 
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 3rem clamp(3rem, 1rem + 5vw, 6rem);
+}
+
+h2 {
+  margin: 0;
+  font-size: clamp(2rem, 1.5rem + 1.8vw, 3rem);
+}
+
+.lead {
+  max-width: 30rem;
+  margin: 0 0 1rem;
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  line-height: 1.35;
+}
+
+.text {
+  max-width: 34rem;
+  margin: 0 0 1.5rem;
+  color: var(--ink-2);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+  font-weight: 600;
+}
+
+.facts:not(:has(li:not([hidden]))) {
+  display: none;
+}
+
+:global(body:has(> script[data-eile-bar])) .facts,
+:global(body:has(> script[data-eile-bar])) .facts li[hidden] {
+  display: flex;
+}
+
+.facts li:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.facts li::before {
+  content: '';
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+@media (max-width: 56rem) {
   .grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 3rem clamp(3rem, 1rem + 5vw, 6rem);
+    grid-template-columns: minmax(0, 1fr);
   }
-
-  h2 {
-    margin: 0;
-    font-size: clamp(2rem, 1.5rem + 1.8vw, 3rem);
-  }
-
-  .lead {
-    max-width: 30rem;
-    margin: 0 0 1rem;
-    font-family: var(--display);
-    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
-    line-height: 1.35;
-  }
-
-  .text {
-    max-width: 34rem;
-    margin: 0 0 1.5rem;
-    color: var(--ink-2);
-  }
-
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.75rem;
-    margin: 0 0 2rem;
-    padding: 0;
-    list-style: none;
-    font-weight: 600;
-  }
-
-  .facts:not(:has(li:not([hidden]))) {
-    display: none;
-  }
-
-  :global(body:has(> script[data-eile-bar])) .facts,
-  :global(body:has(> script[data-eile-bar])) .facts li[hidden] {
-    display: flex;
-  }
-
-  .facts li:not([hidden]) {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .facts li::before {
-    content: '';
-    width: 0.375rem;
-    height: 0.375rem;
-    border-radius: 50%;
-    background: var(--accent);
-  }
-
-  @media (max-width: 56rem) {
-    .grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
+}
 </style>

@@ -2,8 +2,7 @@
 <script lang="ts">
 import Icon from '$components/Icon';
 
-let { text, label, done }: { text: string; label: string; done: string } =
-  $props();
+let { text, label, done }: { text: string; label: string; done: string } = $props();
 
 let copied = $state(false);
 let button: HTMLButtonElement | undefined = $state();
@@ -26,14 +25,7 @@ const copy = (): void =>
     : _select());
 </script>
 
-<button
-  bind:this={button}
-  class="copy"
-  class:copied
-  type="button"
-  onclick={copy}
-  title={label}
->
+<button bind:this={button} class="copy" class:copied type="button" onclick={copy} title={label}>
   <Icon name={copied ? 'check' : 'copy'} />
   <span class="word">{copied ? done : label}</span>
 </button>
@@ -41,7 +33,44 @@ const copy = (): void =>
 <span class="status" role="status">{copied ? done : ''}</span>
 
 <style>
-  .status {
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.8125rem/1 var(--sans);
+  cursor: pointer;
+  transition:
+    color 140ms var(--ease),
+    background 140ms var(--ease);
+}
+
+.copy:hover {
+  background: var(--canvas);
+  color: var(--text);
+}
+
+.copied,
+.copied:hover {
+  color: var(--ok);
+}
+
+@media (max-width: 40rem) {
+  .word {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -49,42 +78,5 @@ const copy = (): void =>
     clip-path: inset(50%);
     white-space: nowrap;
   }
-
-  .copy {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    height: 2.25rem;
-    padding: 0 0.75rem;
-    border: 1px solid transparent;
-    border-radius: 0.5rem;
-    background: transparent;
-    color: var(--muted);
-    font: 600 0.8125rem/1 var(--sans);
-    cursor: pointer;
-    transition:
-      color 140ms var(--ease),
-      background 140ms var(--ease);
-  }
-
-  .copy:hover {
-    background: var(--canvas);
-    color: var(--text);
-  }
-
-  .copied,
-  .copied:hover {
-    color: var(--ok);
-  }
-
-  @media (max-width: 40rem) {
-    .word {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-  }
+}
 </style>

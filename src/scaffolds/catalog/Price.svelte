@@ -25,8 +25,7 @@ const settings = site();
 const money = new Intl.NumberFormat(settings.language || 'ru', {
   maximumFractionDigits: 0,
 });
-const format = (amount: number): string =>
-  `${money.format(amount)} ${settings.custom.currency}`;
+const format = (amount: number): string => `${money.format(amount)} ${settings.custom.currency}`;
 const valid = (amount: unknown): amount is number =>
   typeof amount === 'number' && Number.isFinite(amount) && amount > 0;
 </script>
@@ -43,39 +42,39 @@ const valid = (amount: unknown): amount is number =>
 </p>
 
 <style>
-  .price {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 0.625rem;
-    margin: 0;
-    font-variant-numeric: tabular-nums;
-  }
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.625rem;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
 
-  .now {
-    color: var(--t-text, #1d2430);
-    font-weight: 650;
-  }
+.now {
+  color: var(--t-text, #1d2430);
+  font-weight: 650;
+}
 
-  .lg .now {
-    font-size: 1.75rem;
-    letter-spacing: -0.01em;
-  }
+.lg .now {
+  font-size: 1.75rem;
+  letter-spacing: -0.01em;
+}
 
-  s {
-    color: var(--t-muted, #5b6472);
-    font-size: 0.875em;
-  }
+s {
+  color: var(--t-muted, #5b6472);
+  font-size: 0.875em;
+}
 
-  .ask {
-    color: var(--t-muted, #5b6472);
-  }
+.ask {
+  color: var(--t-muted, #5b6472);
+}
 
-  .hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 </style>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { isDomainError } from '../shared/kernel/errors.ts';
 import { posixPath } from './paths.ts';
-import { listZip, readZipRecord, unzipFile, ZIP_EPOCH, zip } from './zip.ts';
+import { listZip, readZipRecord, unzipFile, zip, ZIP_EPOCH } from './zip.ts';
 
 const _bytes = (text: string) => new TextEncoder().encode(text);
 

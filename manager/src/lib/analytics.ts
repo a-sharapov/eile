@@ -139,12 +139,7 @@ export var isFormName = (raw: string): boolean => _FORM_NAME.test(raw);
 
 /** Чем не годится адрес назначения перехода; null — годится. */
 export type TargetProblem =
-  | 'https'
-  | 'space'
-  | 'long'
-  | 'token'
-  | 'place'
-  | 'invalid';
+  'https' | 'space' | 'long' | 'token' | 'place' | 'invalid';
 
 const _HIDDEN = /[\s\p{C}]/u;
 const _AUTHORITY = /^https:\/\/[^/?#\\]+[/?#]/;

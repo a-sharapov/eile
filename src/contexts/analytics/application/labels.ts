@@ -16,8 +16,8 @@ import {
   type LabelInput,
   labelName,
   planLabel,
-  REGISTRY_LIMITS,
   readLabelText,
+  REGISTRY_LIMITS,
   siteLink,
 } from '../domain/registry.ts';
 import { labelKey } from '../domain/report.ts';

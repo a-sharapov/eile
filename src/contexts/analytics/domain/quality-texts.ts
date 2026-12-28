@@ -218,7 +218,8 @@ const _date = (day: Day, language: ManagerLanguage): string =>
 const _range = (from: Day, to: Day, language: ManagerLanguage): string =>
   from === to
     ? _date(to, language)
-    : _dates(language).formatRange(_noon(from), _noon(to));
+    : // У разных версий ICU диапазон русских дат разделён разными тире.
+      _dates(language).formatRange(_noon(from), _noon(to)).replaceAll('—', '–');
 
 const _month = (month: string, language: ManagerLanguage): string =>
   new Intl.DateTimeFormat(_LOCALE[language], {

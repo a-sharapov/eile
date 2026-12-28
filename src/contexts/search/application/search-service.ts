@@ -122,7 +122,9 @@ export var defineSearchService = ({
   const rebuild = (): void => (
     index.transaction(
       () => (
-        index.clear(), pages.all().forEach(put), index.setFormat(INDEX_FORMAT)
+        index.clear(),
+        pages.all().forEach(put),
+        index.setFormat(INDEX_FORMAT)
       )
     ),
     void ((stale = false), (words = null), (guesses = null))

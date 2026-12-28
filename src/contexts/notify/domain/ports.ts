@@ -90,10 +90,7 @@ export type SmtpProbe = {
   readonly ok: boolean;
   readonly latencyMs: number;
   readonly error?:
-    | 'connect_failed'
-    | 'timeout'
-    | 'tls_failed'
-    | 'unexpected_reply';
+    'connect_failed' | 'timeout' | 'tls_failed' | 'unexpected_reply';
 };
 
 /** Отправка почты; `S` — настройки одного способа отправки, у общего отправителя — любые. */

@@ -179,11 +179,11 @@
 }
 
 /* Схема из оформления пользователя перекрывает системную. */
-:root[data-theme="light"] {
+:root[data-theme='light'] {
   color-scheme: light;
 }
 
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
   color-scheme: dark;
 }
 
@@ -255,7 +255,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font: 0.9375rem / 1.55 var(--font);
-  font-feature-settings: "cv11";
+  font-feature-settings: 'cv11';
   -webkit-font-smoothing: antialiased;
 }
 
@@ -313,14 +313,14 @@ button,
     box-shadow 140ms var(--ease);
 }
 
-button:hover:not(:disabled, [aria-disabled="true"]),
+button:hover:not(:disabled, [aria-disabled='true']),
 .button:hover {
   border-color: color-mix(in oklch, var(--field-line) 60%, var(--line));
   background: var(--control-hover);
   color: var(--text);
 }
 
-button:active:not(:disabled, [aria-disabled="true"]),
+button:active:not(:disabled, [aria-disabled='true']),
 .button:active {
   background: var(--control-press);
   box-shadow: none;
@@ -333,16 +333,16 @@ button:active:not(:disabled, [aria-disabled="true"]),
   button,
   summary,
   label,
-  [role="tab"],
-  [role="treeitem"],
-  [role="option"],
-  [role="menuitem"]
+  [role='tab'],
+  [role='treeitem'],
+  [role='option'],
+  [role='menuitem']
 ):active {
   --hover: var(--press);
 }
 
 button:disabled,
-button[aria-disabled="true"] {
+button[aria-disabled='true'] {
   opacity: 0.5;
   cursor: default;
 }
@@ -354,14 +354,14 @@ button.primary,
   color: var(--primary-text);
 }
 
-button.primary:hover:not(:disabled, [aria-disabled="true"]),
+button.primary:hover:not(:disabled, [aria-disabled='true']),
 .button.primary:hover {
   border-color: var(--primary-hover);
   background: var(--primary-hover);
   color: var(--primary-text);
 }
 
-button.primary:active:not(:disabled, [aria-disabled="true"]),
+button.primary:active:not(:disabled, [aria-disabled='true']),
 .button.primary:active {
   border-color: var(--primary-press);
   background: var(--primary-press);
@@ -369,7 +369,7 @@ button.primary:active:not(:disabled, [aria-disabled="true"]),
 
 /* Неактивная главная кнопка не притворяется активной: без заливки. */
 button.primary:disabled,
-button.primary[aria-disabled="true"] {
+button.primary[aria-disabled='true'] {
   border-color: var(--line);
   background: var(--sunken);
   box-shadow: none;
@@ -382,13 +382,13 @@ button.danger,
   color: var(--danger);
 }
 
-button.danger:hover:not(:disabled, [aria-disabled="true"]) {
+button.danger:hover:not(:disabled, [aria-disabled='true']) {
   border-color: color-mix(in oklch, var(--danger) 35%, var(--line));
   background: var(--danger-soft);
   color: var(--danger);
 }
 
-button.danger:active:not(:disabled, [aria-disabled="true"]) {
+button.danger:active:not(:disabled, [aria-disabled='true']) {
   background: color-mix(in oklch, var(--danger) 20%, transparent);
 }
 
@@ -401,20 +401,20 @@ button.ghost,
   color: var(--muted);
 }
 
-button.ghost:hover:not(:disabled, [aria-disabled="true"]),
+button.ghost:hover:not(:disabled, [aria-disabled='true']),
 .button.ghost:hover {
   border-color: transparent;
   background: var(--hover);
   color: var(--text);
 }
 
-button.ghost.danger:hover:not(:disabled, [aria-disabled="true"]),
+button.ghost.danger:hover:not(:disabled, [aria-disabled='true']),
 .button.ghost.danger:hover {
   background: var(--danger-soft);
   color: var(--danger);
 }
 
-button.ghost.danger:active:not(:disabled, [aria-disabled="true"]),
+button.ghost.danger:active:not(:disabled, [aria-disabled='true']),
 .button.ghost.danger:active {
   background: color-mix(in oklch, var(--danger) 20%, transparent);
 }
@@ -433,14 +433,14 @@ button.link {
   text-underline-offset: 0.18em;
 }
 
-button.link:hover:not(:disabled, [aria-disabled="true"]) {
+button.link:hover:not(:disabled, [aria-disabled='true']) {
   border-color: transparent;
   background: none;
   color: var(--accent-hover);
   text-decoration-thickness: 0.125rem;
 }
 
-button.link:active:not(:disabled, [aria-disabled="true"]) {
+button.link:active:not(:disabled, [aria-disabled='true']) {
   background: none;
   color: var(--accent-press);
 }
@@ -501,12 +501,12 @@ select {
 }
 
 :is(input, select, textarea):user-invalid,
-[aria-invalid="true"] {
+[aria-invalid='true'] {
   border-color: var(--danger);
 }
 
-input[type="checkbox"],
-input[type="radio"] {
+input[type='checkbox'],
+input[type='radio'] {
   width: 1.125rem;
   height: 1.125rem;
   min-height: 0;
@@ -515,11 +515,11 @@ input[type="radio"] {
   accent-color: var(--accent);
 }
 
-:is(input[type="checkbox"], input[type="radio"]):focus {
+:is(input[type='checkbox'], input[type='radio']):focus {
   box-shadow: none;
 }
 
-:is(input[type="checkbox"], input[type="radio"]):focus-visible {
+:is(input[type='checkbox'], input[type='radio']):focus-visible {
   outline: 0.125rem solid var(--accent);
   outline-offset: 0.125rem;
 }
@@ -745,16 +745,16 @@ legend {
 }
 
 :is(
-  [data-status="published"] .status-node,
-  .status-node[data-status="published"]
+  [data-status='published'] .status-node,
+  .status-node[data-status='published']
 ) {
   border-color: var(--ok);
   background: var(--ok);
 }
 
 :is(
-  [data-status="scheduled"] .status-node,
-  .status-node[data-status="scheduled"]
+  [data-status='scheduled'] .status-node,
+  .status-node[data-status='scheduled']
 ) {
   border-color: var(--warn);
   background: linear-gradient(90deg, var(--warn) 50%, transparent 50%);
@@ -762,7 +762,7 @@ legend {
 
 /* В корзине — перечёркнутое кольцо цвета подписи: тихо (действий не требует) и не путается
    с пунктиром новой, ещё не сохранённой страницы. */
-:is([data-status="trashed"] .status-node, .status-node[data-status="trashed"]) {
+:is([data-status='trashed'] .status-node, .status-node[data-status='trashed']) {
   border-color: var(--muted);
   background: linear-gradient(
     135deg,
@@ -772,7 +772,7 @@ legend {
   );
 }
 
-:is([data-status="new"] .status-node, .status-node[data-status="new"]) {
+:is([data-status='new'] .status-node, .status-node[data-status='new']) {
   border-style: dashed;
 }
 
@@ -813,7 +813,7 @@ tbody tr:hover {
 }
 
 :root[data-sorting] * {
-  /* biome-ignore lint/complexity/noImportantStyles: курсор перетаскивания сильнее курсоров кнопок и полей */
+  /* курсор перетаскивания сильнее курсоров кнопок и полей */
   cursor: grabbing !important;
 }
 
@@ -822,9 +822,9 @@ tbody tr:hover {
   *,
   ::before,
   ::after {
-    /* biome-ignore lint/complexity/noImportantStyles: правило пользователя сильнее стилей компонентов */
+    /* правило пользователя сильнее стилей компонентов */
     transition-duration: 0.01ms !important;
-    /* biome-ignore lint/complexity/noImportantStyles: то же для плавной прокрутки */
+    /* то же для плавной прокрутки */
     scroll-behavior: auto !important;
   }
 }

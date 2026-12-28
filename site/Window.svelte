@@ -46,150 +46,150 @@ let {
 </div>
 
 <style>
-  .window {
-    --win-bar: var(--bg);
-    --win-line: var(--line-strong);
-    --win-ink: var(--muted);
-    --win-title: var(--text);
-    --win-app: var(--fill);
-    --win-app-ink: var(--on-fill);
-    container: window / inline-size;
-    overflow: hidden;
-    border: 1px solid var(--win-line);
-    border-radius: var(--radius-window);
-    background: var(--raised);
-    box-shadow: var(--shadow-shot);
-  }
+.window {
+  --win-bar: var(--bg);
+  --win-line: var(--line-strong);
+  --win-ink: var(--muted);
+  --win-title: var(--text);
+  --win-app: var(--fill);
+  --win-app-ink: var(--on-fill);
+  container: window / inline-size;
+  overflow: hidden;
+  border: 1px solid var(--win-line);
+  border-radius: var(--radius-window);
+  background: var(--raised);
+  box-shadow: var(--shadow-shot);
+}
 
-  /* Окно кода тёмное в обеих темах, как и сам код; тени у него нет — плывёт только снимок продукта. */
-  .code {
-    --win-bar: #171b21;
-    --win-line: #262d36;
-    --win-ink: #8d97a4;
-    --win-title: #d8dee6;
-    --win-app: #6a9be0;
-    --win-app-ink: #0b1320;
-    background: var(--code-bg);
-    box-shadow: none;
-  }
+/* Окно кода тёмное в обеих темах, как и сам код; тени у него нет — плывёт только снимок продукта. */
+.code {
+  --win-bar: #171b21;
+  --win-line: #262d36;
+  --win-ink: #8d97a4;
+  --win-title: #d8dee6;
+  --win-app: #6a9be0;
+  --win-app-ink: #0b1320;
+  background: var(--code-bg);
+  box-shadow: none;
+}
 
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  height: 2.125rem;
+  padding: 0 0.5rem;
+  border-bottom: 1px solid var(--win-line);
+  background: var(--win-bar);
+  color: var(--win-ink);
+}
+
+.lead,
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.controls {
+  justify-content: end;
+}
+
+svg {
+  display: block;
+  flex: none;
+}
+
+.app {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.app rect {
+  fill: var(--win-app);
+}
+
+.app path {
+  fill: var(--win-app-ink);
+}
+
+.glyph {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Breeze рисует «закрыть» кружком. */
+.close {
+  display: grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.close .glyph {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.title {
+  overflow: hidden;
+  color: var(--win-title);
+  font: 500 0.8125rem/1 var(--sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.body {
+  position: relative;
+}
+
+.body > :global(*) {
+  display: block;
+}
+
+/* Кадр для телефона: строка тоньше, булавки нет. */
+@container window (max-width: 34rem) {
   .bar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
-    align-items: center;
-    gap: 0.75rem;
-    height: 2.125rem;
-    padding: 0 0.5rem;
-    border-bottom: 1px solid var(--win-line);
-    background: var(--win-bar);
-    color: var(--win-ink);
+    gap: 0.5rem;
+    height: 1.5rem;
+    padding: 0 0.4rem;
   }
 
   .lead,
   .controls {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
+    gap: 0.4rem;
   }
 
-  .controls {
-    justify-content: end;
+  .pin {
+    display: none;
   }
 
-  svg {
-    display: block;
-    flex: none;
-  }
-
-  .app {
-    width: 1.125rem;
-    height: 1.125rem;
-  }
-
-  .app rect {
-    fill: var(--win-app);
-  }
-
-  .app path {
-    fill: var(--win-app-ink);
+  .app,
+  .close {
+    width: 0.8125rem;
+    height: 0.8125rem;
   }
 
   .glyph {
-    width: 1rem;
-    height: 1rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  /* Breeze рисует «закрыть» кружком. */
-  .close {
-    display: grid;
-    place-items: center;
-    width: 1.125rem;
-    height: 1.125rem;
-    border: 1px solid currentColor;
-    border-radius: 50%;
+    width: 0.75rem;
+    height: 0.75rem;
   }
 
   .close .glyph {
-    width: 0.875rem;
-    height: 0.875rem;
+    width: 0.625rem;
+    height: 0.625rem;
   }
 
   .title {
-    overflow: hidden;
-    color: var(--win-title);
-    font: 500 0.8125rem/1 var(--sans);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: 0.6875rem;
   }
-
-  .body {
-    position: relative;
-  }
-
-  .body > :global(*) {
-    display: block;
-  }
-
-  /* Кадр для телефона: строка тоньше, булавки нет. */
-  @container window (max-width: 34rem) {
-    .bar {
-      gap: 0.5rem;
-      height: 1.5rem;
-      padding: 0 0.4rem;
-    }
-
-    .lead,
-    .controls {
-      gap: 0.4rem;
-    }
-
-    .pin {
-      display: none;
-    }
-
-    .app,
-    .close {
-      width: 0.8125rem;
-      height: 0.8125rem;
-    }
-
-    .glyph {
-      width: 0.75rem;
-      height: 0.75rem;
-    }
-
-    .close .glyph {
-      width: 0.625rem;
-      height: 0.625rem;
-    }
-
-    .title {
-      font-size: 0.6875rem;
-    }
-  }
+}
 </style>

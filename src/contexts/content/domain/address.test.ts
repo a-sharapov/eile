@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 import {
-  type AddressNode,
   addressClash,
   addressEnding,
   addressKey,
+  type AddressNode,
   addressVariants,
   branchAddresses,
   PLAIN_ADDRESS,

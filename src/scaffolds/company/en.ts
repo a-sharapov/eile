@@ -1,4 +1,4 @@
-import { type Translation, translated } from '../../kit/translated.ts';
+import { translated, type Translation } from '../../kit/translated.ts';
 import { consent, formSource, hidden, input, textarea } from '../form-html.ts';
 import type { Scaffold } from '../scaffold.ts';
 import { COMPANY } from './index.ts';

@@ -23,7 +23,8 @@ const root = mkdtempSync(join(tmpdir(), 'cms-move-folders-'));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 const put = (path: string, data: string): void => (
-  mkdirSync(dirname(path), { recursive: true }), writeFileSync(path, data)
+  mkdirSync(dirname(path), { recursive: true }),
+  writeFileSync(path, data)
 );
 
 const output: string[] = [];
@@ -102,7 +103,7 @@ describe('переезд со связанными папками', () => {
       old: 'old',
     });
     // Непустая папка — отказ.
-    expect(RUN.backup!(context([bundle], db, true))).rejects.toThrow(
+    await expect(RUN.backup!(context([bundle], db, true))).rejects.toThrow(
       'не пуста'
     );
 

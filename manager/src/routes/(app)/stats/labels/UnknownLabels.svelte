@@ -14,9 +14,7 @@ let { setup, editable }: { setup: SetupView; editable: boolean } = $props();
 
 let labels = $state<UnknownReport['labels'] | null>(null);
 const loading = defineLoad(() =>
-  api
-    .get<UnknownReport>('/analytics/unknown')
-    .then((_) => void (labels = _.labels))
+  api.get<UnknownReport>('/analytics/unknown').then((_) => void (labels = _.labels))
 );
 $effect(() => void loading.retry());
 
@@ -38,7 +36,9 @@ const withSchema = (sender: string) =>
                 <th scope="col">{t('unknown.label')}</th>
                 <th scope="col">{t('people.sender')}</th>
                 <th scope="col" class="num">{t('unknown.people')}</th>
-                {#if editable}<th scope="col"><span class="sr-only">{t('setupList.actions')}</span></th>{/if}
+                {#if editable}<th scope="col"
+                    ><span class="sr-only">{t('setupList.actions')}</span></th
+                  >{/if}
               </tr>
             </thead>
             <tbody>
@@ -50,7 +50,11 @@ const withSchema = (sender: string) =>
                   {#if editable}
                     <td class="row-actions">
                       {#if withSchema(item.sender)}
-                        <a class="button ghost" href={generatorHref(item.sender, item.label)}>{@html icons.tag}{t('labels.toGenerator')}<span class="sr-only">: {item.label}</span></a>
+                        <a class="button ghost" href={generatorHref(item.sender, item.label)}
+                          >{@html icons.tag}{t('labels.toGenerator')}<span class="sr-only"
+                            >: {item.label}</span
+                          ></a
+                        >
                       {:else}
                         <small class="muted">{t('labels.noSchemaFor')}</small>
                       {/if}
@@ -67,72 +71,72 @@ const withSchema = (sender: string) =>
 </div>
 
 <style>
-  .unknown {
-    display: grid;
-    gap: 1rem;
-    min-width: 0;
-  }
+.unknown {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
 
-  .intro {
-    max-width: 46rem;
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.875rem;
-    text-wrap: pretty;
-  }
+.intro {
+  max-width: 46rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
 
-  .scroll {
-    position: relative;
-    overflow-x: auto;
-  }
+.scroll {
+  position: relative;
+  overflow-x: auto;
+}
 
-  table {
-    min-width: 36rem;
-  }
+table {
+  min-width: 36rem;
+}
 
-  th,
-  td {
-    padding: 0.5rem 0.8rem;
-    font-size: 0.875rem;
-    vertical-align: middle;
-  }
+th,
+td {
+  padding: 0.5rem 0.8rem;
+  font-size: 0.875rem;
+  vertical-align: middle;
+}
 
-  .label {
-    min-width: 16rem;
-  }
+.label {
+  min-width: 16rem;
+}
 
-  .label code {
-    overflow-wrap: anywhere;
-  }
+.label code {
+  overflow-wrap: anywhere;
+}
 
-  .num {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 
-  .row-actions {
-    width: 1%;
-    white-space: nowrap;
-    text-align: right;
-  }
+.row-actions {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
 
-  .row-actions .button {
-    min-height: 2rem;
-    padding: 0 0.65rem;
-    font-size: 0.8125rem;
-  }
+.row-actions .button {
+  min-height: 2rem;
+  padding: 0 0.65rem;
+  font-size: 0.8125rem;
+}
 
-  .row-actions :global(svg) {
-    width: 1rem;
-    height: 1rem;
-  }
+.row-actions :global(svg) {
+  width: 1rem;
+  height: 1rem;
+}
 
-  .empty {
-    padding: 1.25rem;
-  }
+.empty {
+  padding: 1.25rem;
+}
 
-  .empty p {
-    margin: 0;
-    color: var(--muted);
-  }
+.empty p {
+  margin: 0;
+  color: var(--muted);
+}
 </style>

@@ -23,9 +23,7 @@ let {
 let stats = $state<PageCacheStats | null>(null);
 let busy = $state(false);
 
-const loading = defineLoad(() =>
-  api.get<PageCacheStats>('/cache').then((_) => (stats = _))
-);
+const loading = defineLoad(() => api.get<PageCacheStats>('/cache').then((_) => (stats = _)));
 // Читает сохранённый объём — перезапускается, когда его сохранили.
 $effect(() => ((_: number) => void untrack(() => loading.retry()))(applied));
 
@@ -54,25 +52,55 @@ const clear = () =>
     <LoadState load={loading}>
       {#if stats}
         <dl class="stats">
-          <div><dt>{t('cache.pages')}</dt><dd>{number(stats.pages)}</dd></div>
-          <div><dt>{t('cache.memory')}</dt><dd>{fileSize(stats.bytes)}<small class="muted">{t('cache.of', { total: fileSize(stats.budget) })}</small></dd></div>
-          <div><dt>{t('cache.share')}</dt><dd>{share}</dd></div>
-          <div><dt>{t('cache.bypass')}</dt><dd>{number(stats.bypass)}</dd></div>
+          <div>
+            <dt>{t('cache.pages')}</dt>
+            <dd>{number(stats.pages)}</dd>
+          </div>
+          <div>
+            <dt>{t('cache.memory')}</dt>
+            <dd>
+              {fileSize(stats.bytes)}<small class="muted"
+                >{t('cache.of', { total: fileSize(stats.budget) })}</small
+              >
+            </dd>
+          </div>
+          <div>
+            <dt>{t('cache.share')}</dt>
+            <dd>{share}</dd>
+          </div>
+          <div>
+            <dt>{t('cache.bypass')}</dt>
+            <dd>{number(stats.bypass)}</dd>
+          </div>
         </dl>
         <p class="muted since">
-          {t(stats.manual ? 'cache.sinceReset' : 'cache.sinceStart')} {moment(stats.since)} · {t('cache.answered', { n: number(answered) })}
+          {t(stats.manual ? 'cache.sinceReset' : 'cache.sinceStart')}
+          {moment(stats.since)} · {t('cache.answered', { n: number(answered) })}
         </p>
         <label>
           {t('cache.size')}
           <span class="unit">
-            <input form="settings-form" type="number" required min="16" max="4096" step="1" inputmode="numeric" bind:value={size} />
+            <input
+              form="settings-form"
+              type="number"
+              required
+              min="16"
+              max="4096"
+              step="1"
+              inputmode="numeric"
+              bind:value={size}
+            />
             <span aria-hidden="true">{t('cache.mb')}</span>
           </span>
           <small>{t('cache.sizeHint')}</small>
         </label>
         <div class="actions">
-          <button type="button" class="button" aria-disabled={busy} onclick={clear}>{t('cache.clear')}</button>
-          <button type="button" class="button ghost" onclick={() => loading.retry()}>{@html icons.refresh}{t('cache.refresh')}</button>
+          <button type="button" class="button" aria-disabled={busy} onclick={clear}
+            >{t('cache.clear')}</button
+          >
+          <button type="button" class="button ghost" onclick={() => loading.retry()}
+            >{@html icons.refresh}{t('cache.refresh')}</button
+          >
         </div>
         <small class="muted">{t('cache.cdn')}</small>
       {/if}
@@ -81,58 +109,58 @@ const clear = () =>
 </section>
 
 <style>
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: 0.75rem;
-    margin: 0;
-  }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
 
-  .stats div {
-    display: grid;
-    gap: 0.25rem;
-    padding: 0.75rem 0.9rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--sunken);
-  }
+.stats div {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 0.9rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+}
 
-  dt {
-    color: var(--muted);
-    font-size: 0.8125rem;
-  }
+dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
 
-  dd {
-    margin: 0;
-    font-size: 1.125rem;
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-  }
+dd {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
 
-  dd small {
-    display: block;
-    font-size: 0.8125rem;
-    font-weight: 400;
-  }
+dd small {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
 
-  .since {
-    margin: 0;
-    font-size: 0.875rem;
-  }
+.since {
+  margin: 0;
+  font-size: 0.875rem;
+}
 
-  .unit {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-  }
+.unit {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
 
-  .unit input {
-    width: 8rem;
-  }
+.unit input {
+  width: 8rem;
+}
 
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
 </style>

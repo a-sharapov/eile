@@ -36,8 +36,7 @@ const _CONTENT: Readonly<Record<SealContent, number>> = {
 
 /** Чем запечатан файл: ключ копий сервера (32 байта) или пароль владельца. */
 export type SealSecret =
-  | { readonly key: Bytes }
-  | { readonly passphrase: string };
+  { readonly key: Bytes } | { readonly passphrase: string };
 
 /** Откуда читать: размер и байты [start, end). */
 export type SealSource = {

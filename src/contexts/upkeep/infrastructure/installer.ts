@@ -139,7 +139,8 @@ const _save = (
         (response.body ?? _empty()).pipeThrough(
           new TransformStream<Uint8Array, Uint8Array>({
             transform: (chunk, controller) => (
-              hasher.update(chunk), controller.enqueue(chunk)
+              hasher.update(chunk),
+              controller.enqueue(chunk)
             ),
           })
         )
@@ -350,8 +351,8 @@ const _swapUnix = (
   fresh: string
 ): _Placed =>
   ((previous) =>
+    // Что лежит на месте .old — удаляется, а не перезаписывается: ссылку туда copyFile прошёл бы насквозь.
     (
-      // Что лежит на месте .old — удаляется, а не перезаписывается: ссылку туда copyFile прошёл бы насквозь.
       files.remove(previous),
       files.copy(binary, previous),
       files.executable(previous),

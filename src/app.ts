@@ -1,10 +1,11 @@
 import { dirname, resolve } from 'node:path';
 import { VERSION } from './cli/version.ts';
 import {
+  type Analytics,
   ANALYTICS_DERIVED_TABLES,
   ANALYTICS_SERVER_TABLES,
-  type Analytics,
   analyticsMigrations,
+  analyticsSettingsIntact,
   clearAnalyticsPeople,
   defineAnalytics,
   defineRefusalTally,
@@ -13,23 +14,24 @@ import {
   type RefusalTally,
 } from './contexts/analytics/index.ts';
 import {
-  ASSISTANT_TABLE,
   type Assistant,
+  ASSISTANT_TABLE,
   assistantMigrations,
   defineAssistant,
 } from './contexts/assistant/index.ts';
 import {
-  CERTIFICATES_TABLES,
   type Certificates,
+  CERTIFICATES_TABLES,
   certificatesMigrations,
   defineCertificates,
   type HttpsOptions,
 } from './contexts/certificates/index.ts';
 import {
   type Clock,
-  type ContentService,
   contentMigrations,
+  type ContentService,
   defineContent,
+  pageTreeIntact,
 } from './contexts/content/index.ts';
 import {
   BUILTIN_COMPONENTS,
@@ -39,34 +41,36 @@ import {
 } from './contexts/delivery/index.ts';
 import {
   ASSETS_PREFIX,
-  type DesignService,
   defineDesign,
   designMigrations,
+  type DesignService,
 } from './contexts/design/index.ts';
 import {
-  type DiagnosticsService,
   defineDiagnostics,
+  type DiagnosticsService,
 } from './contexts/diagnostics/index.ts';
 import {
   defineExtensions,
   definePluginScheduler,
-  type ExtensionsService,
   extensionsMigrations,
+  type ExtensionsService,
   type PluginScheduler,
   type PluginServices,
 } from './contexts/extensions/index.ts';
 import {
+  attachmentsIntact,
   defineForms,
+  type Forms,
   FORMS_PREFIX,
   FORMS_SERVER_TABLES,
-  type Forms,
   formsMigrations,
 } from './contexts/forms/index.ts';
 import {
   defineIdentity,
-  IDENTITY_SERVER_TABLES,
   type Identity,
+  IDENTITY_SERVER_TABLES,
   identityMigrations,
+  usersIntact,
   type UserView,
 } from './contexts/identity/index.ts';
 import {
@@ -80,60 +84,66 @@ import {
   defineMedia,
   defineMediaCache,
   type ImageResizer,
-  MEDIA_PREFIX,
   type Media,
+  MEDIA_PREFIX,
   type MediaCache,
   mediaCacheDir,
+  mediaIntact,
   mediaMigrations,
   stemOf,
 } from './contexts/media/index.ts';
 import {
   defineNotify,
   message,
-  NOTIFY_TABLES,
   type Notify,
+  NOTIFY_TABLES,
   notifyMigrations,
   type Transports,
 } from './contexts/notify/index.ts';
 import {
   defineRedirects,
-  type RedirectsService,
   redirectsMigrations,
+  type RedirectsService,
 } from './contexts/redirects/index.ts';
 import {
   defineReview,
   PREVIEW_PREFIX,
-  REVIEW_SERVER_TABLES,
   type Review,
+  REVIEW_SERVER_TABLES,
   type ReviewEvent,
   reviewMigrations,
 } from './contexts/review/index.ts';
 import {
   clearSearchIndex,
   defineSearch,
+  type Search,
   SEARCH_PATH,
   SEARCH_TABLES,
-  type Search,
   searchMigrations,
 } from './contexts/search/index.ts';
 import {
   defineSite,
-  type SiteService,
   siteMigrations,
+  type SiteService,
+  siteSettingsIntact,
 } from './contexts/site/index.ts';
 import {
   defineStats,
   defineStatsRecorder,
   GOAL_PATH,
-  STATS_SERVER_TABLES,
+  REPLAY_PATH,
+  REPLAY_SCRIPT_PATH,
+  REPLAY_TABLES,
   type Stats,
-  type StatsRecorder,
+  STATS_SERVER_TABLES,
   statsMigrations,
+  type StatsRecorder,
+  statsSettingsIntact,
 } from './contexts/stats/index.ts';
 import {
   defineUpkeep,
-  UPKEEP_SERVER_TABLES,
   type Upkeep,
+  UPKEEP_SERVER_TABLES,
   upkeepMigrations,
 } from './contexts/upkeep/index.ts';
 import { defineHealth, isHealthRequest } from './health.ts';
@@ -154,8 +164,8 @@ import {
   copyPrefix,
   type Database,
   keepNewest,
-  type Migration,
   migrate,
+  type Migration,
   openDatabase,
 } from './platform/database.ts';
 import { defineEventBus } from './platform/event-bus.ts';
@@ -327,6 +337,28 @@ const _DERIVED = [
   ...ANALYTICS_DERIVED_TABLES,
 ];
 
+// Первые схемы сайта, страниц, элементов и пользователей есть и в старых копиях.
+const _BACKUP_SCHEMA = {
+  migrations: _MIGRATIONS,
+  required: [
+    siteMigrations,
+    contentMigrations,
+    designMigrations,
+    identityMigrations,
+  ].map((_) => _[0]!.id),
+  skip: _DERIVED,
+  // Те же номера страниц могут уже относиться к другому сайту.
+  clear: [...REVIEW_SERVER_TABLES, ...REPLAY_TABLES],
+  intact: (db: Database) =>
+    usersIntact(db) &&
+    siteSettingsIntact(db) &&
+    statsSettingsIntact(db) &&
+    analyticsSettingsIntact(db) &&
+    pageTreeIntact(db) &&
+    attachmentsIntact(db) &&
+    mediaIntact(db),
+};
+
 // Копий «до восстановления» рядом с базой — не больше трёх последних.
 const _KEEP_BEFORE_RESTORE = 3;
 
@@ -416,6 +448,7 @@ type Parts = Omit<
 >;
 
 type Backup = {
+  readonly flush: () => void;
   readonly database: () => Promise<Uint8Array>;
   readonly archive: () => Archive;
   readonly restore: (bytes: Uint8Array) => Promise<RestoreReport>;
@@ -800,6 +833,7 @@ const _compose = (
     db,
     path: options.databasePath ?? ':memory:',
     without: _SERVER_ONLY,
+    beforeCopy: backup.flush,
     clock,
     report,
     version: VERSION,
@@ -826,6 +860,7 @@ const _compose = (
     extensions,
     media,
     preview: delivery.preview,
+    replayFrame: delivery.replay,
     backup,
     assistant,
     kit: () =>
@@ -858,11 +893,14 @@ const _compose = (
     client: string,
     server?: ClientSource
   ): Promise<Response> => {
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    const path = url.pathname;
     return _isManager(path)
       ? manager.handle(request, client)
-      : path === GOAL_PATH
-        ? stats.handle(request, client)
+      : path === GOAL_PATH ||
+          path === REPLAY_PATH ||
+          path === REPLAY_SCRIPT_PATH
+        ? stats.handle(request, client, path)
         : path === EVENTS_PATH
           ? analytics.handle(request, client)
           : // Переход — раньше служебных адресов дизайна `/_cms/*`; перехода нет — страница 404 сайта.
@@ -885,8 +923,8 @@ const _compose = (
                           notify.gateway.handle(request, client))
                         : // Файл связанной папки по исходному адресу — раньше страниц и правил, как настоящий
                           // файл перед index.php в .htaccess Evo (ADR 0065); нет файла — дальше страницы.
-                          (media.original(request) ??
-                          delivery.handle(request, client));
+                          (media.original(request, url) ??
+                          delivery.handle(request, client, url));
   };
 
   return {
@@ -953,7 +991,7 @@ const _forwardedClient = (request: Request, fallback: string): string =>
  * прямо в нём. Чужая база SQLite и база более новой версии — отказ (`backup.foreign`, `backup.newer`).
  */
 export var prepareSite = (path: string): void =>
-  prepareDatabase(path, _MIGRATIONS);
+  prepareDatabase(path, _BACKUP_SCHEMA);
 
 /** Корень композиции: единственное место, которое знает все контексты. */
 export var createApp = (options: AppOptions = {}): App => {
@@ -972,6 +1010,8 @@ export var createApp = (options: AppOptions = {}): App => {
   ): Promise<RestoreReport> =>
     prepared
       .then(() => {
+        // В снимок «до» должны попасть прибавки до последней минуты.
+        backup.flush();
         // Пустой базе (переезд на новый сервер) нечего терять — копию «до» не делаем.
         const savedTo =
           parts.content.isEmpty() && parts.identity.users.list().length === 0
@@ -979,29 +1019,28 @@ export var createApp = (options: AppOptions = {}): App => {
             : _beforeRestore(options.databasePath);
         void (
           savedTo &&
-          (backupDatabase(db, savedTo),
+          (backupDatabase(db, savedTo, REPLAY_TABLES),
           keepNewest(
             savedTo,
             copyPrefix(options.databasePath!, 'before-restore'),
             _KEEP_BEFORE_RESTORE
           ))
         );
-        const before = parts.identity.users
-          .list()
-          .map((_) => ({ id: _.id, email: _.email }));
-        // Прибавки статистики и счёт отказов до этой минуты — в прежние сводки: восстановление заменит их копией.
-        statsRecorder.flush();
-        refusals.flush();
         // Копия могла быть сделана до удаления истории человека: отметки удалений переживают восстановление.
         const erasures = parts.analytics.erasures.carry();
-        restoreDatabase(db, source, _DERIVED);
+        restoreDatabase(
+          db,
+          source,
+          _BACKUP_SCHEMA,
+          parts.identity.sessions.onRestore
+        );
+        statsRecorder.replays.forgetViews();
         clearSearchIndex(db);
         clearAnalyticsPeople(db);
         // В восстановленной базе другие файлы: прежний кэш не нужен, он наберётся заново.
         parts.media.cache.clear();
         recompose();
         parts.analytics.erasures.reapply(erasures);
-        parts.identity.sessions.closeChanged(before);
         return { pages: parts.content.drafts.tree().length, savedTo };
       })
       .finally(() =>
@@ -1015,23 +1054,19 @@ export var createApp = (options: AppOptions = {}): App => {
       restoreFrom(
         source,
         isSqlite(bytes)
-          ? Bun.write(source, bytes).then(() =>
-              prepareDatabase(source, _MIGRATIONS)
-            )
+          ? Bun.write(source, bytes).then(() => prepareSite(source))
           : Promise.resolve(bytes).then((_) =>
-              databaseFromArchive(_parseArchive(_), source, _MIGRATIONS)
+              databaseFromArchive(_parseArchive(_), source, _BACKUP_SCHEMA)
             )
       ))(tempPath());
 
   const restoreFile = (path: string): Promise<RestoreReport> =>
-    restoreFrom(
-      path,
-      Promise.resolve(path).then((_) => prepareDatabase(_, _MIGRATIONS))
-    );
+    restoreFrom(path, Promise.resolve(path).then(prepareSite));
 
   const backup: Backup = {
-    database: () => snapshot(db, _SERVER_ONLY),
-    archive: () => exportArchive(db, _DERIVED),
+    flush: () => (statsRecorder.flush(), refusals.flush()),
+    database: () => (backup.flush(), snapshot(db, _SERVER_ONLY)),
+    archive: () => (backup.flush(), exportArchive(db, _DERIVED)),
     restore,
     restoreFile,
   };
@@ -1161,7 +1196,8 @@ export var createApp = (options: AppOptions = {}): App => {
     ),
     follow,
     mcp: (message, user, session) => (
-      follow(), parts.mcp(message, user, session)
+      follow(),
+      parts.mcp(message, user, session)
     ),
     get content() {
       return parts.content;
@@ -1214,7 +1250,10 @@ export var createApp = (options: AppOptions = {}): App => {
     get diagnostics() {
       return parts.diagnostics;
     },
-    backup: (target) => backupDatabase(db, target, _SERVER_ONLY),
+    backup: (target) => (
+      backup.flush(),
+      backupDatabase(db, target, _SERVER_ONLY)
+    ),
     archive: backup.archive,
     restore,
     restoreFile,

@@ -10,8 +10,8 @@ import {
 } from '../domain/cohorts.ts';
 import {
   type Day,
-  type DayPeriod,
   dayBounds,
+  type DayPeriod,
   monthOf,
   monthStarts,
   previousPeriod,
@@ -30,16 +30,16 @@ import type {
   SiteVisits,
   VisitFilter,
 } from '../domain/ports.ts';
-import { type LowDataThresholds, lowDataOf } from '../domain/quality.ts';
+import { lowDataOf, type LowDataThresholds } from '../domain/quality.ts';
 import {
   type AnswersBody,
   answersOf,
   cohortOf,
-  type FunnelStepReport,
   filteredBy,
+  type FunnelStepReport,
   hasRole,
-  type MilestoneRow,
   milestoneComparisonOf,
+  type MilestoneRow,
   needsOf,
   type OverviewTotals,
   overviewTotals,
@@ -50,18 +50,18 @@ import {
   type ReportFilter,
   type ReportGroup,
   type ReportLookups,
+  reportLookups,
   type ReportNeeds,
   type ReportParams,
   type ReportPerson,
   type ReturnRow,
-  reportLookups,
   type SourcesBody,
   type SourcesColumn,
   type SourcesMoney,
-  type SourcesRow,
-  type StepMoney,
   sourcesOf,
+  type SourcesRow,
   sourcesTotalOf,
+  type StepMoney,
   visitStepReport,
 } from '../domain/report.ts';
 import {
@@ -81,22 +81,22 @@ import {
 import {
   awaitingSpend,
   type ReportSpend,
+  spendOf,
   type SpendParams,
   type SpendReason,
   type SpendScope,
-  spendOf,
 } from '../domain/spend.ts';
 import type { VersionMark } from '../domain/summary.ts';
 import {
   listedView,
+  peopleFilter,
   type PeoplePage,
   type PeopleQuery,
-  peopleFilter,
   personView,
 } from './people.ts';
 import {
-  type CompareKind,
   cohortMonths,
+  type CompareKind,
   comparePeriod,
   momentsOf,
   queryBasis,
@@ -107,11 +107,11 @@ import {
   queryMetric,
   queryWhole,
   type ReportClock,
-  type ReportQuery,
   reportFilters,
   reportFunnel,
   reportParams,
   reportPeriod,
+  type ReportQuery,
   reportQuestion,
 } from './query.ts';
 

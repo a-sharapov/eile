@@ -424,7 +424,8 @@ export var defineIntake = ({
 
   const touched = (key: SenderKey): string =>
     ((now) => (
-      void (staleUse(key, now) && keys.touch(key.id, now)), key.sender
+      void (staleUse(key, now) && keys.touch(key.id, now)),
+      key.sender
     ))(clock().toISOString());
 
   return {

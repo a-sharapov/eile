@@ -146,22 +146,18 @@ export var defineSystemResolver = ({
       ]).then(({ 0: chain, 1: { found, error } }) => ({
         status: error === null ? 'ok' : 'failed',
         records: [
-          ...chain.map(
-            (target, index): DnsRecord => ({
-              name: index === 0 ? bareName(name) : chain[index - 1]!,
-              type: 'CNAME',
-              ttl: null,
-              data: target,
-            })
-          ),
-          ...found.map(
-            (_): DnsRecord => ({
-              name: chain.at(-1) ?? bareName(name),
-              type,
-              ttl: _.ttl,
-              data: _.data,
-            })
-          ),
+          ...chain.map((target, index): DnsRecord => ({
+            name: index === 0 ? bareName(name) : chain[index - 1]!,
+            type: 'CNAME',
+            ttl: null,
+            data: target,
+          })),
+          ...found.map((_): DnsRecord => ({
+            name: chain.at(-1) ?? bareName(name),
+            type,
+            ttl: _.ttl,
+            data: _.data,
+          })),
         ],
         authenticated: null,
         ...(error === null ? {} : { error }),

@@ -2,11 +2,7 @@ import { attempt } from '../shared/kernel/errors.ts';
 
 /** Значение `serialize()` PHP: массивы и объекты — словари с ключами-строками в исходном порядке. */
 export type PhpValue =
-  | string
-  | number
-  | boolean
-  | null
-  | { readonly [key: string]: PhpValue };
+  string | number | boolean | null | { readonly [key: string]: PhpValue };
 
 type Cursor = { readonly bytes: Uint8Array; at: number };
 

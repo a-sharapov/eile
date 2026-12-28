@@ -3,12 +3,7 @@ import { session } from './session.svelte.ts';
 
 /** Что генерируем — так же, как на сервере (`assistant/domain/prompt.ts`). */
 export type AiKind =
-  | 'text'
-  | 'longtext'
-  | 'richtext'
-  | 'template'
-  | 'component'
-  | 'plugin';
+  'text' | 'longtext' | 'richtext' | 'template' | 'component' | 'plugin';
 
 /** Поле для ИИ: подпись, подсказка, текущее значение и ограничения. */
 export type AiTarget = {
@@ -34,7 +29,8 @@ let _scope = $state<AiScope>(_NOWHERE);
 
 /** Экран сообщает, где человек; уходя — сбрасывает. Для `$effect(() => aiScope(…))`. */
 export var aiScope = (scope: AiScope): (() => void) => (
-  (_scope = scope), () => void (_scope = _NOWHERE)
+  (_scope = scope),
+  () => void (_scope = _NOWHERE)
 );
 
 export var currentScope = (): AiScope => _scope;

@@ -1,24 +1,13 @@
 <script lang="ts">
+import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
 import { onMount, tick } from 'svelte';
 import { askValue } from '#lib/dialog.svelte.ts';
 import { t } from '#lib/i18n.ts';
 import { icons } from '#lib/icons.ts';
-import {
-  duplicatePage,
-  placePage,
-  setPublished,
-  shiftPage,
-  trashPage,
-} from '#lib/page-actions.ts';
-import {
-  branchOrder,
-  childrenOf,
-  selection,
-  toggleSelected,
-} from '#lib/tree.svelte.ts';
+import { duplicatePage, placePage, setPublished, shiftPage, trashPage } from '#lib/page-actions.ts';
+import { branchOrder, childrenOf, selection, toggleSelected } from '#lib/tree.svelte.ts';
 import type { PageNode } from '#lib/types.ts';
-import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
 
 let {
   node,
@@ -70,9 +59,7 @@ const moveTo = (target: PageNode) =>
 // Пункт меню после действия исчезает: фокус — на строку страницы, когда дерево перестроилось.
 const focusRow = (id: number) =>
   tick().then(() =>
-    document
-      .querySelector<HTMLElement>(`[role=treeitem][data-id="${id}"]`)
-      ?.focus()
+    document.querySelector<HTMLElement>(`[role=treeitem][data-id="${id}"]`)?.focus()
   );
 
 type Item = {
@@ -105,8 +92,7 @@ const items = $derived<Item[]>([
   {
     label: t('tree.newChild'),
     icon: 'filePlus',
-    run: () =>
-      goto(`${resolve('/(app)/pages/[id]', { id: 'new' })}?parent=${node.id}`),
+    run: () => goto(`${resolve('/(app)/pages/[id]', { id: 'new' })}?parent=${node.id}`),
   },
   { label: t('tree.duplicate'), icon: 'copy', run: () => duplicatePage(node) },
   {
@@ -177,9 +163,7 @@ const choose = (item: Item) => {
   return item.stay ? result.finally(() => focusRow(id)) : result;
 };
 
-const _MOVES: Readonly<
-  Record<string, (index: number, count: number) => number>
-> = {
+const _MOVES: Readonly<Record<string, (index: number, count: number) => number>> = {
   ArrowDown: (index, count) => (index + 1) % count,
   ArrowUp: (index, count) => (index - 1 + count) % count,
   Home: () => 0,
@@ -193,12 +177,7 @@ const onKey = (event: KeyboardEvent) => {
     ? (event.preventDefault(), onclose(true))
     : move &&
       (event.preventDefault(),
-      all[
-        move(
-          all.indexOf(document.activeElement as HTMLButtonElement),
-          all.length
-        )
-      ]?.focus()));
+      all[move(all.indexOf(document.activeElement as HTMLButtonElement), all.length)]?.focus()));
 };
 
 const onOutside = (event: PointerEvent) =>
@@ -208,74 +187,93 @@ const onOutside = (event: PointerEvent) =>
 <svelte:window onpointerdown={onOutside} onresize={() => onclose(false)} />
 
 <!-- svelte-ignore a11y_interactive_supports_focus -->
-<div class="menu" role="menu" tabindex="-1" aria-label={`${t('tree.menu')}: ${node.title}`} style:left="{left}px" style:top="{top}px" bind:this={element} onkeydown={onKey}>
+<div
+  class="menu"
+  role="menu"
+  tabindex="-1"
+  aria-label={`${t('tree.menu')}: ${node.title}`}
+  style:left="{left}px"
+  style:top="{top}px"
+  bind:this={element}
+  onkeydown={onKey}
+>
   {#each items as item (item.label)}
     {#if item.gap}<div class="gap" role="separator"></div>{/if}
-    <button type="button" role="menuitem" tabindex="-1" class:danger={item.danger} disabled={item.disabled} aria-keyshortcuts={item.keys?.replace('↑', 'ArrowUp').replace('↓', 'ArrowDown')} onclick={() => choose(item)}>
-      {@html icons[item.icon]}<span class="label">{item.label}</span>{#if item.keys}<kbd aria-hidden="true">{item.keys}</kbd>{/if}
+    <button
+      type="button"
+      role="menuitem"
+      tabindex="-1"
+      class:danger={item.danger}
+      disabled={item.disabled}
+      aria-keyshortcuts={item.keys?.replace('↑', 'ArrowUp').replace('↓', 'ArrowDown')}
+      onclick={() => choose(item)}
+    >
+      {@html icons[item.icon]}<span class="label">{item.label}</span>{#if item.keys}<kbd
+          aria-hidden="true">{item.keys}</kbd
+        >{/if}
     </button>
   {/each}
 </div>
 
 <style>
-  .menu {
-    position: fixed;
-    z-index: 30;
-    display: grid;
-    min-width: 13rem;
-    padding: 0.3rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--surface);
-    box-shadow: var(--shadow);
-  }
+.menu {
+  position: fixed;
+  z-index: 30;
+  display: grid;
+  min-width: 13rem;
+  padding: 0.3rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
 
-  button {
-    justify-content: flex-start;
-    min-height: 2rem;
-    padding: 0 0.65rem;
-    border: 0;
-    background: none;
-    text-align: left;
-    box-shadow: none;
-  }
+button {
+  justify-content: flex-start;
+  min-height: 2rem;
+  padding: 0 0.65rem;
+  border: 0;
+  background: none;
+  text-align: left;
+  box-shadow: none;
+}
 
-  /* Пункт меню под мышью — та же подложка, что у пунктов меню учётной записи и строк дерева. */
-  button:hover:not(:disabled),
-  button:focus-visible {
-    outline: none;
-    background: var(--hover);
-    color: var(--text);
-  }
+/* Пункт меню под мышью — та же подложка, что у пунктов меню учётной записи и строк дерева. */
+button:hover:not(:disabled),
+button:focus-visible {
+  outline: none;
+  background: var(--hover);
+  color: var(--text);
+}
 
-  button :global(svg) {
-    width: 1rem;
-    height: 1rem;
-    color: var(--muted);
-  }
+button :global(svg) {
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted);
+}
 
-  .label {
-    flex: 1;
-  }
+.label {
+  flex: 1;
+}
 
-  kbd {
-    color: var(--muted);
-    font-family: var(--font);
-    font-size: 0.75rem;
-  }
+kbd {
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 0.75rem;
+}
 
-  .danger :global(svg) {
-    color: var(--danger);
-  }
+.danger :global(svg) {
+  color: var(--danger);
+}
 
-  .danger,
-  .danger:hover:not(:disabled) {
-    color: var(--danger);
-  }
+.danger,
+.danger:hover:not(:disabled) {
+  color: var(--danger);
+}
 
-  .gap {
-    height: 0.0625rem;
-    margin: 0.3rem 0.25rem;
-    background: var(--line);
-  }
+.gap {
+  height: 0.0625rem;
+  margin: 0.3rem 0.25rem;
+  background: var(--line);
+}
 </style>

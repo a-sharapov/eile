@@ -15,7 +15,6 @@ import {
   readdirSync,
   readFileSync,
   readlinkSync,
-  rmSync,
   statSync,
   symlinkSync,
   writeFileSync,
@@ -163,8 +162,8 @@ describe('автокопии', () => {
     background.reschedule(
       parseSchedule({ enabled: true, every: 1, at: '00:15' })
     );
-    jest.advanceTimersByTime(3 * 3_600_000);
-    await Promise.resolve();
+    // Следующий запуск cron ждёт завершения Promise предыдущей копии.
+    await jest.advanceTimersByTimeAsync(3 * 3_600_000);
     expect(runs).toBe(4);
     background.stop();
     jest.useRealTimers();

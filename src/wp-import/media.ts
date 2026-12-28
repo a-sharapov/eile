@@ -200,9 +200,11 @@ const _fromDir = (
               })
             : Bun.file(path)
                 .bytes()
-                .then(
-                  (data): Loaded => ({ ok: true, data, close: () => undefined })
-                ))(
+                .then((data): Loaded => ({
+                  ok: true,
+                  data,
+                  close: () => undefined,
+                })))(
       attempt(
         () => ((stat) => (stat.isFile() ? stat.size : null))(statSync(path)),
         () => null

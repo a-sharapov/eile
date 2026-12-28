@@ -261,18 +261,16 @@ export var defineQualityStore = (db: Database): QualityStore => {
         after: _flag(_.after),
       })),
     events: (from, to) =>
-      events.all(from, to).map(
-        (_): DayEvent => ({
-          seq: _.seq,
-          sender: _.sender,
-          type: _.type,
-          subject: _.subject,
-          test: _.test === 1,
-          at: _.at,
-          receivedAt: _.received_at,
-          body: _parse(_.body),
-        })
-      ),
+      events.all(from, to).map((_): DayEvent => ({
+        seq: _.seq,
+        sender: _.sender,
+        type: _.type,
+        subject: _.subject,
+        test: _.test === 1,
+        at: _.at,
+        receivedAt: _.received_at,
+        body: _parse(_.body),
+      })),
     conflicts: (from, to) => conflicts.all(from, to),
     payments: (sender, paymentId) =>
       payments

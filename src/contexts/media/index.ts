@@ -61,7 +61,7 @@ export {
   defineMediaCache,
   mediaCacheDir,
 } from './infrastructure/disk-cache.ts';
-export { mediaMigrations } from './infrastructure/sqlite-media.ts';
+export { mediaIntact, mediaMigrations } from './infrastructure/sqlite-media.ts';
 export { MEDIA_PREFIX } from './interface/media-handler.ts';
 
 const _log = (error: unknown): void => console.error('media variants', error);
@@ -115,8 +115,10 @@ export var defineMedia = ({
      * Исходный адрес файла связанной папки или адрес папки-сайта (ADR 0065, 0068); null — адрес не их, дальше
      * страницы и правила. Приставки папок не вкладываются, поэтому порядок двух обработчиков не важен.
      */
-    original: (request: Request): Promise<Response> | null =>
-      statics(request) ?? originals(request),
+    original: (request: Request, url?: URL): Promise<Response> | null =>
+      files.links.list().some((_) => _.staticSite || _.serveOriginal)
+        ? (statics(request, url) ?? originals(request, url))
+        : null,
     /**
      * Фон у сервера: варианты — сразу после загрузки, то, что ждало, — при запуске, а раз в минуту — задания,
      * которые записал другой процесс (`cms mcp`). Команды CLI и тесты гоняют очередь сами. При запуске —

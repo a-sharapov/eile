@@ -133,7 +133,9 @@ export var defineDohResolver = ({
       )
       .then(
         (json) => (
-          used.add(provider.id), down.delete(provider.id), dohAnswer(json)
+          used.add(provider.id),
+          down.delete(provider.id),
+          dohAnswer(json)
         ),
         () => (down.add(provider.id), null)
       );

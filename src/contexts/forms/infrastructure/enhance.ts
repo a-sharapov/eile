@@ -1,6 +1,6 @@
 import script from './enhance.client.js' with { type: 'text' };
-import solver from './proof.client.js' with { type: 'text' };
 import worker from './proof-worker.client.js' with { type: 'text' };
+import solver from './proof.client.js' with { type: 'text' };
 
 /** Решатель задачи защиты форм (ADR 0053) — тот же текст в скрипте форм, в воркере и в тестах. */
 export var PROOF_SOLVER: string = solver;

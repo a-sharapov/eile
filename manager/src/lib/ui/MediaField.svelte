@@ -2,8 +2,8 @@
 import { tick } from 'svelte';
 import { t } from '#lib/i18n.ts';
 import { icons } from '#lib/icons.ts';
-import { mediaUrl } from '#lib/media.ts';
 import { pickMedia } from '#lib/media-picker.svelte.ts';
+import { mediaUrl } from '#lib/media.ts';
 
 let {
   value = $bindable(null),
@@ -47,7 +47,13 @@ const clear = () => (
         <span class="path" title={value}>{value}</span>
         <div class="buttons">
           <button type="button" onclick={choose}>{t('picker.replace')}</button>
-          <button type="button" class="icon" aria-label={`${t('picker.clear')}: ${label}`} title={t('picker.clear')} onclick={clear}>{@html icons.close}</button>
+          <button
+            type="button"
+            class="icon"
+            aria-label={`${t('picker.clear')}: ${label}`}
+            title={t('picker.clear')}
+            onclick={clear}>{@html icons.close}</button
+          >
         </div>
       </div>
     {:else}
@@ -58,65 +64,65 @@ const clear = () => (
 </div>
 
 <style>
-  .media-field {
-    display: grid;
-    gap: 0.375rem;
-    align-content: start;
-  }
+.media-field {
+  display: grid;
+  gap: 0.375rem;
+  align-content: start;
+}
 
-  /* Подпись как у остальных полей формы. */
-  .label {
-    font-size: 0.875rem;
-    font-weight: 600;
-  }
+/* Подпись как у остальных полей формы. */
+.label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
 
-  .row {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    min-height: 2.25rem;
-  }
+.row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.25rem;
+}
 
-  .chosen {
-    display: grid;
-    flex: 1;
-    gap: 0.3rem;
-    min-width: 0;
-  }
+.chosen {
+  display: grid;
+  flex: 1;
+  gap: 0.3rem;
+  min-width: 0;
+}
 
-  .buttons {
-    display: flex;
-    gap: 0.35rem;
-  }
+.buttons {
+  display: flex;
+  gap: 0.35rem;
+}
 
-  .buttons button {
-    min-height: 2rem;
-  }
+.buttons button {
+  min-height: 2rem;
+}
 
-  .buttons .icon {
-    width: 2rem;
-  }
+.buttons .icon {
+  width: 2rem;
+}
 
-  img {
-    flex: none;
-    width: 4.5rem;
-    height: 3.5rem;
-    border-radius: var(--radius);
-    background: var(--sunken);
-    object-fit: cover;
-  }
+img {
+  flex: none;
+  width: 4.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius);
+  background: var(--sunken);
+  object-fit: cover;
+}
 
-  .path {
-    min-width: 0;
-    overflow: hidden;
-    font-family: var(--mono);
-    font-size: 0.8125rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+.path {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-  small {
-    color: var(--muted);
-    font-size: 0.8125rem;
-  }
+small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
 </style>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { goGoal } from './settings.ts';
-import { goalsTally, goalTally, type Visitor, viewTally } from './tally.ts';
+import { goalsTally, goalTally, viewTally, type Visitor } from './tally.ts';
 import { originOf, type Visit } from './visit.ts';
 
 const _VISIT: Visit = {

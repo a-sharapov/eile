@@ -1,8 +1,9 @@
 import {
   BLOB_CHUNK,
   chunkNumbers,
-  chunkSpan,
   chunksOf,
+  chunkSpan,
+  completeChunks,
   joinChunks,
 } from '../../../platform/chunks.ts';
 import type { Database, Migration } from '../../../platform/database.ts';
@@ -239,6 +240,31 @@ const _toLink = (row: LinkRow): MediaLink => ({
 
 const _LINK = 'prefix, root, serve_original, static_site, linked_at, synced_at';
 
+// Для связанных папок в базе хранится только описание. Внешние файлы здесь не открываем.
+export var mediaIntact = (db: Database): boolean => {
+  const orphan = db.query(`SELECT 1 FROM media_chunks c LEFT JOIN media_files f
+    ON f.path = c.path WHERE f.path IS NULL OR f.link IS NOT NULL LIMIT 1`);
+  const files = db.query<{ path: string; size: number; hash: string }, []>(
+    'SELECT path, size, hash FROM media_files WHERE link IS NULL'
+  );
+  const chunks = db.query<{ n: number; data: Uint8Array }, [string]>(
+    'SELECT n, data FROM media_chunks WHERE path = ? ORDER BY n'
+  );
+  return (
+    !orphan.get() &&
+    Iterator.from(files.iterate()).every(({ path, size, hash }) => {
+      const digest = new Bun.CryptoHasher('sha256');
+      return (
+        completeChunks(
+          size,
+          chunks.iterate(path),
+          (data) => void digest.update(data)
+        ) && digest.digest('hex').slice(0, 16) === hash
+      );
+    })
+  );
+};
+
 export var defineMediaRepository = (
   db: Database,
   stemOf: (path: string) => string
@@ -286,6 +312,10 @@ export var defineMediaRepository = (
   const links = db.query<LinkRow, []>(
     `SELECT ${_LINK} FROM media_links ORDER BY prefix`
   );
+  // Приставки проверяются и на обычных страницах. Незавершённая сверка папки
+  // может откатиться, поэтому её список не оставляем следующим запросам.
+  let folders: MediaLink[] | null = null;
+  const readFolders = () => links.all().map(_toLink);
   const link = db.query<LinkRow, [string]>(
     `SELECT ${_LINK} FROM media_links WHERE prefix = ?`
   );
@@ -368,10 +398,12 @@ export var defineMediaRepository = (
     place: (file, mtime) => void upsert.run(row(file, mtime)),
     derived: () => derived.all().map(_toFile),
     links: {
-      list: () => links.all().map(_toLink),
+      list: () =>
+        folders ??
+        (db.inTransaction ? readFolders() : (folders = readFolders())),
       get: (prefix) => ((found) => found && _toLink(found))(link.get(prefix)),
-      save: (_) =>
-        void saveLink.run({
+      save: (_) => (
+        saveLink.run({
           prefix: _.prefix,
           root: _.root,
           serveOriginal: _.serveOriginal ? 1 : 0,
@@ -379,7 +411,9 @@ export var defineMediaRepository = (
           linkedAt: _.linkedAt,
           syncedAt: _.syncedAt,
         }),
-      remove: (prefix) => void removeLink.run(prefix),
+        void (folders = null)
+      ),
+      remove: (prefix) => (removeLink.run(prefix), void (folders = null)),
       totals: () =>
         new Map<string, LinkTotals>(
           totals

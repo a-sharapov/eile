@@ -2,9 +2,9 @@ import { HONEYPOT } from '../domain/form.ts';
 import type { FormMarkup, FormView } from '../domain/ports.ts';
 import { NO_SCRIPT_FIELD, PROOF_FIELD } from '../domain/proof.ts';
 import {
-  FILE_LIMITS,
   type FieldKind,
   type FieldSpec,
+  FILE_LIMITS,
   type FormTexts,
   MIN_TODAY,
   type Option,

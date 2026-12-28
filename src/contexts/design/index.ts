@@ -161,7 +161,9 @@ export var defineDesign = ({
           styles: styles.tags,
         }))(
           (kind: 'template' | 'component') => (name: string) => (
-            (overrides = sources), overlay.invalidate(), overlay.now(kind)(name)
+            (overrides = sources),
+            overlay.invalidate(),
+            overlay.now(kind)(name)
           )
         ),
     },

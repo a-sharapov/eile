@@ -55,13 +55,11 @@ export var defineDictionaryRepository = (
       }
     ),
     settings: () =>
-      settings.all().map(
-        (_): CustomSetting => ({
-          key: _.key as DictionaryKey,
-          value: _.value,
-          note: _.note,
-        })
-      ),
+      settings.all().map((_): CustomSetting => ({
+        key: _.key as DictionaryKey,
+        value: _.value,
+        note: _.note,
+      })),
     saveSetting: (setting) =>
       void upsertSetting.run(setting.key, setting.value, setting.note),
     removeSetting: (key) => void removeSetting.run(key),

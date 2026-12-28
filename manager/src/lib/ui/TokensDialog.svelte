@@ -17,10 +17,7 @@ type Token = {
   readonly review: boolean;
 };
 
-let {
-  open = $bindable(false),
-  onclose,
-}: { open: boolean; onclose?: () => void } = $props();
+let { open = $bindable(false), onclose }: { open: boolean; onclose?: () => void } = $props();
 
 let element: HTMLDialogElement;
 let tokens = $state<Token[] | null>(null);
@@ -39,29 +36,19 @@ const load = () =>
       (_) => _.agents,
       () => false
     ),
-  ]).then(
-    ({ 0: list, 1: all }) => void ((tokens = list), (reviewAll = all)),
-    failed
-  );
+  ]).then(({ 0: list, 1: all }) => void ((tokens = list), (reviewAll = all)), failed);
 
 const setReview = (token: Token, review: boolean) =>
   api
     .send<Token>('PATCH', `/tokens/${token.id}`, { review })
     .then(
-      (next) =>
-        void (tokens = (tokens ?? []).map((_) =>
-          _.id === next.id ? next : _
-        )),
+      (next) => void (tokens = (tokens ?? []).map((_) => (_.id === next.id ? next : _))),
       failed
     );
 
 $effect(() => {
   void (open
-    ? ((name = ''),
-      (issued = null),
-      (tokens = null),
-      load(),
-      element.open || element.showModal())
+    ? ((name = ''), (issued = null), (tokens = null), load(), element.open || element.showModal())
     : element.open && element.close());
 });
 
@@ -74,9 +61,7 @@ const claudeCommand = (token: string) =>
   `claude mcp add --transport http site ${endpoint} --header "Authorization: Bearer ${token}"`;
 
 const copy = (text: string) =>
-  navigator.clipboard
-    .writeText(text)
-    .then(() => notify(t('tokens.copiedNotice')), failed);
+  navigator.clipboard.writeText(text).then(() => notify(t('tokens.copiedNotice')), failed);
 
 const issue = (event: SubmitEvent) => (
   event.preventDefault(),
@@ -105,7 +90,12 @@ const revoke = (token: Token) =>
   );
 </script>
 
-<dialog bind:this={element} oncancel={(e) => (e.preventDefault(), (open = false))} onclose={() => onclose?.()} aria-labelledby="tokens-title">
+<dialog
+  bind:this={element}
+  oncancel={(e) => (e.preventDefault(), (open = false))}
+  onclose={() => onclose?.()}
+  aria-labelledby="tokens-title"
+>
   {#if open}
     <div class="body">
       <h2 id="tokens-title">{t('tokens.title')}</h2>
@@ -116,13 +106,35 @@ const revoke = (token: Token) =>
           <p id="tokens-issued"><strong>{t('tokens.issued')}</strong></p>
           <div class="secret">
             <code>{issued}</code>
-            <button type="button" class="icon" aria-label={t('tokens.copyToken')} title={t('tokens.copyToken')} onclick={() => copy(issued!)}>{@html icons.copy}</button>
+            <button
+              type="button"
+              class="icon"
+              aria-label={t('tokens.copyToken')}
+              title={t('tokens.copyToken')}
+              onclick={() => copy(issued!)}>{@html icons.copy}</button
+            >
           </div>
           <dl>
             <dt>{t('tokens.address')}</dt>
-            <dd class="secret"><code>{endpoint}</code><button type="button" class="icon" aria-label={t('tokens.copyAddress')} title={t('tokens.copyAddress')} onclick={() => copy(endpoint)}>{@html icons.copy}</button></dd>
+            <dd class="secret">
+              <code>{endpoint}</code><button
+                type="button"
+                class="icon"
+                aria-label={t('tokens.copyAddress')}
+                title={t('tokens.copyAddress')}
+                onclick={() => copy(endpoint)}>{@html icons.copy}</button
+              >
+            </dd>
             <dt>{t('tokens.claudeCode')}</dt>
-            <dd class="secret"><code>{claudeCommand(issued)}</code><button type="button" class="icon" aria-label={t('tokens.copyCommand')} title={t('tokens.copyCommand')} onclick={() => copy(claudeCommand(issued!))}>{@html icons.copy}</button></dd>
+            <dd class="secret">
+              <code>{claudeCommand(issued)}</code><button
+                type="button"
+                class="icon"
+                aria-label={t('tokens.copyCommand')}
+                title={t('tokens.copyCommand')}
+                onclick={() => copy(claudeCommand(issued!))}>{@html icons.copy}</button
+              >
+            </dd>
           </dl>
         </section>
       {/if}
@@ -145,13 +157,28 @@ const revoke = (token: Token) =>
             <li>
               <span class="what">
                 <strong>{token.name}</strong>
-                <small class="muted">…{token.hint} · {t('tokens.created', { when: moment(token.createdAt) })} · {token.usedAt ? t('tokens.used', { when: ago(token.usedAt) }) : t('tokens.unused')}</small>
+                <small class="muted"
+                  >…{token.hint} · {t('tokens.created', { when: moment(token.createdAt) })} · {token.usedAt
+                    ? t('tokens.used', { when: ago(token.usedAt) })
+                    : t('tokens.unused')}</small
+                >
                 <label class="review" title={t('tokens.reviewHint')}>
-                  <input type="checkbox" checked={reviewAll || token.review} disabled={reviewAll} onchange={(e) => setReview(token, e.currentTarget.checked)} />
+                  <input
+                    type="checkbox"
+                    checked={reviewAll || token.review}
+                    disabled={reviewAll}
+                    onchange={(e) => setReview(token, e.currentTarget.checked)}
+                  />
                   <span>{t('tokens.review')}</span>
                 </label>
               </span>
-              <button type="button" class="ghost icon" aria-label={`${t('tokens.revoke')}: ${token.name}`} title={t('tokens.revoke')} onclick={() => revoke(token)}>{@html icons.trash}</button>
+              <button
+                type="button"
+                class="ghost icon"
+                aria-label={`${t('tokens.revoke')}: ${token.name}`}
+                title={t('tokens.revoke')}
+                onclick={() => revoke(token)}>{@html icons.trash}</button
+              >
             </li>
           {/each}
         </ul>
@@ -167,128 +194,128 @@ const revoke = (token: Token) =>
 </dialog>
 
 <style>
-  dialog {
-    width: min(100% - 2rem, 36rem);
-    padding: 0;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: var(--shadow-big);
-  }
+dialog {
+  width: min(100% - 2rem, 36rem);
+  padding: 0;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-big);
+}
 
-  dialog::backdrop {
-    background: oklch(15% 0.02 var(--hue) / 0.35);
-  }
+dialog::backdrop {
+  background: oklch(15% 0.02 var(--hue) / 0.35);
+}
 
-  .body {
-    display: grid;
-    gap: 1.25rem;
-    padding: 1.5rem;
-  }
+.body {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem;
+}
 
-  h2 {
-    font-size: 1.25rem;
-  }
+h2 {
+  font-size: 1.25rem;
+}
 
-  p {
-    margin: 0;
-  }
+p {
+  margin: 0;
+}
 
-  .body > .muted:first-of-type {
-    margin-top: -0.5rem;
-  }
+.body > .muted:first-of-type {
+  margin-top: -0.5rem;
+}
 
-  .issued {
-    display: grid;
-    gap: 0.75rem;
-    padding: 1rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius);
-    background: var(--sunken);
-  }
+.issued {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
 
-  .secret {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    min-width: 0;
-    margin: 0;
-  }
+.secret {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+}
 
-  .secret code {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-    user-select: all;
-  }
+.secret code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
 
-  dl {
-    display: grid;
-    gap: 0.25rem 0;
-    margin: 0;
-  }
+dl {
+  display: grid;
+  gap: 0.25rem 0;
+  margin: 0;
+}
 
-  dt {
-    font-size: 0.875rem;
-    color: var(--muted);
-  }
+dt {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
 
+form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+form label {
+  flex: 1;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-top: 0.0625rem solid var(--line);
+}
+
+.what {
+  display: grid;
+  min-width: 0;
+}
+
+.small {
+  font-size: 0.875rem;
+}
+
+.review {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 30rem) {
   form {
-    display: flex;
-    gap: 0.5rem;
-    align-items: end;
+    flex-direction: column;
+    align-items: stretch;
   }
-
-  form label {
-    flex: 1;
-    display: grid;
-    gap: 0.25rem;
-  }
-
-  .list {
-    display: grid;
-    gap: 0.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .list li {
-    display: flex;
-    gap: 0.75rem;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.5rem 0;
-    border-top: 0.0625rem solid var(--line);
-  }
-
-  .what {
-    display: grid;
-    min-width: 0;
-  }
-
-  .small {
-    font-size: 0.875rem;
-  }
-
-  .review {
-    display: inline-flex;
-    gap: 0.4rem;
-    align-items: center;
-    margin-top: 0.25rem;
-    font-size: 0.875rem;
-  }
-
-  .actions {
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  @media (max-width: 30rem) {
-    form {
-      flex-direction: column;
-      align-items: stretch;
-    }
-  }
+}
 </style>

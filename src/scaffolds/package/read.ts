@@ -297,16 +297,12 @@ export var readPackageFolder = (dir: string): PackageRead =>
             name: posixPath(relative(dir, join(_.parentPath, _.name))),
           }))
           .filter((_) => !_hidden(_.name) && !_.dirent.isDirectory())
-          .map(
-            ({ dirent, name }): _Entry => ({
-              name,
-              size: dirent.isSymbolicLink()
-                ? 0
-                : lstatSync(join(dir, name)).size,
-              symlink: dirent.isSymbolicLink(),
-              encrypted: false,
-            })
-          )
+          .map(({ dirent, name }): _Entry => ({
+            name,
+            size: dirent.isSymbolicLink() ? 0 : lstatSync(join(dir, name)).size,
+            symlink: dirent.isSymbolicLink(),
+            encrypted: false,
+          }))
           .toSorted((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
       ),
     (error) => ({ files: new Map(), problems: [_bad(dir, error)] })

@@ -9,7 +9,7 @@ import type {
   PropValue,
 } from '../domain/signature.ts';
 
-// Узлы ESTree из парсера Svelte: берём только то, что читаем.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- У узлов ESTree из Svelte и TypeScript свой набор полей.
 type Node = { readonly type: string; readonly [key: string]: any };
 
 const _DOC = /^\s*@component\s*/;
@@ -119,12 +119,10 @@ const _prop =
           label: label || name,
           defaultValue: value,
           required: !fallback && !annotation?.optional,
-          options: _values(members).map(
-            (value): PropOption => ({
-              value,
-              label: labels.get(value) ?? value,
-            })
-          ),
+          options: _values(members).map((value): PropOption => ({
+            value,
+            label: labels.get(value) ?? value,
+          })),
         };
   };
 

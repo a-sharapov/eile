@@ -1,4 +1,7 @@
 <script lang="ts">
+import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
+import { page } from '$app/state';
 import { elements, elementsLoad } from '#lib/elements.svelte.ts';
 import { fields } from '#lib/fields.svelte.ts';
 import { type MessageKey, t } from '#lib/i18n.ts';
@@ -7,9 +10,6 @@ import { plugins } from '#lib/plugins.svelte.ts';
 import LoadState from '#lib/ui/LoadState.svelte';
 import PageHeader from '#lib/ui/PageHeader.svelte';
 import Tabs from '#lib/ui/Tabs.svelte';
-import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
-import { page } from '$app/state';
 import KitList from './KitList.svelte';
 
 // Вкладка — в адресе: ссылка ?tab=kit открывает набор компонентов сразу.
@@ -109,29 +109,31 @@ const groups = $derived<Group[]>([
 <PageHeader title={t('elements.overviewTitle')} crumbs={[{ label: t('nav.elements') }]} />
 
 {#snippet siteTab()}
-<LoadState load={elementsLoad}>
-<ul class="groups frame">
-  {#each groups as group (group.id)}
-    <li>
-      <span class="glyph" aria-hidden="true">{@html icons[group.icon]}</span>
-      <div class="body">
-        <h2>{t(group.title)}<span class="count">{group.items.length}</span></h2>
-        <p class="muted">{t(group.about)}</p>
-        {#if group.items.length > 0}
-          <ul class="items" aria-label={t(group.title)}>
-            {#each group.items as item (item.name)}<li><a class="code" href={item.href}>{item.name}</a></li>{/each}
-          </ul>
-        {/if}
-      </div>
-    </li>
-  {/each}
-</ul>
-</LoadState>
-<p class="muted hint">{t('elements.empty')}</p>
+  <LoadState load={elementsLoad}>
+    <ul class="groups frame">
+      {#each groups as group (group.id)}
+        <li>
+          <span class="glyph" aria-hidden="true">{@html icons[group.icon]}</span>
+          <div class="body">
+            <h2>{t(group.title)}<span class="count">{group.items.length}</span></h2>
+            <p class="muted">{t(group.about)}</p>
+            {#if group.items.length > 0}
+              <ul class="items" aria-label={t(group.title)}>
+                {#each group.items as item (item.name)}<li>
+                    <a class="code" href={item.href}>{item.name}</a>
+                  </li>{/each}
+              </ul>
+            {/if}
+          </div>
+        </li>
+      {/each}
+    </ul>
+  </LoadState>
+  <p class="muted hint">{t('elements.empty')}</p>
 {/snippet}
 
 {#snippet kitTab()}
-<KitList />
+  <KitList />
 {/snippet}
 
 <Tabs
@@ -144,95 +146,95 @@ const groups = $derived<Group[]>([
 />
 
 <style>
-  .groups {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
+.groups {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-  .groups > li {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 1rem;
-    padding: 1.25rem 1.35rem;
-  }
+.groups > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.25rem 1.35rem;
+}
 
-  .groups > li + li {
-    border-top: 0.0625rem solid var(--line);
-  }
+.groups > li + li {
+  border-top: 0.0625rem solid var(--line);
+}
 
-  .glyph {
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--sunken);
-    color: var(--accent);
-  }
+.glyph {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+  color: var(--accent);
+}
 
-  .glyph :global(svg) {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
+.glyph :global(svg) {
+  width: 1.25rem;
+  height: 1.25rem;
+}
 
-  .body {
-    display: grid;
-    gap: 0.35rem;
-  }
+.body {
+  display: grid;
+  gap: 0.35rem;
+}
 
-  h2 {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    font-size: 1rem;
-  }
+h2 {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 1rem;
+}
 
-  .count {
-    min-width: 1.5rem;
-    padding: 0 0.4rem;
-    border-radius: 1rem;
-    background: var(--hover);
-    color: var(--muted);
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-align: center;
-  }
+.count {
+  min-width: 1.5rem;
+  padding: 0 0.4rem;
+  border-radius: 1rem;
+  background: var(--hover);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+}
 
-  p {
-    margin: 0;
-    max-width: 68ch;
-  }
+p {
+  margin: 0;
+  max-width: 68ch;
+}
 
-  .items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin: 0.4rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
 
-  .items a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 1.875rem;
-    padding: 0 0.65rem;
-    border: 0.0625rem solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
-    color: var(--text);
-    text-decoration: none;
-  }
+.items a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.875rem;
+  padding: 0 0.65rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
 
-  .items a:hover {
-    border-color: color-mix(in oklch, var(--accent) 40%, var(--line));
-    color: var(--accent);
-  }
+.items a:hover {
+  border-color: color-mix(in oklch, var(--accent) 40%, var(--line));
+  color: var(--accent);
+}
 
-  .hint {
-    margin: 1rem 0 0;
-    font-size: 0.875rem;
-  }
+.hint {
+  margin: 1rem 0 0;
+  font-size: 0.875rem;
+}
 </style>

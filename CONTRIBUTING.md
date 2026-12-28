@@ -5,8 +5,8 @@
 
 ## Что нужно
 
-- [Bun](https://bun.sh) 1.4.5 или новее — рантайм, менеджер пакетов, тесты и сборка. Бинарник несёт в себе
-  рантайм того Bun, которым собран, а в 1.4.5 закрыты уязвимости TLS, HTTP/3 и DNS.
+- [Bun 1.5](https://bun.com/blog/release-notes/bun-v1.5.0) или новее для установки пакетов, разработки,
+  тестов и сборки. Версия в CI и в релизных бинарниках — 1.5.0. Скачанному бинарнику отдельный Bun не нужен.
 - git. Больше ничего: база — SQLite внутри Bun, менеджер собирает Vite из `node_modules`.
 
 ## Первый запуск
@@ -14,7 +14,7 @@
 ```sh
 git clone https://github.com/a-sharapov/eile.git
 cd eile
-bun install          # заодно ставит зависимости менеджера (manager/)
+bun install --frozen-lockfile  # заодно ставит зависимости менеджера по manager/bun.lock
 bun run dev          # сайт на http://localhost:8080, база site.db, перезапуск при изменениях
 ```
 
@@ -38,15 +38,23 @@ CMS_API=http://localhost:8090 bun run dev:manager     # если сервер н
 | `bun run dev`             | Сервер с перезапуском при изменениях                                  |
 | `bun run dev:manager`     | Менеджер на Vite с горячей перезагрузкой                              |
 | `bun run start`           | Сервер без перезапуска                                                |
-| `bun run check`           | Всё перед коммитом: Biome, типы, проверка менеджера, тесты            |
+| `bun run check`           | Формат, линт, типы, проверка менеджера и тесты                        |
+| `bun run audit:deps`      | Проверка зависимостей ядра и менеджера по базе предупреждений npm     |
 | `bun run test`            | Тесты: домен, интеграция, правила архитектуры (`NODE_ENV=production`) |
+| `bun run bench:public`    | Замер обработки публичных страниц на временной базе                   |
 | `bun run typecheck`       | Проверка типов                                                        |
-| `bun run lint`            | Biome: формат и линт                                                  |
-| `bun run format`          | Форматирование Biome                                                  |
+| `bun lint`                | Проверка JavaScript и TypeScript встроенным линтером Bun              |
+| `bun run lint:svelte`     | Проверка скриптов компонентов тем же линтером                         |
+| `bun fmt`                 | Форматирование проекта, включая Svelte, и сортировка импортов         |
+| `bun fmt --check`         | Проверка формата без записи                                           |
 | `bun run build:manager`   | Сборка менеджера в `manager/build`                                    |
 | `bun run build`           | Один бинарник `dist/cms` под эту машину                               |
 | `bun run release build …` | Бинарники под платформы релиза в `dist/release` (см. «Релиз»)         |
 | `bun run site`            | Промо-сайт Eile в `eile.db` (см. «Промо-сайт»)                        |
+
+Настройки инструментов лежат в [bunfig.toml](bunfig.toml). Команды `bun run format`,
+`bun run format:check` и `bun run lint` также доступны из редактора. Правила описаны
+в [стиле кода](docs/code-style.md).
 
 Параметры сервера: `--port` (или `PORT`), `--db` (или `CMS_DB`), `--trust-proxy` (или
 `CMS_TRUST_PROXY=1`), `--host` (или `CMS_HOST`), `--media-cache` (или `CMS_MEDIA_CACHE`). Медиатека отдаётся из кэша на диске
@@ -205,7 +213,7 @@ Windows, не даёт удалить запущенный `.exe`. Сам Bun д
 --target=bun-windows-x64` скачал в `~/.bun/install/cache/bun-windows-x64-v<версия>`, — это `bun.exe`.
 
 ```sh
-cp ~/.bun/install/cache/bun-windows-x64-v1.4.5 /var/tmp/bun.exe
+cp ~/.bun/install/cache/bun-windows-x64-v1.5.0 /var/tmp/bun.exe
 WINEPATH='Z:\var\tmp' NODE_ENV=production wine /var/tmp/bun.exe test src tests --timeout 30000
 ```
 

@@ -1,5 +1,5 @@
-import { FORM_GOAL, GO_GOAL, HOST_TOKEN } from '#lib/analytics.ts';
 import { NONE, REST, UNKNOWN } from '#lib/analytics-reports.ts';
+import { FORM_GOAL, GO_GOAL, HOST_TOKEN } from '#lib/analytics.ts';
 import { number, quoted, t } from '#lib/i18n.ts';
 import type {
   Acquisition,

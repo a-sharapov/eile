@@ -19,17 +19,17 @@ const decoded = (hash: string): string => {
 
 const modalOf = (id: string): HTMLDialogElement | null =>
   ((found) =>
-    found instanceof HTMLDialogElement && found.hasAttribute('data-modal')
-      ? found
-      : null)(id ? document.getElementById(id) : null);
+    found instanceof HTMLDialogElement && found.hasAttribute('data-modal') ? found : null)(
+    id ? document.getElementById(id) : null
+  );
 
 const open = (dialog: HTMLDialogElement | null): boolean =>
   dialog !== null && (dialog.open || dialog.showModal(), true);
 
-const _INVOKERS = typeof HTMLButtonElement !== 'undefined' &&
-  'command' in HTMLButtonElement.prototype;
-const _CLOSEDBY = typeof HTMLDialogElement !== 'undefined' &&
-  'closedBy' in HTMLDialogElement.prototype;
+const _INVOKERS =
+  typeof HTMLButtonElement !== 'undefined' && 'command' in HTMLButtonElement.prototype;
+const _CLOSEDBY =
+  typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype;
 
 const _COMMANDS: Readonly<Record<string, (dialog: HTMLDialogElement) => void>> = {
   'show-modal': (dialog) => void open(dialog),
@@ -56,8 +56,7 @@ const click = (event: MouseEvent): void => {
   );
   void (
     invoker &&
-    ((modal) =>
-      modal && _COMMANDS[invoker.getAttribute('command') ?? '']?.(modal))(
+    ((modal) => modal && _COMMANDS[invoker.getAttribute('command') ?? '']?.(modal))(
       modalOf(invoker.getAttribute('commandfor') ?? '')
     )
   );
@@ -74,13 +73,9 @@ onMount(() => {
   installed = true;
   void (
     install &&
-    (document.addEventListener('click', click),
-    open(modalOf(decoded(location.hash.slice(1)))))
+    (document.addEventListener('click', click), open(modalOf(decoded(location.hash.slice(1)))))
   );
   return () =>
-    void (
-      install &&
-      ((installed = false), document.removeEventListener('click', click))
-    );
+    void (install && ((installed = false), document.removeEventListener('click', click)));
 });
 </script>

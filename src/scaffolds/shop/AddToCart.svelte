@@ -3,8 +3,8 @@
 сколько этого товара уже в корзине и ссылка на неё.
 -->
 <script lang="ts">
-import { onMount } from 'svelte';
 import { onCart, readCart, setQty, writeCart } from '$components/CartStore';
+import { onMount } from 'svelte';
 
 let {
   /** Товар: id страницы */
@@ -35,12 +35,9 @@ let {
 } = $props();
 
 let inCart = $state(0);
-const sync = (): void =>
-  void (inCart = readCart().find((_) => _.id === id)?.qty ?? 0);
+const sync = (): void => void (inCart = readCart().find((_) => _.id === id)?.qty ?? 0);
 const add = (): void =>
-  writeCart(
-    setQty(readCart(), { id, title, price: price ?? 0, url }, inCart + 1)
-  );
+  writeCart(setQty(readCart(), { id, title, price: price ?? 0, url }, inCart + 1));
 const sellable = $derived(available && typeof price === 'number' && price > 0);
 
 onMount(() => (sync(), onCart(sync)));
@@ -62,61 +59,61 @@ onMount(() => (sync(), onCart(sync)));
 </div>
 
 <style>
-  .buy {
-    display: grid;
-    justify-items: start;
-    gap: 0.75rem;
-  }
+.buy {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
 
-  .add {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.625rem;
-    min-height: 3.25rem;
-    padding: 0 1.75rem;
-    border: 0;
-    border-radius: var(--t-radius, 0.375rem);
-    background: var(--t-accent, #1f4e3b);
-    color: var(--t-on-accent, #fff);
-    font: inherit;
-    font-weight: 650;
-    cursor: pointer;
-    transition:
-      background 160ms ease-out,
-      transform 160ms ease-out;
-  }
+.add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3.25rem;
+  padding: 0 1.75rem;
+  border: 0;
+  border-radius: var(--t-radius, 0.375rem);
+  background: var(--t-accent, #1f4e3b);
+  color: var(--t-on-accent, #fff);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background 160ms ease-out,
+    transform 160ms ease-out;
+}
 
-  .add:hover:not(:disabled) {
-    background: color-mix(in oklab, var(--t-accent, #1f4e3b) 82%, #000);
-  }
+.add:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--t-accent, #1f4e3b) 82%, #000);
+}
 
-  .add:active:not(:disabled) {
-    transform: translateY(0.0625rem);
-  }
+.add:active:not(:disabled) {
+  transform: translateY(0.0625rem);
+}
 
-  .add:disabled {
-    background: var(--t-hover, #edf2ec);
-    color: var(--t-muted, #58655e);
-    cursor: not-allowed;
-  }
+.add:disabled {
+  background: var(--t-hover, #edf2ec);
+  color: var(--t-muted, #58655e);
+  cursor: not-allowed;
+}
 
-  .add:focus-visible {
-    outline: 0.125rem solid var(--t-accent, #1f4e3b);
-    outline-offset: 0.1875rem;
-  }
+.add:focus-visible {
+  outline: 0.125rem solid var(--t-accent, #1f4e3b);
+  outline-offset: 0.1875rem;
+}
 
-  svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.75;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-  }
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
 
-  .added {
-    min-height: 1.5em;
-    margin: 0;
-    color: var(--t-muted, #58655e);
-    font-size: 0.9375rem;
-  }
+.added {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--t-muted, #58655e);
+  font-size: 0.9375rem;
+}
 </style>

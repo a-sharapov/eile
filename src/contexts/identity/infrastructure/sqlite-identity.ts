@@ -1,4 +1,9 @@
 import type { Database, Migration } from '../../../platform/database.ts';
+import {
+  attempt,
+  isDomainError,
+  rethrow,
+} from '../../../shared/kernel/errors.ts';
 import type {
   ApiToken,
   ApiTokenRepository,
@@ -10,6 +15,8 @@ import type {
 } from '../domain/ports.ts';
 import {
   type Email,
+  parseEmail,
+  parseRole,
   parseUserId,
   type Role,
   type User,
@@ -83,6 +90,24 @@ type UserRow = {
   role: string;
   password_hash: string;
 };
+
+export var usersIntact = (db: Database): boolean =>
+  db
+    .query<UserRow, []>('SELECT * FROM identity_users')
+    .all()
+    .every((row) =>
+      attempt(
+        () =>
+          parseUserId(row.id) === row.id &&
+          typeof row.email === 'string' &&
+          parseEmail(row.email) === row.email &&
+          parseRole(row.role) === row.role &&
+          typeof row.name === 'string' &&
+          typeof row.password_hash === 'string' &&
+          row.password_hash.length > 0,
+        (error) => (isDomainError(error) ? false : rethrow(error))
+      )
+    );
 
 const _toUser = (row: UserRow | null): User | null =>
   row && {
@@ -249,6 +274,9 @@ export var defineApiTokenRepository = (db: Database): ApiTokenRepository => {
   const remove = db.query(
     'DELETE FROM identity_api_tokens WHERE id = ? AND user_id = ?'
   );
+  const removeOf = db.query(
+    'DELETE FROM identity_api_tokens WHERE user_id = ?'
+  );
   return {
     byHash: (hash) =>
       ((row) => (row ? _apiToken(row) : null))(byHash.get(hash)),
@@ -267,6 +295,7 @@ export var defineApiTokenRepository = (db: Database): ApiTokenRepository => {
       review.run(Number(on), id, userId).changes > 0,
     touch: (id, at) => void touch.run(at, id),
     remove: (id, userId) => remove.run(id, userId).changes > 0,
+    removeOf: (userId) => void removeOf.run(userId),
   };
 };
 

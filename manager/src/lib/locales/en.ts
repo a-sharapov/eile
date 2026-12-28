@@ -1914,12 +1914,108 @@ export var messages: Dictionary['messages'] = {
   'stats.reached': 'Reached',
   'stats.base': 'Visitors',
   'settings.tabStats': 'Statistics',
+  'replay.title': 'Recordings',
+  'replay.settingsIntro':
+    'Replay visits and map clicks, pointer movement and scrolling. Only administrators can view recordings.',
+  'replay.guide': 'Setup and excluded areas',
+  'replay.enable': 'Record visits',
+  'replay.enableHint':
+    'A small script on public pages collects coordinates, timing and window size. It skips text, input values and keystrokes.',
+  'replay.needsStats': 'First enable visitor counting above.',
+  'replay.sample': 'Share of visits, %',
+  'replay.sampleHint': 'From 1 to 100. The choice applies to the whole visit.',
+  'replay.retention': 'Retention in days',
+  'replay.retentionHint':
+    '1 to 30 including today. Shortening this period deletes older recordings immediately.',
+  'replay.consent': 'Wait for consent before recording',
+  'replay.consentHint':
+    'Your consent banner must signal approval on each page. See the guide for sample code.',
+  'replay.privacy':
+    'Describe the retention period and sampling rate in your privacy policy. Recordings use sessionStorage in this tab for a random visit ID, page number and timestamp. The server receives actions, coordinates, timing, window and document sizes. It associates them with the page path without query parameters. If recording requires consent, connect the banner before enabling this feature.',
+  'replay.open': 'Open recordings',
+  'replay.clear': 'Delete all recordings',
+  'replay.clearTitle': 'Delete all visit recordings?',
+  'replay.clearBody':
+    'Heatmaps will also be deleted. Visitor totals will stay. This cannot be undone.',
+  'replay.cleared': 'Recordings and heatmaps deleted',
+  'replay.visits': 'Visits',
+  'replay.map': 'Heatmap',
+  'replay.mode': 'Report view',
+  'replay.today': 'Today',
+  'replay.allPages': 'All pages',
+  'replay.allLayouts': 'All widths',
+  'replay.layout': 'Screen',
+  'replay.start': 'Visit started',
+  'replay.entry': 'Entry page',
+  'replay.duration': 'Duration',
+  'replay.clicks': 'Clicks',
+  'replay.moves': 'Movement',
+  'replay.depth': 'Scroll depth',
+  'replay.pageCount': '{n} page|{n} pages',
+  'replay.clickCount': '{n} click|{n} clicks',
+  'replay.moveCount': '{n} pointer position|{n} pointer positions',
+  'replay.offTitle': 'Visit recording is off',
+  'replay.offText':
+    'Enable visitor counting and recording to see page transitions, clicks and scroll depth.',
+  'replay.paused': 'Recording is off. No new visits will appear.',
+  'replay.empty': 'No recordings for this period',
+  'replay.emptyHint':
+    'Choose a different period or open the site in a browser signed out of the manager. The first batch arrives after 15 seconds or when you leave the page.',
+  'replay.waiting': 'Recording starts only after the site signals consent.',
+  'replay.noMatch': 'No matching visits',
+  'replay.noMatchHint':
+    'Change the page or screen width. The list includes visits where the page appeared at any step.',
+  'replay.reset': 'Clear filters',
+  'replay.status':
+    'Sample {sample}%. Kept for up to {period}. Times in {zone}.',
+  'replay.maximize': 'Enter full screen',
+  'replay.minimize': 'Exit full screen',
+  'replay.back': 'Back to visits',
+  'replay.recording': 'Visit recording',
+  'replay.play': 'Play',
+  'replay.pause': 'Pause',
+  'replay.seek': 'Recording position',
+  'replay.speed': 'Playback speed',
+  'replay.skipIdle': 'Shorten pauses',
+  'replay.route': 'Visit path',
+  'replay.pageAt': 'Page {current} of {total}',
+  'replay.viewMap': 'Page heatmap',
+  'replay.currentVersion':
+    'Actions appear on the current page. The layout may have changed.',
+  'replay.frame': 'Page preview for {path}',
+  'replay.missing':
+    'This page is unavailable. Only action coordinates are shown.',
+  'replay.delete': 'Delete recording',
+  'replay.deleteTitle': 'Delete this recording?',
+  'replay.deleteBody':
+    'This visit will disappear from heatmaps. Visitor totals will stay.',
+  'replay.deleted': 'Recording deleted',
+  'replay.activity': 'Page activity',
+  'replay.few': 'Low',
+  'replay.many': 'High',
+  'replay.reach': 'Scroll reach',
+  'replay.step':
+    'Step {step}, {path}. Duration {duration}. {clicks}. Scroll depth {depth}%.',
+  'replay.hotspots': 'Most active areas of the page.',
+  'replay.region':
+    'From {left} to {right}% from the left and {top} to {bottom}% from the top, {count}.',
+  'replay.reachHint':
+    'Share of views that reached this depth. Select a row to jump there.',
+  'replay.reachAt': '{share}% of page views reached {depth}% of the page.',
+  'replay.limited':
+    'This map uses the most recent views up to the sample limit.',
+  'replay.noClicks': 'No clicks yet. Try scroll depth.',
+  'replay.noMoves': 'No pointer movement. Touchscreens record taps.',
+  'replay.screenSize': 'Window width at the start of the page view',
+  'replay.scrollMap': 'Scroll through the heatmap',
+  'replay.showVisits': 'Visits to this page',
+
   'statsSettings.title': 'Visitor statistics',
   'statsSettings.intro':
     'Counting happens on the server, without cookies, localStorage or browser fingerprints. The visitor’s address and browser become a short hash with the day’s salt; the salt lives only in the server’s memory and is gone at midnight together with the day’s visitors.',
   'statsSettings.enabled': 'Count visitors',
   'statsSettings.enabledHint':
-    'Nothing is stored on or read from the visitor’s device. Mention the counting in the site’s privacy policy: a sample is below.',
+    'Basic counting uses no browser storage. Enable visit recording separately below.',
   'statsSettings.timeZone': 'Time zone of the day',
   'statsSettings.timeZoneHint':
     'A statistics day starts at midnight in this time zone. Empty — the server’s time zone.',
@@ -4312,6 +4408,8 @@ export var errors: Dictionary['errors'] = {
   'media.invalid_alt': 'The image description must be 500 characters or fewer.',
   'backup.invalid':
     'This isn’t a site backup: you need a .db or JSON file downloaded from “Backups”.',
+  'backup.corrupt':
+    'The backup is damaged or incomplete. Choose another backup.',
   'backup.foreign':
     'This is an SQLite database, but not from a site on this system.',
   'backup.newer':
@@ -4538,6 +4636,11 @@ export var errors: Dictionary['errors'] = {
     'A goal link is the start of an address without spaces: https://…, /path, tel: or mailto:.',
   'stats.too_many_links': 'At most 20 goal links.',
   'stats.invalid_retention': 'Keep forever or 30 to 3650 days.',
+  'stats.invalid_replay_days': 'Keep recordings for 1 to 30 days.',
+  'stats.invalid_replay_sample':
+    'Choose a whole number from 1 to 100 for the recording percentage.',
+  'stats.invalid_replay_filter': 'Check the page path and screen width.',
+  'stats.replay_not_found': 'This recording has been deleted or has expired.',
   'stats.invalid_time_zone': 'A time zone looks like Europe/Berlin.',
   'stats.invalid_period':
     'A period is up to 366 days and starts before it ends.',

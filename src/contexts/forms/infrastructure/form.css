@@ -40,7 +40,7 @@
 
 :where(.cms-form)
   :where(
-    input:not([type="checkbox"], [type="radio"], [type="range"]),
+    input:not([type='checkbox'], [type='radio'], [type='range']),
     select,
     textarea
   ) {
@@ -65,7 +65,7 @@
   outline-offset: 0.125rem;
 }
 
-:where(.cms-form) :where([aria-invalid="true"]) {
+:where(.cms-form) :where([aria-invalid='true']) {
   border-color: var(--t-danger, #c62828);
 }
 
@@ -80,7 +80,7 @@
   font-size: 0.875em;
 }
 
-:where(.cms-form) :where(button[type="submit"], .field-submit button) {
+:where(.cms-form) :where(button[type='submit'], .field-submit button) {
   justify-self: start;
   min-height: 2.75rem;
   padding: 0 1.5rem;
@@ -93,7 +93,7 @@
   cursor: pointer;
 }
 
-:where(.cms-form) :where(button[aria-busy="true"]) {
+:where(.cms-form) :where(button[aria-busy='true']) {
   opacity: 0.7;
   cursor: progress;
 }
@@ -167,8 +167,8 @@
   line-height: 1.5;
 }
 
-:where(.cms-form) :where(.cms-form-proof[data-state="done"])::before {
-  content: "✓\00a0" / "";
+:where(.cms-form) :where(.cms-form-proof[data-state='done'])::before {
+  content: '✓\00a0' / '';
   color: var(--t-success, #2f9e44);
 }
 

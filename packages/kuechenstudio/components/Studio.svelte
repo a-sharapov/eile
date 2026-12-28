@@ -6,10 +6,9 @@ import { link, site } from '$core';
 
 // Fehlt eine eigene Einstellung, liefert Eile „[@key]“: dann gilt sie als leer.
 export const setting = (key: string): string =>
-  ((value) =>
-    typeof value === 'string' && !/^\[@[^\]]*\]$/.test(value)
-      ? value.trim()
-      : '')(site().custom[key]);
+  ((value) => (typeof value === 'string' && !/^\[@[^\]]*\]$/.test(value) ? value.trim() : ''))(
+    site().custom[key]
+  );
 
 /** Platzhalter, die der Inhaber noch ausfüllen muss: alles in [eckigen Klammern], außer Eile-Tags. */
 export const PLACEHOLDER = /\[(?![[~#@!])[^\]\n]{2,160}\]/g;
@@ -25,9 +24,7 @@ export const parts = (text: string): Part[] =>
     .split(/(\[(?![[~#@!])[^\]\n]{2,160}\])/)
     .filter((_) => _ !== '')
     .map((_) =>
-      /^\[.*\]$/.test(_)
-        ? { text: _.slice(1, -1), blank: true }
-        : { text: _, blank: false }
+      /^\[.*\]$/.test(_) ? { text: _.slice(1, -1), blank: true } : { text: _, blank: false }
     );
 
 const _DAYS: Readonly<Record<string, string>> = {
@@ -61,10 +58,7 @@ const _clock = (hours: string, minutes: string | undefined): string =>
 const _span = (raw: string): string[] | null =>
   ((match) =>
     match
-      ? _ORDER.slice(
-          _ORDER.indexOf(match[1]!),
-          _ORDER.indexOf(match[2] ?? match[1]!) + 1
-        )
+      ? _ORDER.slice(_ORDER.indexOf(match[1]!), _ORDER.indexOf(match[2] ?? match[1]!) + 1)
       : null)(_DAY.exec(raw.trim()));
 
 export type Opening = {
@@ -93,9 +87,7 @@ const _opening = (segment: string): Opening => {
         times: `${times.map((_) => `${_clock(_![1]!, _![2])}–${_clock(_![3]!, _![4])}`).join(', ')} Uhr`,
         blank: false,
         spec: times.map((_) => ({
-          dayOfWeek: days
-            .flat()
-            .map((day) => `https://schema.org/${_DAYS[day!]}`),
+          dayOfWeek: days.flat().map((day) => `https://schema.org/${_DAYS[day!]}`),
           opens: _clock(_![1]!, _![2]),
           closes: _clock(_![3]!, _![4]),
         })),
@@ -130,26 +122,18 @@ const _hex = (rgb: readonly number[]): string =>
   `#${rgb.map((_) => Math.round(_).toString(16).padStart(2, '0')).join('')}`;
 
 const _luminance = (hex: string): number =>
-  ((channels) =>
-    0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!)(
+  ((channels) => 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!)(
     _rgb(hex).map((_) =>
-      ((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))(
-        _ / 255
-      )
+      ((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))(_ / 255)
     )
   );
 
 export const contrast = (a: string, b: string): number =>
-  ((x, y) => (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05))(
-    _luminance(a),
-    _luminance(b)
-  );
+  ((x, y) => (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05))(_luminance(a), _luminance(b));
 
 // OKLab/OKLCH (Björn Ottosson): heller oder dunkler machen, ohne den Farbton zu verlieren.
-const _linear = (c: number): number =>
-  c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-const _gamma = (c: number): number =>
-  c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
+const _linear = (c: number): number => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const _gamma = (c: number): number => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
 
 type _Lab = readonly [number, number, number];
 
@@ -185,23 +169,20 @@ const _withLightness = (hex: string, lightness: number): string =>
   ((lab) =>
     _hex(
       (
-        _CHROMA
-          .map((k) => _srgb([lightness, lab[1] * k, lab[2] * k]))
-          .find((_) => _ !== null) ?? [lightness, lightness, lightness]
+        _CHROMA.map((k) => _srgb([lightness, lab[1] * k, lab[2] * k])).find((_) => _ !== null) ?? [
+          lightness,
+          lightness,
+          lightness,
+        ]
       ).map((_) => Math.min(255, Math.max(0, _gamma(_) * 255)))
     ))(_oklab(hex));
 
-const _chroma = (hex: string): number =>
-  ((lab) => Math.hypot(lab[1], lab[2]))(_oklab(hex));
+const _chroma = (hex: string): number => ((lab) => Math.hypot(lab[1], lab[2]))(_oklab(hex));
 
 const _LEVELS = Array.from({ length: 51 }, (_, index) => index / 50);
 
 // Die erste Helligkeit von der Farbe aus nach oben (up) oder unten, bei der sie die Bedingung erfüllt.
-const _shift = (
-  hex: string,
-  up: boolean,
-  fits: (color: string) => boolean
-): string | null =>
+const _shift = (hex: string, up: boolean, fits: (color: string) => boolean): string | null =>
   fits(hex)
     ? hex
     : ((start) =>
@@ -252,11 +233,7 @@ const _fill = (color: string): string =>
 // Auf Schiefergrau: so hell, dass die dunkle Schrift 4,5:1 und der Knopf 3:1 zum Grund hält (Y ≥ 0,29).
 const _dark = (color: string): string =>
   ((lifted) => (lifted && _chroma(lifted) >= 0.03 ? lifted : _WHITE))(
-    _shift(
-      color,
-      true,
-      (_) => contrast(_, INK) >= 4.5 && contrast(_, SLATE) >= 3
-    )
+    _shift(color, true, (_) => contrast(_, INK) >= 4.5 && contrast(_, SLATE) >= 3)
   );
 
 export const accent = (): Accent =>
@@ -272,16 +249,12 @@ export const accent = (): Accent =>
       focus: _shift(color, false, (_) => contrast(_, MIST) >= 3) ?? INK,
       focusDark: _shift(color, true, (_) => contrast(_, SLATE) >= 3) ?? _WHITE,
     }))(_fill(color), _dark(color)))(
-    ((value) => (_HEX.test(value) ? value.toLowerCase() : BRASS))(
-      setting('accentColor')
-    )
+    ((value) => (_HEX.test(value) ? value.toLowerCase() : BRASS))(setting('accentColor'))
   );
 
 /** Seite aus einer Einstellung mit ihrer ID: Adresse oder null. */
 export const pageLink = (key: string): string | null =>
-  ((id) => (Number.isInteger(id) && id > 0 ? link(id) : null))(
-    Number(setting(key))
-  );
+  ((id) => (Number.isInteger(id) && id > 0 ? link(id) : null))(Number(setting(key)));
 
 export type Facts = {
   readonly street: string;
@@ -314,8 +287,7 @@ const _e164 = (phone: string): string =>
           ? `+49${digits.slice(1)}`
           : digits)(phone.replace(/\(0\)/g, '').replace(/[^\d+]/g, ''));
 
-const _https = (raw: string): string | null =>
-  /^https:\/\/[^\s"<>]+$/.test(raw) ? raw : null;
+const _https = (raw: string): string | null => (/^https:\/\/[^\s"<>]+$/.test(raw) ? raw : null);
 
 export const facts = (): Facts => {
   const street = setting('studioStreet');
@@ -462,8 +434,7 @@ export const anchor = (title: string): string =>
 
 /** Zeitzone des Studios für „Heute geöffnet“: Einstellung studioTimeZone, sonst Europe/Berlin. */
 export const timeZone = (): string =>
-  ((value) =>
-    /^[A-Za-z]+(?:\/[A-Za-z0-9_+-]+)+$/.test(value) ? value : 'Europe/Berlin')(
+  ((value) => (/^[A-Za-z]+(?:\/[A-Za-z0-9_+-]+)+$/.test(value) ? value : 'Europe/Berlin'))(
     setting('studioTimeZone')
   );
 
@@ -476,8 +447,7 @@ const _script = (raw: string): string | null =>
     url.username === '' &&
     url.password === '' &&
     (url.protocol === 'https:' ||
-      (url.protocol === 'http:' &&
-        ['localhost', '127.0.0.1'].includes(url.hostname)))
+      (url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname)))
       ? url.href
       : null)(URL.canParse(raw) ? new URL(raw) : null);
 
@@ -566,9 +536,9 @@ export const widgets = (): Widgets => ({
   planner: _widget('planner'),
   chatOnPlanner: _YES.test(setting('chatOnPlanner')),
   plannerHeight: ((height) =>
-    Number.isFinite(height) && height >= 320 && height <= 2400
-      ? Math.round(height)
-      : 800)(Number(setting('plannerHeight') || 800)),
+    Number.isFinite(height) && height >= 320 && height <= 2400 ? Math.round(height) : 800)(
+    Number(setting('plannerHeight') || 800)
+  ),
 });
 
 /** Der Planer ist eingerichtet und eingeschaltet. */
@@ -602,26 +572,32 @@ let {
 const hide = $derived(quiet && unfilled(value));
 </script>
 
-{#if hide}<span class="owner-only" hidden data-owner>{#each parts(value || '[leer]') as part, index (index)}{#if part.blank}<span class="blank">{part.text}</span>{:else}{part.text}{/if}{/each}</span>{:else}{#each parts(value) as part, index (index)}{#if part.blank}<span class="blank">{part.text}</span>{:else}{part.text}{/if}{/each}{/if}
+{#if hide}<span class="owner-only" hidden data-owner
+    >{#each parts(value || '[leer]') as part, index (index)}{#if part.blank}<span class="blank"
+          >{part.text}</span
+        >{:else}{part.text}{/if}{/each}</span
+  >{:else}{#each parts(value) as part, index (index)}{#if part.blank}<span class="blank"
+        >{part.text}</span
+      >{:else}{part.text}{/if}{/each}{/if}
 
 <style>
-  /* Leerfeld: gestrichelt umrandet und hell hinterlegt — hier fehlt noch etwas. Auf hellem und dunklem Grund gleich lesbar. */
-  :global(body:has(> script[data-eile-bar])) .owner-only[hidden] {
-    display: inline;
-  }
+/* Leerfeld: gestrichelt umrandet und hell hinterlegt — hier fehlt noch etwas. Auf hellem und dunklem Grund gleich lesbar. */
+:global(body:has(> script[data-eile-bar])) .owner-only[hidden] {
+  display: inline;
+}
 
-  .blank {
-    padding: 0.05em 0.35em;
-    border-radius: 0.25rem;
-    background: #f3eee4;
-    outline: 0.0625rem dashed #8a7a5c;
-    outline-offset: -0.0625rem;
-    color: #262b31;
-    font-style: normal;
-    font-weight: inherit;
-    letter-spacing: normal;
-    text-transform: none;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
+.blank {
+  padding: 0.05em 0.35em;
+  border-radius: 0.25rem;
+  background: #f3eee4;
+  outline: 0.0625rem dashed #8a7a5c;
+  outline-offset: -0.0625rem;
+  color: #262b31;
+  font-style: normal;
+  font-weight: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 </style>

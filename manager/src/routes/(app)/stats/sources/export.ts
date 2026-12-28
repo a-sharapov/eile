@@ -1,10 +1,10 @@
 import { filterKeyOf, shareRate } from '#lib/analytics-reports.ts';
 import {
   type CsvCell,
-  type CsvRow,
   csvDecimal,
   csvMoney,
   csvPercent,
+  type CsvRow,
 } from '#lib/csv.ts';
 import { t } from '#lib/i18n.ts';
 import type {
@@ -186,12 +186,10 @@ const _OUTPUTS: Readonly<
   revenue: ({ name, base, rows }) => [
     ...[...new Set(rows.flatMap((_) => Object.keys(_.revenue ?? {})))]
       .toSorted()
-      .map(
-        (currency): Out => ({
-          header: t('csv.inCurrency', { name, currency }),
-          cell: (row) => csvMoney(row.revenue?.[currency], currency),
-        })
-      ),
+      .map((currency): Out => ({
+        header: t('csv.inCurrency', { name, currency }),
+        cell: (row) => csvMoney(row.revenue?.[currency], currency),
+      })),
     ...(base === null
       ? []
       : [

@@ -2,14 +2,14 @@ import { fail } from '../../../shared/kernel/errors.ts';
 import type { EventBus } from '../../../shared/kernel/events.ts';
 import { pipe } from '../../../shared/kernel/pipe.ts';
 import {
-  type CustomSetting,
   createCustomSetting,
   createTranslation,
+  type CustomSetting,
   type DictionaryRepository,
   parseKey,
   patchTranslation,
-  type Translation,
   translate,
+  type Translation,
 } from '../domain/dictionary.ts';
 import type { SiteEvent } from '../domain/events.ts';
 import type { SettingsRepository } from '../domain/settings-repository.ts';

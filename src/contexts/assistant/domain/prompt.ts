@@ -3,12 +3,7 @@ import { GUIDE, TEXT_RULES } from './guide.ts';
 
 /** Что генерируем: строку, абзацы, HTML текста страницы или код элемента. */
 export type TargetKind =
-  | 'text'
-  | 'longtext'
-  | 'richtext'
-  | 'template'
-  | 'component'
-  | 'plugin';
+  'text' | 'longtext' | 'richtext' | 'template' | 'component' | 'plugin';
 
 /** Поле, которое заполняет человек, и где оно: всё это ИИ получает в системном промпте. */
 export type Target = {

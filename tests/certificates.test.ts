@@ -17,7 +17,7 @@ import {
   tlv,
 } from '../src/contexts/certificates/infrastructure/der.ts';
 import { HEALTH_PATH } from '../src/health.ts';
-import { type MockAcme, readRequest, startMockAcme } from './fixtures/acme.ts';
+import { readRequest, startMockAcme } from './fixtures/acme.ts';
 import { DEMO } from './fixtures/demo.ts';
 
 const _P256 = { name: 'ECDSA', namedCurve: 'P-256' } as const;

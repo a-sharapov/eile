@@ -14,11 +14,11 @@ import {
   prefixOf,
   type RedirectRule,
   type RedirectsEvent,
+  refuseChains,
   type RuleDraft,
   type RuleIndex,
   type RuleInput,
   type RuleMatch,
-  refuseChains,
 } from '../domain/redirect.ts';
 
 /** Предупреждение при сохранении: правило записано, но человеку стоит знать. */
@@ -146,7 +146,8 @@ export var defineRedirectsService = ({
       parseRule,
       (draft: RuleDraft) => refuseTaken(draft, id),
       (draft: RuleDraft) => (
-        refuseChains(draft, batch.others, batch.index), draft
+        refuseChains(draft, batch.others, batch.index),
+        draft
       ),
       refuseMissingPage(batch.site),
       refuseOldAddress(batch.site),

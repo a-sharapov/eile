@@ -1,7 +1,7 @@
 import { lifeMonth, type Month, shiftMonths } from './days.ts';
 import { divideRound } from './money.ts';
 import { accessIn } from './person.ts';
-import { type LowDataThresholds, lowDataOf } from './quality.ts';
+import { lowDataOf, type LowDataThresholds } from './quality.ts';
 import {
   columnMilestones,
   hasRole,
@@ -379,30 +379,26 @@ export var arrivalCohortsOf = (
           : null,
       }))(rows.reduce((sum, _) => sum + _.people, 0)),
     }))(
-      months.map(
-        (month): ArrivalCohortRow =>
-          ((cohort) => ({
-            month: month.month,
-            people: cohort.length,
-            open: now < month.to,
-            lowData: cohort.length < low.people,
-            milestones: Object.fromEntries(
-              milestones.map((_) => [
-                _.code,
-                milestoneShare(cohort, _.code, now),
-              ])
-            ),
-            trial: trial ? trialShare(cohort) : null,
-            payment7: payment ? paymentShare(cohort, 7, now) : null,
-            payment30: payment ? paymentShare(cohort, 30, now) : null,
-            customers: payment
-              ? cohort.filter((_) => _.firstPaidAt !== null).length
-              : null,
-          }))(
-            people.filter(
-              (_) => _.arrivedAt >= month.from && _.arrivedAt < month.to
-            )
+      months.map((month): ArrivalCohortRow =>
+        ((cohort) => ({
+          month: month.month,
+          people: cohort.length,
+          open: now < month.to,
+          lowData: cohort.length < low.people,
+          milestones: Object.fromEntries(
+            milestones.map((_) => [_.code, milestoneShare(cohort, _.code, now)])
+          ),
+          trial: trial ? trialShare(cohort) : null,
+          payment7: payment ? paymentShare(cohort, 7, now) : null,
+          payment30: payment ? paymentShare(cohort, 30, now) : null,
+          customers: payment
+            ? cohort.filter((_) => _.firstPaidAt !== null).length
+            : null,
+        }))(
+          people.filter(
+            (_) => _.arrivedAt >= month.from && _.arrivedAt < month.to
           )
+        )
       )
     ))(
     columnMilestones(setup),

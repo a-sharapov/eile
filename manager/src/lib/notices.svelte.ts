@@ -47,7 +47,8 @@ let _next = 0;
 export var notices = $state<{ items: Notice[] }>({ items: [] });
 
 export var dismiss = (id: number): void => (
-  hold(id), void (notices.items = notices.items.filter((_) => _.id !== id))
+  hold(id),
+  void (notices.items = notices.items.filter((_) => _.id !== id))
 );
 
 export var notify = (

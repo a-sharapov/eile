@@ -61,7 +61,9 @@ const when = (item: Item): string | null => item.publishedAt ?? null;
           <img
             src={picture.src}
             srcset={picture.srcset || undefined}
-            sizes={layout === 'grid' ? '(min-width: 48rem) 33vw, 100vw' : '(min-width: 48rem) 16rem, 100vw'}
+            sizes={layout === 'grid'
+              ? '(min-width: 48rem) 33vw, 100vw'
+              : '(min-width: 48rem) 16rem, 100vw'}
             width={picture.width}
             height={picture.height}
             alt={picture.alt}
@@ -87,88 +89,88 @@ const when = (item: Item): string | null => item.publishedAt ?? null;
 {/if}
 
 <style>
-  .posts {
-    display: grid;
-    gap: var(--t-gap, 1.5rem);
-  }
+.posts {
+  display: grid;
+  gap: var(--t-gap, 1.5rem);
+}
 
-  .grid {
-    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  }
+.grid {
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
 
-  .post {
-    position: relative;
-    display: grid;
-    gap: 1rem;
-  }
+.post {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+}
 
+.list .post {
+  grid-template-columns: minmax(0, 16rem) 1fr;
+  align-items: start;
+}
+
+.list .post:not(:has(img)) {
+  grid-template-columns: 1fr;
+}
+
+img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--t-radius, 0.375rem);
+  background: var(--t-hover, #f1f4f8);
+}
+
+time {
+  color: var(--t-muted, #5b6472);
+  font-size: 0.875em;
+}
+
+h2 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1.25em;
+  line-height: 1.3;
+}
+
+/* Одна ссылка на карточку, но кликается вся карточка. */
+h2 a {
+  color: var(--t-text, #1d2430);
+  text-decoration: none;
+}
+
+h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.post:hover h2 a {
+  color: var(--t-accent, #2f6fde);
+}
+
+h2 a:focus-visible {
+  outline: none;
+}
+
+.post:has(a:focus-visible) {
+  outline: 0.125rem solid var(--t-accent, #2f6fde);
+  outline-offset: 0.375rem;
+  border-radius: var(--t-radius, 0.375rem);
+}
+
+p {
+  margin: 0;
+  color: var(--t-muted, #5b6472);
+}
+
+.empty {
+  color: var(--t-muted, #5b6472);
+}
+
+@media (max-width: 40rem) {
   .list .post {
-    grid-template-columns: minmax(0, 16rem) 1fr;
-    align-items: start;
-  }
-
-  .list .post:not(:has(img)) {
     grid-template-columns: 1fr;
   }
-
-  img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    border-radius: var(--t-radius, 0.375rem);
-    background: var(--t-hover, #f1f4f8);
-  }
-
-  time {
-    color: var(--t-muted, #5b6472);
-    font-size: 0.875em;
-  }
-
-  h2 {
-    margin: 0.25rem 0 0.5rem;
-    font-size: 1.25em;
-    line-height: 1.3;
-  }
-
-  /* Одна ссылка на карточку, но кликается вся карточка. */
-  h2 a {
-    color: var(--t-text, #1d2430);
-    text-decoration: none;
-  }
-
-  h2 a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-
-  .post:hover h2 a {
-    color: var(--t-accent, #2f6fde);
-  }
-
-  h2 a:focus-visible {
-    outline: none;
-  }
-
-  .post:has(a:focus-visible) {
-    outline: 0.125rem solid var(--t-accent, #2f6fde);
-    outline-offset: 0.375rem;
-    border-radius: var(--t-radius, 0.375rem);
-  }
-
-  p {
-    margin: 0;
-    color: var(--t-muted, #5b6472);
-  }
-
-  .empty {
-    color: var(--t-muted, #5b6472);
-  }
-
-  @media (max-width: 40rem) {
-    .list .post {
-      grid-template-columns: 1fr;
-    }
-  }
+}
 </style>

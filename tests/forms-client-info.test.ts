@@ -31,14 +31,16 @@ let page: number;
 const transports: Transports = {
   telegram: {
     send: (_settings, _chat, message) => (
-      sent.push({ channel: 'telegram', message }), Promise.resolve()
+      sent.push({ channel: 'telegram', message }),
+      Promise.resolve()
     ),
     me: () => Promise.resolve('@site_bot'),
     chats: () => Promise.resolve([]),
   },
   email: {
     send: (_settings, _to, message) => (
-      sent.push({ channel: 'email', message }), Promise.resolve()
+      sent.push({ channel: 'email', message }),
+      Promise.resolve()
     ),
     mail: () => Promise.resolve(),
     probe: () => Promise.resolve({ ok: true, latencyMs: 1 }),

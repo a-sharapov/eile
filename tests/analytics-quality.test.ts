@@ -247,8 +247,7 @@ describe('пропущенная сводка', () => {
         },
         language: 'ru',
       });
-      jest.advanceTimersByTime(5 * 60_000);
-      for (let n = 0; n < 20; n++) await Promise.resolve();
+      await jest.advanceTimersByTimeAsync(5 * 60_000);
       expect(new Date().toISOString() <= '2026-11-25T03:41:00.000Z').toBe(true);
       expect(telegram).toHaveLength(1);
       expect(telegram[0]?.title).toBe('Качество данных: сводка не пришла');

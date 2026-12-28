@@ -3,14 +3,7 @@ import { bareAddress, bareName, isIPv4 } from './dns.ts';
 export type SpfQualifier = '+' | '-' | '~' | '?';
 
 export type SpfMechanism =
-  | 'all'
-  | 'include'
-  | 'a'
-  | 'mx'
-  | 'ptr'
-  | 'ip4'
-  | 'ip6'
-  | 'exists';
+  'all' | 'include' | 'a' | 'mx' | 'ptr' | 'ip4' | 'ip6' | 'exists';
 
 /**
  * Терм записи SPF (RFC 7208 §4.6.1). У механизма `value` — домен (`a:mail.example.com`) или адрес с маской
@@ -35,12 +28,7 @@ export type SpfTerm =
 
 /** Почему запись дальше не прочитана: её нет, их несколько, петля, нет ответа, макрос, кончился запас запросов. */
 export type SpfProblem =
-  | 'none'
-  | 'multiple'
-  | 'loop'
-  | 'failed'
-  | 'macro'
-  | 'limit';
+  'none' | 'multiple' | 'loop' | 'failed' | 'macro' | 'limit';
 
 /** Запись SPF домена и записи, на которые она ссылается через include и redirect. */
 export type SpfNode = {
@@ -132,8 +120,7 @@ export var spfRedirect = (terms: readonly SpfTerm[]): string | null =>
     ? null
     : ((redirect) => (redirect ? bareName(redirect.value) : null))(
         terms.find((_) => _.kind === 'modifier' && _.name === 'redirect') as
-          | Extract<SpfTerm, { kind: 'modifier' }>
-          | undefined
+          Extract<SpfTerm, { kind: 'modifier' }> | undefined
       );
 
 /** Куда ведёт запись: include по порядку, затем redirect. */

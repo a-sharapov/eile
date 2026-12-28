@@ -7,8 +7,8 @@ import {
   MAX_DECODED_PIXELS,
   planVariants,
   takesVariants,
-  type VariantPlan,
   variantPath,
+  type VariantPlan,
 } from './variants.ts';
 
 const path = (raw: string) => raw as MediaPath;

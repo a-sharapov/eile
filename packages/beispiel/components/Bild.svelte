@@ -34,18 +34,18 @@ const picture = $derived(src ? image(src) : null);
 {/if}
 
 <style>
-  figure {
-    margin: 2rem 0;
-  }
-  img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: 0.5rem;
-  }
-  figcaption {
-    margin-top: 0.5rem;
-    font-size: 0.875rem;
-    color: #5c5c5c;
-  }
+figure {
+  margin: 2rem 0;
+}
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: #5c5c5c;
+}
 </style>
